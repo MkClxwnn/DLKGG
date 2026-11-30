@@ -76,7 +76,7 @@ function route(){
   if(hh&&isRoute(hh)){const p=pathOf(hs);if(p)history.replaceState(null,"",p);}
   if(!$("#overlay").hidden)closeItem("route");
   CUR=hs;
-  $("#app").style.removeProperty("--hc");
+  {const ap=$("#app");ap.style.removeProperty("--hc");ap.style.removeProperty("--accent");ap.style.removeProperty("--brass-line");ap.classList.remove("hero-tint");}
   closeSheet();itip.hidden=true;
   const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":hs.startsWith("w-")?"wiki":["tier","ranked","mapa","items","tracker","favoritos","privacidad","wiki","builds","draft"].includes(hs)?hs:"inicio";
   document.querySelectorAll("nav.tabs a,nav.bnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});

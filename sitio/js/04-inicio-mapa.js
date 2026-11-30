@@ -7,6 +7,7 @@ function viewHome(){
   const visItems=SLOT_ORDER.map(s=>[...ITEMS.values()].filter(i=>i.slot===s&&i.tier===3).sort((a,b)=>(b.m||0)-(a.m||0))[0]).filter(Boolean);
   const visHeroes=HEROES.slice().sort((a,b)=>b.m-a.m).slice(0,3);
   const eter=RANKS.get(11);
+  {const f=homeFeatured();if(f)app.append(f);}
   app.append(h("section",{class:"home-hero frame"},h("div",{class:"sky","aria-hidden":"true"}),
     h("div",{class:"home-in"},
       h("div",{class:"eyebrow"},"Estadísticas de Deadlock en español"),
@@ -36,6 +37,38 @@ function viewHome(){
   app.append(homeNew());
   app.append(homeCommunity());
   window.scrollTo(0,0);
+}
+
+/* ---------- héroe destacado (héroe del día entre los 10 mejores) ---------- */
+let FEAT_OFF=0;
+function homeFeatured(){
+  const T=TIER.all;if(!T)return null;
+  const rank=T.rows.filter(r=>HMAP.has(r.h));
+  const L=rank.slice(0,10).slice().sort((a,b)=>a.h-b.h);if(!L.length)return null;
+  // mismo héroe todo el día para todos: día calendario en hora de Sonora (UTC−7)
+  const day=Math.floor((Date.now()-7*3600e3)/864e5);
+  const base=((day*2654435761)>>>0)%L.length;
+  const box=h("section",{class:"feat plate",style:"--hc:var(--accent)","aria-label":"Héroe destacado"});
+  const draw=(dir)=>{
+    const r=L[(((base+FEAT_OFF)%L.length)+L.length)%L.length];const x=HMAP.get(r.h);
+    const pos=rank.indexOf(r)+1;const today=FEAT_OFF%L.length===0;
+    box.style.setProperty("--hc",x.col||"var(--accent)");
+    const img=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>{const i=e.currentTarget;if(!i.dataset.fb){i.dataset.fb=1;i.src="assets/heroes/"+x.id+"-carta.webp";i.classList.add("fb");}else i.remove();}});
+    const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>{FEAT_OFF+=d;draw(d);}},d<0?"‹":"›");
+    box.replaceChildren(img,
+      h("div",{class:"ft-in"+(dir?" sw":"")},
+        h("div",{class:"eyebrow"},today?"Héroe del día":"Top 10 del parche · "+(((FEAT_OFF%L.length)+L.length)%L.length+1)+" de "+L.length),
+        h("h2",{class:"ft-nm"},x.n),
+        h("div",{class:"kick"},["Tier "+r.t,"#"+pos+" de "+rank.length,x.type].filter(Boolean).join(" · ")),
+        h("div",{class:"ft-stats"},
+          h("div",null,h("span",{class:"k"},"Winrate"),countUp(h("b",{class:"num "+(wr(r.w,r.l)>=.5?"up":"dn")}),wr(r.w,r.l),pct)),
+          h("div",null,h("span",{class:"k"},"Partidas"),countUp(h("b",{class:"num"}),r.m,fmtK)),
+          r.pr!=null?h("div",null,h("span",{class:"k"},"Pick rate"),countUp(h("b",{class:"num"}),r.pr,pct)):null),
+        h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n))),
+      h("div",{class:"ft-arrows"},nav(-1,"Héroe anterior"),nav(1,"Siguiente héroe")));
+  };
+  draw(0);
+  return box;
 }
 
 /* ---------- MAP ---------- */

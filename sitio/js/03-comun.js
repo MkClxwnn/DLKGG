@@ -53,7 +53,7 @@ function recentSummary(rows){
   const n=rows.length||1;
   return h("div",{class:"recsum"},
     h("span",{class:"streak","aria-label":"Resultados de la más antigua a la más reciente"},rows.slice().reverse().map(m=>h("i",{class:m.r?"w":""}))),
-    h("span",{class:"num"},h("b",{style:"color:var(--win)"},w+" V")," · ",h("b",{style:"color:var(--loss)"},l+" D")," · "+pct(wr(w,l))),
+    h("span",{class:"num"},countUp(h("b",{style:"color:var(--win)"}),w,v=>fmtN(v)+" V")," · ",countUp(h("b",{style:"color:var(--loss)"}),l,v=>fmtN(v)+" D")," · ",countUp(h("span"),wr(w,l),pct)),
     h("span",{class:"num"},"Promedio K/M/A "+(k/n).toFixed(1)+" / "+(d/n).toFixed(1)+" / "+(a/n).toFixed(1)));
 }
 

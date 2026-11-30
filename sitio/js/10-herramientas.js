@@ -172,7 +172,7 @@ function viewDraft(){
     const A=st.dr.a.map(id=>HMAP.get(id)),B=st.dr.b.map(id=>HMAP.get(id));res.replaceChildren();
     if(A.length&&B.length){const s=draftScore(A,B);
       res.append(h("section",{class:"card dr-sum"},h("h3",{class:"sec-h",style:"margin-top:0"},"Ventaja estimada"),
-        h("div",{class:"dr-bar"},h("i",{class:"a",style:"width:"+(s.p*100)+"%"},pct(s.p)),h("i",{class:"b",style:"width:"+((1-s.p)*100)+"%"},pct(1-s.p))),
+        h("div",{class:"dr-bar"},countUp(h("i",{class:"a",style:"width:"+(s.p*100)+"%"}),s.p,pct),countUp(h("i",{class:"b",style:"width:"+((1-s.p)*100)+"%"}),1-s.p,pct)),
         h("div",{class:"dr-bk num"},
           h("div",null,h("span",null,"Fuerza de los héroes"),h("b",null,pts(s.strA-s.strB)+" pts")),
           h("div",null,h("span",null,"Sinergia dentro del equipo"),h("b",null,pts(s.synA-s.synB)+" pts")),

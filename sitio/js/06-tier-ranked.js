@@ -15,7 +15,7 @@ function viewTier(){
   if(!T){app.append(h("div",{class:"empty"},"No hay datos de tier list."));return;}
   for(const t of ["S","A","B","C","D"]){
     const rows=T.rows.filter(r=>r.t===t&&HMAP.has(r.h));
-    app.append(h("div",{class:"tierrow tc-"+t},h("div",{class:"tl"},h("div",null,t)),
+    app.append(h("div",{class:"tierrow tc-"+t+(t==="S"?" plate":"")},h("div",{class:"tl"},h("div",null,t)),
       h("div",{class:"hs"},rows.map(r=>{const x=HMAP.get(r.h);
         return h("a",{class:"ttile",href:"#h-"+x.id,style:x.col?`--hc:${x.col}`:null},h("span",{class:"tpic"},x.img?h("img",{src:x.img,alt:"",loading:"lazy"}):null),
           h("span",{class:"nm"},x.n),h("span",{class:"sm num"},"WR ",wrSpan(r.w,r.l)),h("span",{class:"sm num",style:"display:block"},"pick "+pct(r.pr)));}))));

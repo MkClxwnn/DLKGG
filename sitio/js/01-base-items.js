@@ -20,6 +20,27 @@ const fmtN=n=>nf.format(Math.round(n||0));
 const fmtK=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+" M":n>=1e4?Math.round(n/1e3)+" k":fmtN(n);
 const wr=(w,l)=>(w+l)?w/(w+l):0;
 const pct=x=>(x*100).toFixed(1)+" %";
+/* número que cuenta de 0 a v al entrar en pantalla (una sola vez); el texto final es exactamente fmt(v) */
+const RMOTION=matchMedia("(prefers-reduced-motion: reduce)");
+const CNT_IO="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;CNT_IO.unobserve(e.target);const f=e.target._cnt;if(f)f();}},{threshold:.4}):null;
+function countUp(el,v,fmt,ms){
+  fmt=fmt||fmtN;el.textContent=fmt(v);
+  if(!CNT_IO||RMOTION.matches||!isFinite(v)||!v)return el;
+  ms=ms||800;
+  el._cnt=()=>{el._cnt=null;const t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/ms);el.textContent=p<1?fmt(v*(1-Math.pow(1-p,3))):fmt(v);if(p<1&&el.isConnected)requestAnimationFrame(step);};
+    el.textContent=fmt(0);requestAnimationFrame(step);};
+  CNT_IO.observe(el);return el;
+}
+/* acento legible a partir del color del héroe: lo aclara hasta tener contraste ≥ 6:1 sobre el fondo oscuro */
+function heroAccent(col){
+  const m=/^#?([0-9a-f]{6})$/i.exec(col||"");if(!m)return null;
+  let c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));
+  const lum=a=>{const [r,g,b]=a.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
+  const bg=lum([10,13,12]);
+  for(let i=0;i<30&&(lum(c)+.05)/(bg+.05)<6;i++)c=c.map(v=>Math.round(v+(255-v)*.08));
+  return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
 const date=u=>u?new Date(u*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):"—";
 
 function splitBar(w,l,sm){const r=wr(w,l);return h("div",{class:"split"+(sm?" sm":""),role:"img","aria-label":`Victorias ${pct(r)}, derrotas ${pct(1-r)}`},

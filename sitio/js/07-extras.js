@@ -172,7 +172,7 @@ function guideBox(x){
   const sy=synergies(x);if(sy.best.length&&sy.best[0].d>0)pts.push(["Mejor compañero",[heroLink(sy.best[0].id)," (ganan juntos el "+pct(sy.best[0].r)+", "+sgn(sy.best[0].d)+" por encima de lo esperado)."]]);
   if(x.rk&&META.br){const rs=x.rk.map(([w,l])=>wr(w,l));const bi=rs.indexOf(Math.max(...rs));pts.push(["Donde mejor rinde",["En "+META.br[bi][1]+" ("+pct(rs[bi])+")."]]);}
   if(!pts.length)return null;
-  return h("section",{class:"guide frame"},
+  return h("section",{class:"guide plate"},
     h("div",{class:"g-h"},h("span",{class:"eyebrow"},"Guía rápida"),h("h3",null,"Cómo jugar "+x.n+" en este parche")),
     h("dl",{class:"g-list"},pts.map(([k,v])=>h("div",null,h("dt",null,k),h("dd",null,[v].flat(Infinity))))),
     h("p",{class:"note"},"Se arma sola con las partidas del parche actual y se actualiza cada 3 horas."));

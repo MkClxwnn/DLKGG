@@ -73,9 +73,9 @@ function heroRanking(){
     const R=(T&&T.rows||[]).filter(r=>HMAP.has(r.h)).map(r=>({r,x:HMAP.get(r.h),v:f(r)})).filter(z=>isFinite(z.v)&&z.v>0).sort((a,b)=>b.v-a.v);
     if(!R.length){body.replaceChildren(h("div",{class:"empty"},"Sin datos para este rango."));return;}
     const max=R[0].v,min=st.hrm==="wr"?Math.min(...R.map(z=>z.v))-.01:0;
-    const card=(z,i)=>h("a",{class:"hp-card p"+(i+1),href:"#h-"+z.x.id,style:z.x.col?`--hc:${z.x.col}`:null},
+    const card=(z,i)=>h("a",{class:"hp-card plate p"+(i+1),href:"#h-"+z.x.id,style:z.x.col?`--hc:${z.x.col}`:null},
       h("img",{class:"hp-art",src:"assets/heroes/"+z.x.id+"-carta.webp",alt:"",loading:"lazy",onerror:e=>{e.currentTarget.onerror=null;if(z.x.img)e.currentTarget.src=z.x.img;}}),
-      h("span",{class:"hp-pos"},"#"+(i+1)),h("span",{class:"hp-info"},h("b",{class:"hp-nm"},z.x.n),h("span",{class:"hp-v num"},BIG[st.hrm](z.v)),
+      h("span",{class:"hp-pos"},"#"+(i+1)),h("span",{class:"hp-info"},h("b",{class:"hp-nm"},z.x.n),countUp(h("span",{class:"hp-v num"}),z.v,BIG[st.hrm]),
         h("span",{class:"hp-sub num"},pct(wr(z.r.w,z.r.l))+" WR · "+fmtK(z.r.m)+" partidas")));
     const top=R.slice(0,3);const pod=[top[1],top[0],top[2]].filter(Boolean).map(z=>card(z,R.indexOf(z)));
     const rest=R.slice(3,all?R.length:10);
@@ -130,6 +130,7 @@ function viewHero(id,tab){
   const prevY=scrollY;const x=HMAP.get(id);const app=$("#app");app.replaceChildren();
   if(!x){app.append(h("a",{class:"back",href:"#heroes"},"← Todos los héroes"),h("div",{class:"empty"},"No encontré ese héroe. Regresa a la lista."));return;}
   app.style.setProperty("--hc",x.col||"var(--accent)");
+  {const ac=heroAccent(x.col);if(ac){app.style.setProperty("--accent",ac);app.style.setProperty("--brass-line","color-mix(in srgb,"+ac+" 38%,#151a18)");app.classList.add("hero-tint");}}
   if(!x._full){app.append(h("div",{class:"loading"},"Cargando "+x.n+"…"));loadHero(id).then(()=>{if(CUR===heroRoute(id,tab))viewHero(id,tab);}).catch(e=>app.replaceChildren(h("div",{class:"empty"},"No se pudo cargar "+x.n+" ("+e.message+"). Recarga la página.")));return;}
   const sameHero=HV_LAST===id;HV_LAST=id;
   app.append(h("div",{class:"qsearch",style:"justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"},h("a",{class:"back",href:"#heroes",style:"margin:0"},"← Todos los héroes"),
@@ -173,14 +174,14 @@ function heroStats(x){
     if(st.hrk==="all"&&x.tr&&x.tr.length>=4){const s=a=>a.reduce((q,[w2,l2])=>[q[0]+w2,q[1]+l2],[0,0]);const A=s(x.tr.slice(-2)),B=s(x.tr.slice(-4,-2));
       if(A[0]+A[1]>0&&B[0]+B[1]>0)trend=(wr(A[0],A[1])-wr(B[0],B[1]))*100;}
     cells.replaceChildren(
-      h("div",{class:"hs-c"},h("div",{class:"k"},"Winrate"),h("div",{class:"v",style:`color:var(${w>=.5?"--win":"--loss"})`},pct(w)),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Winrate"),countUp(h("div",{class:"v",style:`color:var(${w>=.5?"--win":"--loss"})`}),w,pct),
         pos?h("div",{class:"hs-sub"},h("span",null,"#"+pos+" de "+rows.length),h("i",{class:"hs-bar"},h("i",{style:`width:${Math.round((1-(pos-1)/Math.max(1,rows.length-1))*100)}%`}))):null,
         trend!=null?h("div",{class:"hs-sub "+(trend>=0?"up":"down")},(trend>=0?"▲ +":"▼ ")+trend.toFixed(1)+" pts en 2 semanas"):null),
-      h("div",{class:"hs-c"},h("div",{class:"k"},"Pick rate"),h("div",{class:"v"},r&&r.pr!=null?pct(r.pr):"—"),h("div",{class:"hs-sub"},"de todas las partidas")),
-      h("div",{class:"hs-c"},h("div",{class:"k"},"KDA"),h("div",{class:"v kda"},m?((src.k+src.as)/Math.max(1,src.de)).toFixed(2):"—"),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Pick rate"),r&&r.pr!=null?countUp(h("div",{class:"v"}),r.pr,pct):h("div",{class:"v"},"—"),h("div",{class:"hs-sub"},"de todas las partidas")),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"KDA"),m?countUp(h("div",{class:"v kda"}),(src.k+src.as)/Math.max(1,src.de),v=>v.toFixed(2)):h("div",{class:"v kda"},"—"),
         m?h("div",{class:"hs-sub num"},h("span",{class:"kda-k"},(src.k/m).toFixed(1))," / ",h("span",{class:"kda-d"},(src.de/m).toFixed(1))," / ",h("span",{class:"kda-a"},(src.as/m).toFixed(1))):null),
-      h("div",{class:"hs-c"},h("div",{class:"k"},"Daño a héroes"),h("div",{class:"v"},m&&src.dmg?fmtK(src.dmg/m):"—"),h("div",{class:"hs-sub"},"promedio por partida")),
-      h("div",{class:"hs-c"},h("div",{class:"k"},"Partidas"),h("div",{class:"v"},fmtK(m)),h("div",{class:"hs-sub"},"en el parche actual")));
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Daño a héroes"),m&&src.dmg?countUp(h("div",{class:"v"}),src.dmg/m,fmtK):h("div",{class:"v"},"—"),h("div",{class:"hs-sub"},"promedio por partida")),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Partidas"),countUp(h("div",{class:"v"}),m,fmtK),h("div",{class:"hs-sub"},"en el parche actual")));
   };
   sel.onchange=()=>{st.hrk=sel.value;save();fill();};
   box.append(h("label",{class:"hs-rank"},h("span",{class:"k"},"Estadísticas de"),sel),cells);fill();
