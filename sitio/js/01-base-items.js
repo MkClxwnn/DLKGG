@@ -1,0 +1,115 @@
+"use strict";
+const SLOT={weapon:"Arma",vitality:"Vitalidad",spirit:"Espíritu"};
+const SLOT_ORDER=["weapon","vitality","spirit"];
+const HSLUG=new Map(),SLUGH=new Map(),ISLUG=new Map(),SLUGI=new Map();let CUR="";
+let DATA=null, ITEMS=new Map(), HEROES=[], HMAP=new Map(), META={}, TIER={}, LB={}, HLB=new Map(), RANKS=new Map();
+const st={q:"",hq:"",slot:"",tier:0,sort:"tier",act:false,hsort:"wr",htype:"",bsort:"m",isort:"wr",tmode:"all",reg:"NAmerica",rhero:76,lq:""};
+try{const s=JSON.parse(localStorage.getItem("dlkgg")||"{}");Object.assign(st,s,{q:"",hq:"",lq:""});}catch(e){}
+function save(){try{const {q,hq,lq,...r}=st;localStorage.setItem("dlkgg",JSON.stringify(r));}catch(e){}}
+
+const $=(s,el=document)=>el.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+  if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="href"&&typeof v==="string"&&v.length>1&&v[0]==="#"){e.setAttribute(k,pathOf(v.slice(1))||v);}else e.setAttribute(k,v===true?"":v);}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}
+  return e;}
+// render text with ⟦highlight⟧ markers safely
+function rich(t){const out=[];const parts=String(t||"").split(/⟦|⟧/);parts.forEach((p,i)=>{if(!p)return;out.push(i%2?h("strong",{class:"hl"},p):document.createTextNode(p));});return out;}
+const nf=new Intl.NumberFormat("es-MX");
+const fmtN=n=>nf.format(Math.round(n||0));
+const fmtK=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+" M":n>=1e4?Math.round(n/1e3)+" k":fmtN(n);
+const wr=(w,l)=>(w+l)?w/(w+l):0;
+const pct=x=>(x*100).toFixed(1)+" %";
+const date=u=>u?new Date(u*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):"—";
+
+function splitBar(w,l,sm){const r=wr(w,l);return h("div",{class:"split"+(sm?" sm":""),role:"img","aria-label":`Victorias ${pct(r)}, derrotas ${pct(1-r)}`},
+  h("div",{class:"w",style:`width:${r*100}%`}),h("div",{class:"l",style:`width:${(1-r)*100}%`}));}
+function wlLine(w,l){const r=wr(w,l);return h("div",{class:"wl"},h("span",{class:"a"},"V "+pct(r)),h("span",{class:"b"},"D "+pct(1-r)));}
+function wrSpan(w,l){const r=wr(w,l);return h("span",{class:"wr "+(r>=.5?"up":"dn")},pct(r));}
+function icon(it,cls){return h("span",{class:"ico "+it.slot+(cls?" "+cls:""),"data-item":it.id},it.img?h("img",{src:it.img,alt:"",width:36,height:36,loading:"lazy"}):"");}
+
+/* ---------- ITEMS VIEW ---------- */
+function costTxt(i){return i.cost>=9999?"Legendario":fmtN(i.cost)+" almas";}
+const ROM=["","I","II","III","IV","V"];
+function viewItems(){
+  const app=$("#app");app.replaceChildren();
+  if(!SLOT_ORDER.includes(st.slot))st.slot="weapon";
+  app.append(h("div",{class:"intro"},
+    h("div",null,h("h1",{"data-eyebrow":ITEMS.size+" items · 5 niveles"},"Tienda de items"),h("p",null,"Los ",String(ITEMS.size)," items que se pueden comprar hoy, separados como en la tienda del juego: elige una categoría y verás sus items ordenados por nivel, del más barato al más caro. Toca uno para ver qué hace.")),
+    srcNote()));
+  const all=[...ITEMS.values()];
+  const tabs=h("div",{class:"shop-tabs",role:"tablist","aria-label":"Categoría de items"},SLOT_ORDER.map(sl=>
+    h("button",{class:"stab "+sl,role:"tab","aria-selected":String(st.slot===sl),onclick:()=>{st.slot=sl;save();viewItems();}},
+      h("span",{class:"sname"},SLOT[sl]),h("span",{class:"scount num"},all.filter(i=>i.slot===sl).length+" items"))));
+  const search=h("input",{type:"search",id:"q",placeholder:"Buscar en todas las categorías (ej. curación, balas, recarga)",value:st.q,"aria-label":"Buscar items"});
+  const sort=h("select",{id:"isort"},...[["tier","Costo"],["wr","Winrate"],["m","Más comprados"],["n","Nombre"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t)));
+  sort.onchange=()=>{st.sort=sort.value;save();renderGrid();};
+  const act=h("input",{type:"checkbox",id:"iact",checked:st.act});act.onchange=()=>{st.act=act.checked;save();renderGrid();};
+  app.append(tabs,h("div",{class:"filters"},search,h("label",{class:"sel",for:"isort"},"Ordenar cada nivel por",sort),h("label",{class:"chk"},act,"Solo activos")));
+  const grid=h("div",{id:"igrid"});app.append(grid);
+  search.oninput=()=>{st.q=search.value;renderGrid();};
+  renderGrid();
+}
+function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function itemText(i){return norm(i.n+" "+i.sec.map(s=>s.d+" "+s.s.join(" ")).join(" "));}
+function renderGrid(){
+  const g=$("#igrid");if(!g)return;g.replaceChildren();
+  const q=norm(st.q.trim());
+  const cmp={tier:(a,b)=>a.cost-b.cost||a.n.localeCompare(b.n,"es"),wr:(a,b)=>wr(b.w,b.l)-wr(a.w,a.l),m:(a,b)=>(b.m||0)-(a.m||0),n:(a,b)=>a.n.localeCompare(b.n,"es")}[st.sort]||((a,b)=>a.n.localeCompare(b.n,"es"));
+  const list=[...ITEMS.values()].filter(i=>(q||i.slot===st.slot)&&(!st.act||i.act)&&(!q||i._t.includes(q)));
+  if(!list.length){g.append(h("div",{class:"empty"},q?"Ningún item coincide con “"+st.q+"”. Prueba con otra palabra.":"No hay items con esos filtros."));return;}
+  const slots=q?SLOT_ORDER:[st.slot];
+  if(q)g.append(h("p",{class:"sec-p"},list.length+" resultados en todas las categorías."));
+  for(const sl of slots){
+    const L=list.filter(i=>i.slot===sl);if(!L.length)continue;
+    const sec=h("section",{class:"shop "+sl});
+    if(q)sec.append(h("h3",{class:"slot-h"},SLOT[sl],h("small",null,L.length+" items")));
+    for(const t of [1,2,3,4,5]){
+      const T=L.filter(i=>i.tier===t).sort(cmp);if(!T.length)continue;
+      const ex=T[0];
+      sec.append(h("div",{class:"tblk"},
+        h("div",{class:"tier-h"},h("span",{class:"troman"},ROM[t]),
+          h("span",{class:"tt"},t===5?"Nivel 5 · Legendarios":"Nivel "+t),
+          h("span",{class:"tcost num"},t===5?"Objetos especiales":fmtN(ex.cost)+" almas"),
+          h("span",{class:"tcount num"},T.length+" items")),
+        h("div",{class:"tgrid"},T.map(itemTile))));
+    }
+    g.append(sec);
+  }
+}
+function itemTile(i){
+  return h("button",{class:"itile "+i.slot,"data-item":i.id,onclick:()=>openItem(i.id),"aria-label":i.n+(i.act?", activo":"")},
+    i.act?h("span",{class:"tag-act corner"},"Activo"):null,
+    h("span",{class:"ibig"},i.img?h("img",{src:i.img,alt:"",width:60,height:60,loading:"lazy"}):null),
+    h("span",{class:"nm"},i.n),
+    i.m?h("span",{class:"twr"},"WR ",wrSpan(i.w,i.l)):null);
+}
+
+/* ---------- ITEM DRAWER ---------- */
+let lastFocus=null;
+function openItem(id){
+  const i=ITEMS.get(id);if(!i)return;lastFocus=document.activeElement;
+  const d=$("#drawer");d.replaceChildren();d.className="drawer "+i.slot;
+  d.append(h("button",{class:"x",onclick:closeItem},"Cerrar"));
+  const dc=h("div",{class:"ifc",id:"dtitle"},itemCard(i,true));d.append(dc);
+  if(!IDETV)loadIDet().then(()=>{if(dc.isConnected)dc.replaceChildren(...itemCard(i,true));});
+  if(i.m){
+    d.append(splitBar(i.w,i.l),wlLine(i.w,i.l));
+    d.append(h("div",{class:"kv"},
+      h("div",null,h("div",{class:"k"},"Compras"),h("div",{class:"v"},fmtK(i.m))),
+      h("div",null,h("div",{class:"k"},"Se compra al"),h("div",{class:"v"},"min "+Math.round(i.bt/60))),
+      h("div",null,h("div",{class:"k"},"Winrate"),h("div",{class:"v"},pct(wr(i.w,i.l))))));
+  }
+  // heroes for this item
+  const rows=[];for(const hr of HEROES){const r=hr.it.find(x=>x.i===id);if(r)rows.push({hr,...r});}
+  const minM=Math.max(500,Math.min(5000,(i.m||0)/200));
+  const best=rows.filter(r=>r.m>=minM).sort((a,b)=>wr(b.w,b.l)-wr(a.w,a.l)).slice(0,5);
+  const pop=rows.slice().sort((a,b)=>b.m-a.m).slice(0,5);
+  const hl=(L,f)=>h("div",{class:"hlist"},L.map(r=>h("a",{href:"#h-"+r.hr.id,onclick:closeItem},h("span",null,r.hr.n),f(r))));
+  if(best.length)d.append(h("div",{class:"dsec"},h("div",{class:"t"},"Mejor winrate con"),hl(best,r=>wrSpan(r.w,r.l))));
+  if(pop.length)d.append(h("div",{class:"dsec"},h("div",{class:"t"},"Más comprado por"),hl(pop,r=>h("span",{class:"num"},fmtK(r.m)+" compras"))));
+  $("#overlay").hidden=false;$(".x",d).focus();
+}
+function closeItem(why){$("#overlay").hidden=true;if(why!=="route"&&CUR.startsWith("i-")){CUR="items";history.replaceState(null,"","/items/");setMeta("items");}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeItem();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#overlay").hidden)closeItem();});

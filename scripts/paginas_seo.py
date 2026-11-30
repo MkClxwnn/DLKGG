@@ -221,7 +221,7 @@ def main():
     except (OSError, ValueError):
         en = {'heroes': {}, 'items': {}}
 
-    # mismas reglas que buildSlugs() en app.js
+    # mismas reglas que buildSlugs() en sitio/js/10-router.js
     hslug, usados = {}, set()
     for x in heroes:
         k = slugify(x['n']) or str(x['id'])

@@ -1,0 +1,32 @@
+# Archivos generados o de datos: Claude (ripgrep) no los revisa al buscar.
+# Para buscar dentro de ellos, nombra el archivo exacto o usa --no-ignore.
+version-1/
+sitio/heroes/
+sitio/items/
+sitio/wiki/
+sitio/tier-list/
+sitio/ranked/
+sitio/tracker/
+sitio/mapa/
+sitio/crear-build/
+sitio/favoritos/
+sitio/privacidad/
+sitio/hero/
+sitio/match/
+sitio/og/
+sitio/assets/
+sitio/icons/
+sitio/*.json
+sitio/sitemap.xml
+sitio/google*.html
+!sitio/wiki.json
+!sitio/ocultos.json
+# scripts viejos de la v1/v2 que ya no usa el workflow (se conservan solo como referencia)
+scripts/process*.py
+scripts/build_v2.py
+scripts/extract_*.py
+scripts/fetch_*.sh
+scripts/serve_*.py
+scripts/mapdata.py
+scripts/v2.js
+scripts/v2.css

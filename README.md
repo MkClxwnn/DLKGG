@@ -4,7 +4,7 @@ Sitio de fans de Deadlock en español: items, héroes y builds, tier list, ranke
 
 ## Carpetas
 
-- `sitio/`: la página completa, lista para publicar. `index.html` es la base, `app.js` el código y `app.css` los estilos. Las carpetas `heroes/`, `items/`, `tier-list/`, etc. y `sitemap.xml` las genera `scripts/paginas_seo.py`; no se editan a mano.
+- `sitio/`: la página completa, lista para publicar. `index.html` es la base, `js/` el código (un archivo por sección, se cargan en orden) y `app.css` los estilos. Las carpetas `heroes/`, `items/`, `tier-list/`, etc. y `sitemap.xml` las genera `scripts/paginas_seo.py`; no se editan a mano.
 - `version-1/`: la versión anterior de la página, solo como referencia.
 - `scripts/`: los scripts que bajan los datos de deadlock-api.com y generan los archivos `.json` del sitio.
 
