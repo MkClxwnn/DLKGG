@@ -49,6 +49,9 @@ jobs:
       - name: Actualizar datos
         run: python scripts/actualizar.py --modo "${{ steps.modo.outputs.modo }}"
 
+      - name: Páginas para Google (una por héroe, item y sección)
+        run: python scripts/paginas_seo.py
+
       - name: Guardar y publicar
         run: |
           git config user.name "github-actions[bot]"

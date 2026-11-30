@@ -1,0 +1,311 @@
+"""Genera una página con su propia dirección para cada héroe, item y sección,
+para que Google y las vistas previas de Discord/WhatsApp las entiendan.
+
+Usa sitio/index.html como plantilla y solo reemplaza dos bloques:
+  <!--seo-->...<!--/seo-->   título, descripción, link canónico e imagen para compartir
+  <!--pre-->...<!--/pre-->   texto de la página para buscadores (se oculta cuando carga la app)
+
+También escribe sitemap.xml, robots.txt y las imágenes en og/.
+Correr después de actualizar.py:  python scripts/paginas_seo.py
+"""
+import base64, html, json, os, pathlib, re, shutil, sys, unicodedata
+from datetime import datetime, timezone
+
+ROOT = pathlib.Path(os.environ.get('DLK_SITIO') or pathlib.Path(__file__).resolve().parent.parent / 'sitio')
+SITE = (os.environ.get('DLK_URL') or 'https://dlk-gg.pages.dev').rstrip('/')
+NOMBRES_EN = pathlib.Path(__file__).resolve().parent / 'nombres_en.json'
+
+SLOT = {'weapon': 'Arma', 'vitality': 'Vitalidad', 'spirit': 'Espíritu'}
+
+SECCIONES = [
+    # ruta interna, carpeta, título, descripción
+    ('items', 'items', 'Items de Deadlock: toda la tienda y su winrate | DLK.GG',
+     'Todos los items de la tienda de Deadlock en español, por categoría y nivel, con su costo, qué hacen y su winrate en el parche actual.'),
+    ('heroes', 'heroes', 'Héroes de Deadlock: builds, counters y winrate | DLK.GG',
+     'Los héroes de Deadlock en español con sus builds, habilidades, counters, sinergias y últimas partidas ranked.'),
+    ('tier', 'tier-list', 'Tier list de Deadlock del parche actual, por rango | DLK.GG',
+     'La tier list de Deadlock del parche actual, del mejor al peor héroe, para todos los rangos o el tuyo.'),
+    ('ranked', 'ranked', 'Ranked de Deadlock: tablas de las 5 regiones | DLK.GG',
+     'Las tablas de clasificación ranked de Deadlock de Norteamérica, Sudamérica, Europa, Asia y Oceanía, y los mejores jugadores de cada héroe.'),
+    ('tracker', 'tracker', 'Tracker de Deadlock: busca a un jugador | DLK.GG',
+     'Busca a un jugador de Deadlock y mira sus últimas partidas, su build y su orden de habilidades.'),
+    ('mapa', 'mapa', 'Mapa de Deadlock: campamentos, jefe y tiempos | DLK.GG',
+     'Mapa interactivo de Deadlock con campamentos, jefe central, cajas, mejoras, túneles y el minuto en que aparece cada cosa.'),
+    ('crear', 'crear-build', 'Crear build de Deadlock: arma y comparte la tuya | DLK.GG',
+     'Arma tu build de Deadlock con la tienda completa, mira su costo y su winrate, y compártela con un link.'),
+    ('favoritos', 'favoritos', 'Tus favoritos | DLK.GG',
+     'Tus héroes y builds de Deadlock guardados en DLK.GG.'),
+    ('privacidad', 'privacidad', 'Privacidad y aviso legal | DLK.GG',
+     'Qué datos usa DLK.GG, de dónde vienen y cómo pedir que se quite un perfil.'),
+]
+SIN_INDEXAR = {'favoritos'}
+HOME_T = 'DLK.GG · Builds, tier list y estadísticas de Deadlock en español'
+HOME_D = 'Builds, tier list, counters, ranked y mapa de Deadlock en español, con datos que se actualizan cada 3 horas.'
+
+
+TIPO_ES = {'healer': 'Sanador', 'assassin': 'Asesino', 'brawler': 'Peleador', 'marksman': 'Tirador', 'mystic': 'Místico'}
+
+
+def tipo(t):
+    if not t:
+        return t
+    return TIPO_ES.get(t.lower()) or t[:1].upper() + t[1:]
+
+
+def slugify(t):
+    t = unicodedata.normalize('NFD', str(t))
+    t = ''.join(c for c in t if not (0x300 <= ord(c) <= 0x36f)).lower()
+    return re.sub(r'[^a-z0-9]+', '-', t).strip('-')
+
+
+def e(t):
+    return html.escape(str(t), quote=True)
+
+
+def pct(w, l):
+    n = w + l
+    return f'{(w / n * 100 if n else 0):.1f} %'
+
+
+def fmt_k(n):
+    n = float(n or 0)
+    if n >= 1e6:
+        return f'{n / 1e6:.1f} M'
+    if n >= 1e3:
+        return f'{round(n / 1e3)} k'
+    return str(int(n))
+
+
+def leer_core():
+    rows = []
+    for line in (ROOT / 'core.json').read_text(encoding='utf8').splitlines():
+        line = line.strip().rstrip(',')
+        if line in ('', '[', ']'):
+            continue
+        rows.append(json.loads(line))
+    return rows
+
+
+def guardar_imagen(data_uri, destino):
+    """Las imágenes de héroes e items vienen dentro de core.json; aquí se guardan como archivo."""
+    m = re.match(r'data:image/(\w+);base64,(.*)', data_uri or '')
+    if not m:
+        return None
+    ext = 'jpg' if m.group(1) == 'jpeg' else m.group(1)
+    destino = destino.with_suffix('.' + ext)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    datos = base64.b64decode(m.group(2))
+    if not destino.exists() or destino.read_bytes() != datos:
+        destino.write_bytes(datos)
+    return '/' + destino.relative_to(ROOT).as_posix()
+
+
+def bloque_seo(titulo, desc, ruta, imagen, grande=False, jsonld=None, indexar=True):
+    url = SITE + ruta
+    partes = [
+        f'<title>{e(titulo)}</title>',
+        f'<meta name="description" content="{e(desc)}">',
+        f'<link rel="canonical" href="{e(url)}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="DLK.GG">',
+        '<meta property="og:locale" content="es_MX">',
+        f'<meta property="og:title" content="{e(titulo)}">',
+        f'<meta property="og:description" content="{e(desc)}">',
+        f'<meta property="og:url" content="{e(url)}">',
+        f'<meta property="og:image" content="{e(SITE + imagen)}">',
+        f'<meta name="twitter:card" content="{"summary_large_image" if grande else "summary"}">',
+        '<meta name="theme-color" content="#0a0d0c">',
+    ]
+    if not indexar:
+        partes.append('<meta name="robots" content="noindex">')
+    if jsonld:
+        partes.append('<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace('<', '\\u003c') + '</script>')
+    return '\n'.join(partes)
+
+
+def migas(*pasos):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList',
+            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + r}
+                                for i, (n, r) in enumerate(pasos)]}
+
+
+def pagina(plantilla, seo, pre):
+    out = re.sub(r'<!--seo-->[\s\S]*?<!--/seo-->', lambda _: '<!--seo-->\n' + seo + '\n<!--/seo-->', plantilla, count=1)
+    out = re.sub(r'<!--pre-->[\s\S]*?<!--/pre-->', lambda _: '<!--pre--><div class="pre">' + pre + '</div><!--/pre-->', out, count=1)
+    return out
+
+
+def escribir(ruta_url, contenido, escritas):
+    destino = ROOT / ruta_url.strip('/') / 'index.html' if ruta_url != '/' else ROOT / 'index.html'
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    if not destino.exists() or destino.read_text(encoding='utf8') != contenido:
+        destino.write_text(contenido, encoding='utf8')
+    escritas.append(ruta_url)
+
+
+def main():
+    plantilla = (ROOT / 'index.html').read_text(encoding='utf8')
+    if '<!--seo-->' not in plantilla or '<!--pre-->' not in plantilla:
+        sys.exit('index.html no tiene los bloques <!--seo--> y <!--pre-->')
+    rows = leer_core()
+    meta = next(r for r in rows if r['rt'] == 'meta')
+    heroes = [r for r in rows if r['rt'] == 'hero']
+    items = sorted((r for r in rows if r['rt'] == 'item'), key=lambda r: r['id'])
+    tier_all = next((r for r in rows if r['rt'] == 'tier' and r.get('mode') == 'all'), {'rows': []})
+    tier_de = {r['h']: r['t'] for r in tier_all['rows']}
+    try:
+        en = json.loads(NOMBRES_EN.read_text(encoding='utf8'))
+    except (OSError, ValueError):
+        en = {'heroes': {}, 'items': {}}
+
+    # mismas reglas que buildSlugs() en app.js
+    hslug, usados = {}, set()
+    for x in heroes:
+        k = slugify(x['n']) or str(x['id'])
+        if k in usados:
+            k += f'-{x["id"]}'
+        usados.add(k)
+        hslug[x['id']] = k
+    islug, usados = {}, set()
+    for i in items:
+        k = slugify(i['n']) or str(i['id'])
+        if k in usados:
+            k += f'-{i["id"]}'
+        usados.add(k)
+        islug[i['id']] = k
+
+    og_default = '/og/dlkgg.png'
+    escritas = []
+    hmap = {x['id']: x for x in heroes}
+    por_wr = sorted(heroes, key=lambda x: x['n'])
+    links_heroes = ' · '.join(f'<a href="/heroes/{hslug[x["id"]]}/">{e(x["n"])}</a>' for x in por_wr)
+
+    # ---------- héroes ----------
+    for x in heroes:
+        k = hslug[x['id']]
+        ruta = f'/heroes/{k}/'
+        n_en = en['heroes'].get(str(x['id']))
+        nombre = x['n'] + (f' ({n_en})' if n_en and n_en.lower() != x['n'].lower() else '')
+        img = guardar_imagen(x.get('img'), ROOT / 'og' / 'heroes' / k) or og_default
+        w, l, m = x.get('w', 0), x.get('l', 0), x.get('m', 0)
+        t = tier_de.get(x['id'])
+        titulo = f'{nombre}: builds, counters y winrate en Deadlock | DLK.GG'
+        desc = (f'Las mejores builds de {x["n"]} en Deadlock, su winrate ({pct(w, l)}'
+                + (f', tier {t}' if t else '') + '), counters, sinergias y una guía rápida del parche actual. En español.')
+        try:
+            det = json.loads((ROOT / 'hero' / f'{x["id"]}.json').read_text(encoding='utf8'))
+        except (OSError, ValueError):
+            det = {}
+        builds = sorted(det.get('b') or [], key=lambda b: -(b.get('m') or 0))[:5]
+        co = [c for c in (det.get('co') or []) if len(c) >= 3 and c[2] and c[0] in hmap]
+        if co:
+            minimo = max(c[2] for c in co) * 0.15
+            co = [c for c in co if c[2] >= minimo]
+        dificiles = sorted(co, key=lambda c: c[1] / c[2])[:3]
+        faciles = sorted(co, key=lambda c: -c[1] / c[2])[:3]
+        def hl(lista):
+            return ', '.join(f'<a href="/heroes/{hslug[c[0]]}/">{e(hmap[c[0]]["n"])}</a> ({c[1] / c[2] * 100:.1f} %)' for c in lista)
+        pre = [f'<p><a href="/heroes/">← Todos los héroes</a></p>',
+               f'<h1>{e(nombre)}</h1>',
+               f'<p>{e(" · ".join(v for v in [tipo(x.get("type")), x.get("gun")] if v))}. {e(x.get("role") or "")}</p>',
+               f'<p>{e(x.get("play") or "")}</p>',
+               '<ul>'
+               f'<li>Winrate en el parche actual: {pct(w, l)}</li>'
+               f'<li>Partidas en el parche: {fmt_k(m)}</li>'
+               + (f'<li>Tier: {t}</li>' if t else '')
+               + (f'<li>K / M / A por partida: {x["k"] / m:.1f} / {x["de"] / m:.1f} / {x["as"] / m:.1f}</li>' if m else '')
+               + '</ul>']
+        if builds:
+            pre.append('<h2>Builds más jugadas de ' + e(x['n']) + '</h2><ol>' + ''.join(
+                f'<li>{e(b.get("n", ""))} — {pct(b.get("w", 0), b.get("l", 0))} en {fmt_k(b.get("m", 0))} partidas</li>' for b in builds) + '</ol>')
+        if dificiles:
+            pre.append(f'<h2>Counters de {e(x["n"])}</h2><p>Le cuesta contra: {hl(dificiles)}.</p><p>Le gana a: {hl(faciles)}.</p>')
+        pre.append(f'<h2>Otros héroes</h2><p>{links_heroes}</p>')
+        seo = bloque_seo(titulo, desc, ruta, img, jsonld=migas(('Inicio', '/'), ('Héroes', '/heroes/'), (x['n'], ruta)))
+        escribir(ruta, pagina(plantilla, seo, ''.join(pre)), escritas)
+
+    # ---------- items ----------
+    for i in items:
+        k = islug[i['id']]
+        ruta = f'/items/{k}/'
+        n_en = en['items'].get(str(i['id']))
+        nombre = i['n'] + (f' ({n_en})' if n_en and n_en.lower() != i['n'].lower() else '')
+        img = guardar_imagen(i.get('img'), ROOT / 'og' / 'items' / k) or og_default
+        w, l = i.get('w', 0), i.get('l', 0)
+        cat = f'{SLOT.get(i["slot"], i["slot"])}, nivel {i["tier"]}, {i["cost"]:,} almas'
+        titulo = f'{nombre}: qué hace y su winrate en Deadlock | DLK.GG'
+        desc = f'{i["n"]} ({cat}): qué hace, cuándo se compra y su winrate ({pct(w, l)}) en el parche actual de Deadlock.'
+        pre = [f'<p><a href="/items/">← Todos los items</a></p>', f'<h1>{e(nombre)}</h1>',
+               f'<p>{e(cat)} · {"Activo" if i.get("act") else "Pasivo"}</p>']
+        for sec in i.get('sec') or []:
+            pre.append(f'<h2>{e(sec.get("t", ""))}</h2>')
+            if sec.get('d'):
+                pre.append(f'<p>{e(re.sub(r"<[^>]+>", "", sec["d"]))}</p>')
+            if sec.get('s'):
+                pre.append('<ul>' + ''.join(f'<li>{e(v)}</li>' for v in sec['s']) + '</ul>')
+        if i.get('m'):
+            pre.append(f'<p>Winrate: {pct(w, l)} en {fmt_k(i["m"])} compras. Se compra cerca del minuto {round((i.get("bt") or 0) / 60)}.</p>')
+        seo = bloque_seo(titulo, desc, ruta, img, jsonld=migas(('Inicio', '/'), ('Items', '/items/'), (i['n'], ruta)))
+        escribir(ruta, pagina(plantilla, seo, ''.join(pre)), escritas)
+
+    # ---------- secciones ----------
+    for clave, carpeta, titulo, desc in SECCIONES:
+        ruta = f'/{carpeta}/'
+        pre = [f'<h1>{e(titulo.split(" | ")[0])}</h1>', f'<p>{e(desc)}</p>']
+        if clave == 'heroes':
+            pre.append(f'<p>{links_heroes}</p>')
+        elif clave == 'items':
+            for slot, nom in SLOT.items():
+                pre.append(f'<h2>{nom}</h2><p>' + ' · '.join(
+                    f'<a href="/items/{islug[i["id"]]}/">{e(i["n"])}</a>' for i in sorted(items, key=lambda r: (r['tier'], r['n'])) if i['slot'] == slot) + '</p>')
+        elif clave == 'tier':
+            for t in 'SABCD':
+                fila = [r for r in tier_all['rows'] if r.get('t') == t and r['h'] in hmap]
+                if fila:
+                    pre.append(f'<h2>Tier {t}</h2><p>' + ', '.join(
+                        f'<a href="/heroes/{hslug[r["h"]]}/">{e(hmap[r["h"]]["n"])}</a> ({pct(r["w"], r["l"])})' for r in fila) + '</p>')
+        seo = bloque_seo(titulo, desc, ruta, og_default, grande=True,
+                         jsonld=migas(('Inicio', '/'), (titulo.split(' | ')[0].split(':')[0], ruta)),
+                         indexar=clave not in SIN_INDEXAR)
+        escribir(ruta, pagina(plantilla, seo, ''.join(pre)), escritas)
+
+    # ---------- inicio ----------
+    top = [r for r in tier_all['rows'] if r['h'] in hmap][:5]
+    pre = ['<h1>DLK.GG</h1>', f'<p>{e(HOME_D)}</p>', '<ul>'
+           '<li><a href="/tier-list/">Tier list</a></li><li><a href="/heroes/">Héroes y builds</a></li>'
+           '<li><a href="/items/">Items</a></li><li><a href="/ranked/">Ranked</a></li><li><a href="/tracker/">Tracker</a></li>'
+           '<li><a href="/mapa/">Mapa</a></li><li><a href="/crear-build/">Crear build</a></li></ul>']
+    if top:
+        pre.append('<h2>Lo más fuerte del parche</h2><p>' + ', '.join(
+            f'<a href="/heroes/{hslug[r["h"]]}/">{e(hmap[r["h"]]["n"])}</a> ({pct(r["w"], r["l"])})' for r in top) + '</p>')
+    sitio = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'DLK.GG', 'url': SITE + '/', 'inLanguage': 'es'}
+    escribir('/', pagina(plantilla, bloque_seo(HOME_T, HOME_D, '/', og_default, grande=True, jsonld=sitio), ''.join(pre)), escritas)
+
+    # ---------- limpiar páginas de héroes o items que ya no existen ----------
+    vivas = {r.strip('/') for r in escritas}
+    for carpeta in ('heroes', 'items'):
+        for d in (ROOT / carpeta).iterdir():
+            if d.is_dir() and f'{carpeta}/{d.name}' not in vivas:
+                shutil.rmtree(d)
+    for carpeta, validos in (('og/heroes', set(hslug.values())), ('og/items', set(islug.values()))):
+        p = ROOT / carpeta
+        if p.exists():
+            for f in p.iterdir():
+                if f.stem not in validos:
+                    f.unlink()
+
+    # ---------- sitemap y robots ----------
+    hoy = datetime.fromtimestamp(meta.get('gen') or 0, timezone.utc).strftime('%Y-%m-%d')
+    urls = [r for r in escritas if r.strip('/') not in SIN_INDEXAR]
+    prioridad = lambda r: '1.0' if r == '/' else '0.9' if r.count('/') == 2 else '0.7'
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for r in sorted(urls, key=lambda r: (r.count('/'), r)):
+        sm.append(f'<url><loc>{e(SITE + r)}</loc><lastmod>{hoy}</lastmod><priority>{prioridad(r)}</priority></url>')
+    sm.append('</urlset>')
+    (ROOT / 'sitemap.xml').write_text('\n'.join(sm) + '\n', encoding='utf8')
+    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf8')
+    print(f'Páginas: {len(escritas)} ({len(heroes)} héroes, {len(items)} items) · sitemap con {len(urls)} direcciones')
+
+
+if __name__ == '__main__':
+    main()

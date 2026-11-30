@@ -4,7 +4,7 @@ Sitio de fans de Deadlock en español: items, héroes y builds, tier list, ranke
 
 ## Carpetas
 
-- `sitio/`: la página completa, lista para publicar. Abre `sitio/index.html` con un servidor local (no con doble clic, porque los navegadores bloquean la carga de los archivos `.json`).
+- `sitio/`: la página completa, lista para publicar. `index.html` es la base, `app.js` el código y `app.css` los estilos. Las carpetas `heroes/`, `items/`, `tier-list/`, etc. y `sitemap.xml` las genera `scripts/paginas_seo.py`; no se editan a mano.
 - `version-1/`: la versión anterior de la página, solo como referencia.
 - `scripts/`: los scripts que bajan los datos de deadlock-api.com y generan los archivos `.json` del sitio.
 
@@ -16,7 +16,7 @@ Con Python instalado, desde la carpeta `sitio/`:
 python -m http.server 8000
 ```
 
-Luego abre http://localhost:8000 en el navegador.
+Luego abre http://localhost:8000 en el navegador. Las direcciones de partidas (`/partida/…`) solo funcionan ya publicadas en Cloudflare, que manda cualquier dirección desconocida a `index.html`.
 
 ## Publicarlo gratis
 
@@ -29,11 +29,17 @@ La tarea `.github/workflows/actualizar-datos.yml` corre `scripts/actualizar.py` 
 - **Cada 3 horas (modo ligero, ~1 min):** winrates de héroes e items, tier list general y por rango, fuerza por etapa, tendencia semanal, counters, duelos de línea, sinergias, tablas de ranked y notas de parche. También detecta solo cuando sale un parche grande.
 - **Una vez al día, 09:17 UTC (modo diario, ~10 min):** lo anterior más builds de la comunidad, últimas 30 partidas ranked por héroe, partidas completas e items según el minuto.
 
-Cada actualización guarda los datos en `sitio/` y Cloudflare Pages publica la página sola. Son unas 240 publicaciones al mes, por debajo del límite gratuito de 500.
+Después de bajar los datos corre `scripts/paginas_seo.py`, que rehace las páginas para Google (ver abajo). Cada actualización guarda los datos en `sitio/` y Cloudflare Pages publica la página sola. Son unas 240 publicaciones al mes, por debajo del límite gratuito de 500.
 
 Para correrla a mano: pestaña **Actions → Actualizar datos → Run workflow**, y elige el modo.
 
 Lo que **no** se actualiza solo: imágenes y textos de héroes, items y habilidades (solo cambian con un parche grande o un héroe nuevo; se regeneran con los scripts `process*.py`), y la lista de jugadores del Tracker.
+
+## Páginas para Google
+
+Cada héroe, item y sección tiene su propia dirección, por ejemplo `/heroes/siete/`, `/items/carga-extra/` o `/tier-list/`. `scripts/paginas_seo.py` crea una página pequeña para cada una con su título, descripción, imagen para compartir y un resumen en texto, más `sitemap.xml` y `robots.txt`. Los nombres en inglés para los títulos (por ejemplo "Siete (Seven)") salen de `scripts/nombres_en.json`.
+
+Los links viejos con `#` (por ejemplo `/#h-6`) siguen funcionando y se cambian solos a la dirección nueva.
 
 ## Fuente
 
