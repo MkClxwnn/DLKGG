@@ -104,7 +104,7 @@ function libPros(body){
 }
 function proCard(x,r){
   const its=h("div",{class:"its"},r.it.map(id=>{const it=ITEMS.get(id);return h("button",{class:"ico mini "+it.slot,"data-item":id,"aria-label":it.n,onclick:()=>openItem(id)},it.img?h("img",{src:it.img,alt:""}):it.n.slice(0,2));}));
-  const toPlan=()=>{st.plan={h:x.id,it:r.it.slice(0,MAXI).map((id,i)=>[id,i<4?"1":i<9?"2":"3"]),stage:"1",name:("Build de "+r.pl.name).slice(0,40)};save();toast("Build cargada en el creador");go2("crear");};
+  const toPlan=()=>{st.plan={h:x.id,it:r.it.slice(0,MAXI).map((id,i)=>[id,i<4?"1":i<9?"2":"3"]),ao:aoClean((r.ao||[]).map(z=>z[0])),stage:"1",name:("Build de "+r.pl.name).slice(0,40)};save();toast("Build cargada en el creador");go2("crear");};
   return h("div",{class:"prb card"},
     h("div",{class:"prb-h"},h("span",{class:"lp-av"},r.pl.av?h("img",{src:r.pl.av,alt:"",loading:"lazy"}):null),
       h("div",{style:"flex:1;min-width:0"},h("a",{class:"prb-n",href:"#p-"+r.pl.id},r.pl.name),h("div",{class:"when num"},"#"+r.pl.rank+" con "+x.n+" en "+REGN[st.bpreg]+" · "+ago(r.t))),
@@ -121,7 +121,7 @@ function libMine(body){
   body.append(h("h3",{class:"sec-h"},"Armadas por ti"));
   body.append(mine.length?h("div",{class:"mybl"},mine.map(b=>{const y=HMAP.get(b.h);
     return h("div",{class:"myb card"},heroAv(y,true),h("div",{style:"min-width:0;flex:1"},h("b",null,b.n),h("div",{class:"when num"},y.n+" · "+b.it.length+" items")),
-      h("a",{class:"btn sm",href:"#crear-"+encodeURIComponent(planCode({h:b.h,it:b.it}))},"Abrir"));})):h("div",{class:"empty"},"Todavía no guardas ninguna. Ármala en el creador y presiona Guardar."));
+      h("a",{class:"btn sm",href:"#crear-"+encodeURIComponent(planCode({h:b.h,it:b.it,ao:b.ao}))},"Abrir"));})):h("div",{class:"empty"},"Todavía no guardas ninguna. Ármala en el creador y presiona Guardar."));
   body.append(h("h3",{class:"sec-h"},"Builds guardadas"));
   body.append(favs.length?h("div",{class:"mybl"},favs.map(b=>{const y=HMAP.get(b.h);
     return h("div",{class:"myb card"},heroAv(y,true),h("div",{style:"min-width:0;flex:1"},h("b",null,b.n),h("div",{class:"when num"},y.n+" · ID "+b.id)),

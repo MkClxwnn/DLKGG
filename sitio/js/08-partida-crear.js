@@ -81,87 +81,122 @@ function deathMap(m,hid){
 const MAXI=16;
 if(!st.plan||typeof st.plan!=="object"||!Array.isArray(st.plan.it))st.plan={h:76,it:[],stage:"1",name:""};
 if(!st.pslot)st.pslot="weapon";
-function planCode(p){return "DLK1-"+p.h+"-"+p.it.map(([i,s])=>s+i.toString(36)).join(".");}
-function parseCode(c){const m=String(c||"").trim().match(/^DLK1-(\d+)-([0-9a-z.]*)$/i);if(!m)return null;const hid=+m[1];if(!HMAP.has(hid))return null;
-  const it=m[2]?m[2].split(".").map(z=>[parseInt(z.slice(1),36),z[0]]).filter(([i,s])=>ITEMS.has(i)&&"123".includes(s)):[];return {h:hid,it:it.slice(0,MAXI),stage:"1",name:""};}
+function planCode(p){const ao=aoClean(p.ao);return "DLK1-"+p.h+"-"+p.it.map(([i,s])=>s+i.toString(36)).join(".")+(ao.length?"-"+ao.join(""):"");}
+function parseCode(c){const m=String(c||"").trim().match(/^DLK1-(\d+)-([0-9a-z.]*)(?:-([0-3]{1,16}))?$/i);if(!m)return null;const hid=+m[1];if(!HMAP.has(hid))return null;
+  const it=m[2]?m[2].split(".").map(z=>[parseInt(z.slice(1),36),z[0]]).filter(([i,s])=>ITEMS.has(i)&&"123".includes(s)):[];return {h:hid,it:it.slice(0,MAXI),ao:aoClean(m[3]?m[3].split("").map(Number):[]),stage:"1",name:""};}
 function planFromBuild(x,b){const n=b.c.length;const map=i=>n>=3?(i===0?"1":i===n-1?"3":"2"):n===2?(i?"3":"1"):"2";
   const it=[];b.c.forEach((c,ci)=>c.i.forEach(id=>{if(ITEMS.has(id)&&!it.some(z=>z[0]===id)&&it.length<MAXI)it.push([id,map(ci)]);}));
-  st.plan={h:x.id,it,stage:"1",name:b.n.slice(0,40)};save();toast("Build cargada en el creador");}
+  st.plan={h:x.id,it,ao:aoClean((b.ao||[]).map(z=>z[0])),stage:"1",name:b.n.slice(0,40)};save();toast("Build cargada en el creador");}
+// orden de habilidades del creador: lista de índices 0-3; el nivel sale solo (1.ª vez desbloqueo, luego mejoras 1, 2 y 5 puntos)
+const AO_MAX=16;
+function aoPairs(ks){const lv=[0,0,0,0],out=[];for(const k of ks||[]){if(!(k>=0&&k<4))continue;const n=lv[k]++;if(n>3)continue;out.push([k,n]);}return out;}
+function aoClean(ks){return aoPairs(ks).map(z=>z[0]).slice(0,AO_MAX);}
+function abilityEditor(x,P,onChange){
+  const box=h("div",{class:"sgwrap sg-edit"});
+  function draw(){
+    const ks=aoClean(P.ao);P.ao=ks;const pr=aoPairs(ks);const nx=pr.length;
+    const grid=h("div",{class:"sgrid",style:"--n:"+AO_MAX});
+    grid.append(h("span",{class:"sg-corner"}),...Array.from({length:AO_MAX},(_,j)=>h("span",{class:"sg-col num"+((j+1)%4===0?" hl":"")+(j===nx?" nx":"")},String(j+1))));
+    [0,1,2,3].forEach(k=>{const a=x.ab&&x.ab[k];const used=pr.filter(z=>z[0]===k).length;
+      grid.append(h("span",{class:"sg-ab"},abilImg(a,"sm"),h("span",null,a?a.n:"Habilidad "+(k+1)),h("small",{class:"sg-cnt num"},used+"/4")));
+      for(let j=0;j<AO_MAX;j++){const z=pr[j];
+        if(z&&z[0]===k)grid.append(h("button",{class:"sg-cell "+(z[1]?"up":"un"),title:"Quitar este paso",onclick:()=>{ks.splice(j,1);P.ao=aoClean(ks);onChange();draw();}},z[1]?"◆"+AP_COST[z[1]]:"◆"));
+        else grid.append(h("button",{class:"sg-cell"+(j===nx||j<nx?" pick":""),"aria-label":"Poner "+(a?a.n:"habilidad "+(k+1))+" en el paso "+(Math.min(j,nx)+1),
+          onclick:()=>{if(used>=4){toast((a?a.n:"Esa habilidad")+" ya tiene todas sus mejoras");return;}if(nx>=AO_MAX&&j>=nx)return;
+            const pos=Math.min(j,nx);ks.splice(pos,0,k);const c=aoClean(ks);if(c.length<ks.length){toast("No cabe: pasaría de 3 mejoras");return;}P.ao=c;onChange();draw();}}));}
+    });
+    const pts=pr.reduce((s,z)=>s+AP_COST[z[1]],0);
+    box.replaceChildren(h("div",{class:"sg-scroll"},grid),
+      h("div",{class:"sg-leg"},h("span",null,h("i",{class:"sg-cell un"},"◆")," Desbloqueo"),h("span",null,h("i",{class:"sg-cell up"},"◆1")," Mejora (costo en puntos)"),
+        h("span",{class:"num",style:"margin-left:auto"},nx+" / "+AO_MAX+" pasos · "+pts+" de 32 puntos")),
+      h("div",{class:"bact",style:"margin-top:10px"},
+        h("button",{class:"btn sm",disabled:!nx,onclick:()=>{ks.pop();P.ao=ks;onChange();draw();}},"Deshacer"),
+        h("button",{class:"btn sm ghost",disabled:!nx,onclick:()=>{P.ao=[];onChange();draw();}},"Borrar todo"),
+        h("button",{class:"btn sm",onclick:()=>{loadHero(x.id).then(()=>{const tb=(x.b||[]).slice().sort((a,b)=>b.m-a.m).find(b=>b.ao&&b.ao.length);
+          if(!tb){toast("No hay un orden de la comunidad para "+x.n);return;}P.ao=aoClean(tb.ao.map(z=>z[0]));onChange();draw();toast("Orden de “"+tb.n+"”");}).catch(()=>toast("No se pudo cargar"));}},"Usar el más popular")));
+  }
+  draw();return box;
+}
 function viewPlanner(){
   const app=$("#app");app.replaceChildren();
-  const P=st.plan;if(!HMAP.has(P.h))P.h=HEROES[0].id;
+  const P=st.plan;if(!HMAP.has(P.h))P.h=HEROES[0].id;if(!Array.isArray(P.ao))P.ao=[];
   app.append(h("div",{class:"intro"},
-    h("div",null,h("h1",{"data-eyebrow":"Herramienta"},"Crear build"),h("p",null,"Arma tu propia build: elige un héroe, toca los items de la tienda para agregarlos a la etapa que quieras y mira cuánto cuesta y qué tan bien les va a esos items con tu héroe.")),
-    h("div",{class:"src"},"Se guarda en este navegador. Comparte el código para pasársela a alguien.")));
-  const left=h("div",{class:"pl-left"}),right=h("div",{class:"pl-right card"});
-  app.append(h("div",{class:"plgrid"},left,right));
-  const rerender=()=>{save();drawLeft();};
-  function drawLeft(){
-    left.replaceChildren();const x=HMAP.get(P.h);
-    left.append(h("div",{class:"card frame pl-hero",style:`--hc:${x.col||"var(--accent)"}`},heroAv(x),
-      h("div",{style:"min-width:0;flex:1"},h("div",{class:"crown"},"Héroe"),h("div",{class:"pn"},x.n)),
-      heroSearch({id:"plq",ph:"Cambiar de héroe…",onPick:y=>{P.h=y.id;rerender();}})));
-    const name=h("input",{type:"text",class:"tin",value:P.name||"",placeholder:"Nombre de tu build (ej. Graves espiritual)","aria-label":"Nombre de la build",maxlength:40});
-    name.oninput=()=>{P.name=name.value;save();};
-    left.append(name);
-    const seg=h("div",{class:"seg",role:"group","aria-label":"Etapa a la que se agregan los items"},STAGES.map(([k,t,s])=>h("button",{"aria-pressed":String(P.stage===k),onclick:()=>{P.stage=k;rerender();}},s)));
-    left.append(h("div",{class:"bhead"},h("span",{class:"albl"},"Agregar items a:"),seg,h("span",{class:"when num"},P.it.length+" / "+MAXI+" espacios")));
-    left.append(h("div",{class:"plstages"},STAGES.map(([k,t,s])=>{const L=P.it.filter(z=>z[1]===k);
-      return h("div",{class:"plst"+(P.stage===k?" on":""),onclick:e=>{if(!e.target.closest("button"))
-        {P.stage=k;rerender();}}},h("div",{class:"stg-h"},h("span",{class:"eyebrow"},s),h("b",null,t)),
-        h("div",{class:"plits"},L.length?L.map(([i])=>{const it=ITEMS.get(i);return h("button",{class:"ico "+it.slot,"data-item":i,"aria-label":"Quitar "+it.n,title:"Quitar "+it.n,onclick:()=>{P.it=P.it.filter(z=>z[0]!==i);rerender();}},it.img?h("img",{src:it.img,alt:""}):"");}):h("span",{class:"when"},P.stage===k?"Toca items de la tienda →":"Vacío")));})));
-    // summary
+    h("div",null,h("h1",{"data-eyebrow":"Herramienta"},"Crear build"),h("p",null,"Arma tu build en 4 pasos: elige el héroe, agrega los items de cada etapa, marca el orden de habilidades y guárdala o compártela.")),
+    h("div",{class:"src"},"Se guarda sola en este navegador mientras la armas.")));
+  const step=(n,t,sub,...kids)=>h("section",{class:"card pl-step"},h("div",{class:"pl-sh"},h("span",{class:"pl-n"},h("i",null,String(n))),h("div",null,h("h2",null,t),sub?h("p",null,sub):null)),...kids);
+  const s2=h("div"),s3=h("div"),s4=h("div");
+  const heroName=h("b",{class:"pl-hn"});
+  app.append(
+    step(1,"Elige tu héroe",null,heroPicker(P.h,false,id=>{if(id===P.h)return;const had=P.ao.length;P.h=id;P.ao=[];save();drawAll();if(had)toast("Se reinició el orden de habilidades");})),
+    step(2,"Agrega los items","Elige la etapa y toca los items de la tienda. Toca un item de tu build para quitarlo. Pasa el mouse sobre cualquiera para ver qué hace.",s2),
+    step(3,"Orden de habilidades","Toca una casilla para poner esa habilidad en ese paso: la primera vez es el desbloqueo y las siguientes son mejoras (cuestan 1, 2 y 5 puntos). Toca una casilla marcada para quitarla.",s3),
+    step(4,"Guarda y comparte",null,s4));
+  function drawAll(){save();drawItems();drawAbil();drawSave();}
+  // ---- paso 2: etapas + tienda
+  const pq=h("input",{type:"search",placeholder:"Buscar item…","aria-label":"Buscar item en la tienda",class:"tin"});
+  const ptabs=h("div",{class:"seg",role:"group","aria-label":"Categoría"},SLOT_ORDER.map(sl=>h("button",{"aria-pressed":String(st.pslot===sl),onclick:e=>{st.pslot=sl;save();ptabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));drawPal();}},SLOT[sl])));
+  const pal=h("div",{class:"pal"}),buildBox=h("div",{class:"pl-left"});
+  const shopHead=h("div",{class:"pl-shoph"});
+  s2.append(h("div",{class:"plgrid"},buildBox,h("div",{class:"pl-right"},shopHead,ptabs,pq,pal)));
+  function addItem(id){if(P.it.some(z=>z[0]===id)){P.it=P.it.filter(z=>z[0]!==id);drawItems();drawPal();return;}
+    if(P.it.length>=MAXI){toast("Ya usaste los "+MAXI+" espacios");return;}P.it.push([id,P.stage]);save();drawItems();drawPal();}
+  function drawItems(){
+    const x=HMAP.get(P.h);buildBox.replaceChildren();
+    shopHead.replaceChildren(h("h3",null,"Tienda"),h("span",{class:"pl-to"},"Agregando a: ",h("b",null,(STAGES.find(s=>s[0]===P.stage)||STAGES[0])[2])));
+    buildBox.append(h("div",{class:"plstages"},STAGES.map(([k,t,s])=>{const L=P.it.filter(z=>z[1]===k);
+      return h("div",{class:"plst"+(P.stage===k?" on":""),role:"button",tabindex:"0","aria-pressed":String(P.stage===k),onclick:e=>{if(e.target.closest(".ico"))return;P.stage=k;save();drawItems();},
+        onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();P.stage=k;save();drawItems();}}},
+        h("div",{class:"stg-h"},h("span",{class:"eyebrow"},s),h("b",null,t),P.stage===k?h("span",{class:"pl-act"},"Agregando aquí"):null),
+        h("div",{class:"plits"},L.length?L.map(([i])=>{const it=ITEMS.get(i);return h("button",{class:"ico "+it.slot,"data-item":i,"aria-label":"Quitar "+it.n,onclick:()=>{P.it=P.it.filter(z=>z[0]!==i);save();drawItems();drawPal();}},it.img?h("img",{src:it.img,alt:""}):"",h("i",{class:"pl-x","aria-hidden":"true"},"×"));}):h("span",{class:"when"},P.stage===k?"Toca items de la tienda":"Vacío · toca para elegir")));})));
     const its=P.it.map(([i])=>ITEMS.get(i)).filter(Boolean);
     const cost=its.reduce((s,i)=>s+(i.cost<9999?i.cost:0),0);
     const bySlot=SLOT_ORDER.map(sl=>its.filter(i=>i.slot===sl).reduce((s,i)=>s+(i.cost<9999?i.cost:0),0));
     const hw=wr(x.w,x.l);const st2=its.map(i=>x.it.find(r=>r.i===i.id)).filter(r=>r&&r.m>=300);
     const avg=st2.length?st2.reduce((s,r)=>s+wr(r.w,r.l),0)/st2.length:null;
-    left.append(h("div",{class:"card plsum"},
+    buildBox.append(h("div",{class:"plsum"},
       h("div",{class:"statrow",style:"margin-top:0"},
+        h("div",null,h("div",{class:"k"},"Items"),h("div",{class:"v num"},its.length+" / "+MAXI)),
         h("div",null,h("div",{class:"k"},"Costo total"),h("div",{class:"v num"},fmtN(cost))),
-        h("div",null,h("div",{class:"k"},"Items"),h("div",{class:"v num"},String(its.length))),
         h("div",null,h("div",{class:"k"},"Winrate de estos items"),h("div",{class:"v num",style:avg!=null?`color:var(${avg>=hw?"--win":"--loss"})`:null},avg!=null?pct(avg):"—")),
         h("div",null,h("div",{class:"k"},"vs. "+x.n),h("div",{class:"v num"},avg!=null?sgn(avg-hw):"—"))),
       cost?h("div",{class:"slotbar",role:"img","aria-label":SLOT_ORDER.map((sl,i)=>SLOT[sl]+" "+fmtN(bySlot[i])).join(", ")},SLOT_ORDER.map((sl,i)=>bySlot[i]?h("i",{class:sl,style:`flex:${bySlot[i]}`}):null)):null,
-      cost?h("div",{class:"legend2"},SLOT_ORDER.map((sl,i)=>h("span",null,h("i",{class:"sq "+sl}),SLOT[sl]+" "+fmtN(bySlot[i])))):null,
-      h("p",{class:"note"},"El winrate es el promedio de cada item cuando lo compran jugadores de "+x.n+". Es una guía, no una predicción.")));
-    // suggestions
-    const sug=x.it.filter(r=>ITEMS.has(r.i)&&!P.it.some(z=>z[0]===r.i)).sort((a,b)=>b.m-a.m).slice(0,8);
-    if(sug.length)left.append(h("div",{class:"card"},h("div",{class:"cap2"},"Lo que más compran con "+x.n+" y no tienes"),
+      cost?h("div",{class:"legend2"},SLOT_ORDER.map((sl,i)=>h("span",null,h("i",{class:"sq "+sl}),SLOT[sl]+" "+fmtN(bySlot[i])))):null));
+    const sug=x.it.filter(r=>ITEMS.has(r.i)&&!P.it.some(z=>z[0]===r.i)).sort((a,b)=>b.m-a.m).slice(0,10);
+    if(sug.length)buildBox.append(h("div",{class:"pl-sug"},h("div",{class:"cap2"},"Lo que más compran con "+x.n),
       h("div",{class:"its"},sug.map(r=>{const it=ITEMS.get(r.i);return h("button",{class:"ico "+it.slot,"data-item":r.i,"aria-label":"Agregar "+it.n,onclick:()=>addItem(r.i)},it.img?h("img",{src:it.img,alt:""}):"");}))));
-    // ability suggestion
-    const ab=h("div",{class:"card"},h("div",{class:"cap2"},"Orden de habilidades sugerido"));left.append(ab);
-    loadHero(x.id).then(()=>{const tb=(x.b||[]).slice().sort((a,b)=>b.m-a.m).find(b=>b.ao&&b.ao.length);ab.append(tb?abilityPlan(x,tb.ao):h("span",{class:"when"},"Sin datos."),tb?h("p",{class:"note"},"De la build de la comunidad más jugada: “"+tb.n+"”."):null);}).catch(()=>ab.append(h("span",{class:"when"},"No se pudo cargar.")));
-    // actions
+    buildBox.append(h("div",{class:"bact"},h("button",{class:"btn sm ghost",disabled:!P.it.length,onclick:()=>{P.it=[];save();drawItems();drawPal();}},"Quitar todos los items")));
+  }
+  function drawPal(){const q=norm(pq.value.trim());pal.replaceChildren();
+    const L=[...ITEMS.values()].filter(i=>i.cost<9999&&(q?i._t.includes(q):i.slot===st.pslot));
+    for(const t of [1,2,3,4,5]){const T=L.filter(i=>i.tier===t).sort((a,b)=>a.slot.localeCompare(b.slot)||a.n.localeCompare(b.n,"es"));if(!T.length)continue;
+      pal.append(h("div",{class:"pal-t"},h("span",{class:"troman"},ROM[t]),fmtN(T[0].cost)+" almas"),
+        h("div",{class:"its"},T.map(i=>{const on=P.it.some(z=>z[0]===i.id);return h("button",{class:"ico "+i.slot+(on?" picked":""),"data-item":i.id,"aria-pressed":String(on),"aria-label":(on?"Quitar ":"Agregar ")+i.n,onclick:()=>addItem(i.id)},i.img?h("img",{src:i.img,alt:""}):"",on?h("i",{class:"pl-ck","aria-hidden":"true"},"✓"):null);})));}
+    if(!pal.childElementCount)pal.append(h("div",{class:"empty"},"Ningún item coincide."));}
+  pq.oninput=drawPal;
+  // ---- paso 3: habilidades
+  function drawAbil(){const x=HMAP.get(P.h);s3.replaceChildren(abilityEditor(x,P,()=>{save();}));}
+  // ---- paso 4: guardar y compartir
+  function drawSave(){
+    const x=HMAP.get(P.h);s4.replaceChildren();
+    const name=h("input",{type:"text",class:"tin",value:P.name||"",placeholder:"Nombre de tu build (ej. "+x.n+" espiritual)","aria-label":"Nombre de la build",maxlength:40});
+    name.oninput=()=>{P.name=name.value;save();};
     const imp=h("input",{type:"text",class:"tin",placeholder:"Pega un código DLK1-…","aria-label":"Código de build"});
-    left.append(h("div",{class:"card"},h("div",{class:"cta"},
-      h("button",{class:"btn primary",onclick:()=>{if(!P.it.length){toast("Agrega al menos un item");return;}st.myb.unshift({n:P.name||("Mi build de "+x.n),h:P.h,it:P.it.slice(),t:Date.now()});st.myb=st.myb.slice(0,30);save();toast("Guardada en tus builds");drawSaved();}},"Guardar en mis builds"),
-      h("button",{class:"btn",onclick:()=>shareSheet("Pásale este código a alguien: lo pega en “Importar” y le aparece tu build.",(P.name?P.name+" · ":"")+x.n+" · DLK.GG\n"+planCode(P),location.origin+"/crear-build/?b="+encodeURIComponent(planCode(P)))},"Compartir código"),
-      h("button",{class:"btn",onclick:()=>{P.it=[];rerender();}},"Vaciar")),
-      h("div",{class:"impr"},imp,h("button",{class:"btn sm",onclick:()=>{const m=String(imp.value).match(/DLK1-[0-9]+-[0-9a-z.]*/i);const p=m&&parseCode(m[0]);if(!p){toast("Ese código no es válido");return;}Object.assign(P,p);rerender();toast("Build importada");}},"Importar"))));
-    const saved=h("div",{id:"saved"});left.append(saved);
+    s4.append(h("div",{class:"pl-save"},h("label",{class:"pl-lbl"},"Nombre",name),
+      h("div",{class:"cta"},
+        h("button",{class:"btn primary",onclick:()=>{if(!P.it.length){toast("Agrega al menos un item");return;}st.myb.unshift({n:P.name||("Mi build de "+x.n),h:P.h,it:P.it.slice(),ao:P.ao.slice(),t:Date.now()});st.myb=st.myb.slice(0,30);save();toast("Guardada en tus builds");drawSaved();}},"Guardar en mis builds"),
+        h("button",{class:"btn",onclick:()=>shareSheet("Pásale este código a alguien: lo pega en “Importar” y le aparece tu build.",(P.name?P.name+" · ":"")+x.n+" · DLK.GG\n"+planCode(P),location.origin+"/crear-build/?b="+encodeURIComponent(planCode(P)))},"Compartir"),
+        h("button",{class:"btn ghost",onclick:()=>{P.it=[];P.ao=[];P.name="";drawAll();drawPal();toast("Build vacía");}},"Empezar de cero")),
+      h("div",{class:"impr"},imp,h("button",{class:"btn sm",onclick:()=>{const m=String(imp.value).match(/DLK1-[0-9]+-[0-9a-z.]*(?:-[0-3]+)?/i);const p=m&&parseCode(m[0]);if(!p){toast("Ese código no es válido");return;}Object.assign(P,p);viewPlanner();toast("Build importada");}},"Importar"))));
+    const saved=h("div");s4.append(saved);
     function drawSaved(){saved.replaceChildren();if(!st.myb.length)return;
       saved.append(h("h3",{class:"sec-h"},"Mis builds"),h("div",{class:"mybl"},st.myb.map((b,i)=>{const y=HMAP.get(b.h);if(!y)return null;
         const c=b.it.reduce((s,[id])=>{const it=ITEMS.get(id);return s+(it&&it.cost<9999?it.cost:0);},0);
-        return h("div",{class:"myb card"},heroAv(y,true),h("div",{style:"min-width:0;flex:1"},h("b",null,b.n),h("div",{class:"when num"},y.n+" · "+b.it.length+" items · "+fmtN(c)+" almas")),
-          h("button",{class:"btn sm",onclick:()=>{st.plan={h:b.h,it:b.it.slice(),stage:"1",name:b.n};Object.assign(P,st.plan);rerender();window.scrollTo({top:0,behavior:"smooth"});}},"Abrir"),
+        return h("div",{class:"myb card"},heroAv(y,true),h("div",{style:"min-width:0;flex:1"},h("b",null,b.n),h("div",{class:"when num"},y.n+" · "+b.it.length+" items · "+fmtN(c)+" almas"+(b.ao&&b.ao.length?" · habilidades":""))),
+          h("button",{class:"btn sm",onclick:()=>{st.plan={h:b.h,it:b.it.slice(),ao:(b.ao||[]).slice(),stage:"1",name:b.n};save();viewPlanner();window.scrollTo({top:0,behavior:"smooth"});}},"Abrir"),
           h("button",{class:"btn sm ghost",onclick:()=>{st.myb.splice(i,1);save();drawSaved();}},"Borrar"));})));}
     drawSaved();
   }
-  function addItem(id){if(P.it.some(z=>z[0]===id)){toast("Ya está en tu build");return;}if(P.it.length>=MAXI){toast("Ya usaste los "+MAXI+" espacios");return;}P.it.push([id,P.stage]);rerender();}
-  // palette
-  const pq=h("input",{type:"search",placeholder:"Buscar item…","aria-label":"Buscar item en la tienda",class:"tin"});
-  const ptabs=h("div",{class:"seg",role:"group","aria-label":"Categoría"},SLOT_ORDER.map(sl=>h("button",{"aria-pressed":String(st.pslot===sl),onclick:e=>{st.pslot=sl;save();ptabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));drawPal();}},SLOT[sl])));
-  const pal=h("div",{class:"pal"});
-  right.append(h("h3",null,"Tienda"),ptabs,pq,pal);
-  function drawPal(){const q=norm(pq.value.trim());pal.replaceChildren();
-    const L=[...ITEMS.values()].filter(i=>i.cost<9999&&(q?i._t.includes(q):i.slot===st.pslot));
-    for(const t of [1,2,3,4]){const T=L.filter(i=>i.tier===t).sort((a,b)=>a.slot.localeCompare(b.slot)||a.n.localeCompare(b.n,"es"));if(!T.length)continue;
-      pal.append(h("div",{class:"pal-t"},h("span",{class:"troman"},ROM[t]),fmtN(T[0].cost)+" almas"),
-        h("div",{class:"its"},T.map(i=>h("button",{class:"ico "+i.slot+(P.it.some(z=>z[0]===i.id)?" picked":""),"data-item":i.id,"aria-label":"Agregar "+i.n,onclick:()=>{addItem(i.id);drawPal();}},i.img?h("img",{src:i.img,alt:""}):""))));}
-    if(!pal.childElementCount)pal.append(h("div",{class:"empty"},"Ningún item coincide."));}
-  pq.oninput=drawPal;
-  drawLeft();drawPal();
+  drawAll();drawPal();
 }
 
 /* ---------- FAVORITES ---------- */

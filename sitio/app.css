@@ -1278,3 +1278,43 @@ a.pname:hover{color:var(--accent)}
 .hp-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:720px){.hp-q{flex:1 1 160px}.hp-sel{margin-left:0;width:100%}.hp-grid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}}
 .bl-pro-i i{font-style:normal;transform:rotate(-45deg);font-size:15px}
+/* ===== crear build por pasos ===== */
+.pl-step{padding:16px;margin-bottom:14px}
+.pl-sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.pl-n{flex:none;display:grid;place-items:center;width:34px;height:34px;margin:4px 4px 0;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);transform:rotate(45deg)}
+.pl-n i{transform:rotate(-45deg);font-style:normal;font-family:var(--f-display);font-weight:700;font-size:18px;color:var(--accent)}
+.pl-sh h2{margin:0;font-family:var(--f-display);font-size:24px;letter-spacing:.05em;text-transform:uppercase;line-height:1.1}
+.pl-sh p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.pl-step .hpick{margin-bottom:0;background:transparent;border:0;padding:0}.pl-step .hpick::before{display:none}
+.pl-step .plgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pl-step .pl-right{background:var(--panel2,#161c1b);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.pl-shoph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}.pl-shoph h3{margin:0}
+.pl-to{font-family:var(--f-label);font-size:13px;color:var(--muted)}.pl-to b{color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.plst{border-radius:var(--r);transition:border-color .18s,background-color .18s}
+.plst:hover{border-color:var(--brass-line)}.plst.on{background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.plst:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pl-act{display:inline-block;margin-top:4px;font-family:var(--f-label);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink,#111);background:var(--accent);padding:1px 6px}
+.plits .ico{position:relative}
+.pl-x{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--loss);color:#fff;font-style:normal;font-size:12px;line-height:16px;text-align:center;opacity:0;transition:opacity .15s}
+.plits .ico:hover .pl-x,.plits .ico:focus-visible .pl-x{opacity:1}
+.pal .ico{position:relative}
+.pl-ck{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:700;color:var(--win);text-shadow:0 1px 3px #000}
+.pal .ico.picked{opacity:.55}
+.pl-sug .its{gap:6px}.pl-sug .ico{cursor:pointer}
+.plsum{background:var(--panel2,#161c1b);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.sg-scroll{overflow-x:auto;padding-bottom:4px}
+.sg-edit .sg-cell{border:0;padding:0;color:inherit;font:inherit;font-family:var(--f-label);font-weight:700;font-size:13px;cursor:pointer;transition:background-color .12s,transform .12s}
+.sg-edit .sg-cell.un{color:#fff}.sg-edit .sg-cell.up{border:1px solid var(--brass-line)}
+.sg-edit .sg-cell:not(.un):not(.up):hover{background:rgba(201,162,91,.18)}
+.sg-edit .sg-cell.pick:not(.un):not(.up):hover::after{content:"◆";color:var(--accent);opacity:.8}
+.sg-edit .sg-cell.un:hover,.sg-edit .sg-cell.up:hover{filter:brightness(1.25)}
+.sg-edit .sg-col.nx{color:var(--fg);font-weight:700;background:color-mix(in srgb,var(--accent) 25%,transparent);border-radius:3px}
+.sg-cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:500}
+.sg-edit .sg-ab{padding-right:6px}
+.pl-save{display:flex;flex-direction:column;gap:10px}
+.pl-lbl{display:flex;flex-direction:column;gap:4px;font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:900px){.pl-step .plgrid{grid-template-columns:1fr}.pl-step .pl-right{position:static;max-height:none}}
+@media (max-width:720px){.pl-sh h2{font-size:20px}.pl-step{padding:12px}.plstages{grid-template-columns:1fr}.plst{min-height:0}}
+@media (max-width:720px){.sg-edit .sgrid{grid-template-columns:96px repeat(var(--n),34px);min-width:calc(96px + var(--n) * 38px)}
+  .sg-edit .sg-ab{position:sticky;left:0;z-index:1;background:var(--panel);font-size:12px;gap:5px}.sg-edit .sg-cnt{display:none}
+  .sg-edit .sg-corner{position:sticky;left:0;background:var(--panel);height:100%}.sg-edit .sg-leg{flex-wrap:wrap;gap:8px 14px}}
