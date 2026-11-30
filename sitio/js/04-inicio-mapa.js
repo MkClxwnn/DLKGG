@@ -57,6 +57,8 @@ function homeFeatured(){
     const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>{FEAT_OFF+=d;draw(d);}},d<0?"‹":"›");
     box.replaceChildren(img,
       h("div",{class:"ft-in"+(dir?" sw":"")},
+        h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}})),
+        h("div",{class:"ft-txt"},
         h("div",{class:"eyebrow"},today?"Héroe del día":"Top 10 del parche · "+(((FEAT_OFF%L.length)+L.length)%L.length+1)+" de "+L.length),
         h("h2",{class:"ft-nm"},x.n),
         h("div",{class:"kick"},["Tier "+r.t,"#"+pos+" de "+rank.length,x.type].filter(Boolean).join(" · ")),
@@ -64,7 +66,7 @@ function homeFeatured(){
           h("div",null,h("span",{class:"k"},"Winrate"),countUp(h("b",{class:"num "+(wr(r.w,r.l)>=.5?"up":"dn")}),wr(r.w,r.l),pct)),
           h("div",null,h("span",{class:"k"},"Partidas"),countUp(h("b",{class:"num"}),r.m,fmtK)),
           r.pr!=null?h("div",null,h("span",{class:"k"},"Pick rate"),countUp(h("b",{class:"num"}),r.pr,pct)):null),
-        h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n))),
+        h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n)))),
       h("div",{class:"ft-arrows"},nav(-1,"Héroe anterior"),nav(1,"Siguiente héroe")));
   };
   draw(0);

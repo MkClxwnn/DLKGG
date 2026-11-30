@@ -1376,3 +1376,23 @@ a.pname:hover{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){
   .plate::after,.btn.shine::after,.hl-card::after,.btn.primary::after{transition:none!important;display:none}
 }
+
+/* ===== héroe destacado: retrato con animación al pasar el mouse ===== */
+.feat .ft-in{flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:clamp(20px,3vw,40px)}
+.ft-txt{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ft-pic{position:relative;flex:none;width:clamp(170px,19vw,240px);aspect-ratio:280/380;overflow:hidden;border:1px solid var(--accent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 40%,var(--panel2)),var(--panel2));box-shadow:0 14px 34px rgba(0,0,0,.55);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s}
+.ft-pic img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:50% 30%;transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .35s}
+.ft-pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,244,214,.28) 50%,transparent 65%);background-size:300% 100%;background-position:100% 0;transition:background-position .4s ease-out}
+@media (hover:hover){
+  .ft-pic:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent) 60%,#fff);
+    box-shadow:0 0 0 1px var(--accent),0 0 26px color-mix(in srgb,var(--hc) 45%,transparent),0 20px 40px rgba(0,0,0,.6)}
+  .ft-pic:hover img{transform:scale(1.07);filter:brightness(1.08) saturate(1.08)}
+  .ft-pic:hover::after{background-position:0 0}
+}
+@media (max-width:640px){
+  .feat .ft-in{flex-direction:column;align-items:stretch}
+  .ft-pic{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ft-pic,.ft-pic img,.ft-pic::after{transition:none!important}}
