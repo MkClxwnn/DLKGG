@@ -369,7 +369,7 @@ function renderBuilds(x,box){
 function fillBuild(b,det,x){
   det.append(buildActions(x,b));
   if(b.d)det.append(h("p",{class:"desc"},b.d+(b.d.length>=360?"…":"")));
-  det.append(h("div",{class:"bm num"},fmtN(b.w)+" victorias · "+fmtN(b.l)+" derrotas · ID de build "+b.id+" (búscalo en el juego)"));
+  det.append(h("div",{class:"bm num"},(b.m?fmtN(b.w)+" victorias · "+fmtN(b.l)+" derrotas · ":"")+"ID de build "+b.id+" (búscalo en el juego)"));
   det.append(h("div",{class:"cat"},h("div",{class:"cn"},"Orden de habilidades"),b.ao&&b.ao.length?abilityPlan(x,b.ao):h("div",{class:"when"},"Esta build no indica orden de habilidades.")));
   for(const c of b.c){det.append(h("div",{class:"cat"},h("div",{class:"cn"},c.n),
     h("div",{class:"its"},c.i.map(id=>{const it=ITEMS.get(id);if(!it)return null;

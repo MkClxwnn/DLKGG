@@ -239,5 +239,5 @@ function buildActions(x,b){
   const fav=favBtn(st.fav.b.some(z=>z.id===b.id),()=>toggleFavB(x,b),"Guardar la build "+b.n+" en favoritos");
   return h("div",{class:"bact"},fav,
     h("button",{class:"btn sm",onclick:()=>{planFromBuild(x,b);go2("crear");}},"Editar en el creador"),
-    shareBtn("Comparte esta build con tus amigos.",()=>"Build “"+b.n+"” de "+x.n+" en DLK.GG · "+pct(wr(b.w,b.l))+" de victorias en "+fmtK(b.m)+" partidas · ID en el juego: "+b.id));
+    shareBtn("Comparte esta build con tus amigos.",()=>"Build “"+b.n+"” de "+x.n+" en DLK.GG"+(b.m?" · "+pct(wr(b.w,b.l))+" de victorias en "+fmtK(b.m)+" partidas":"")+" · ID en el juego: "+b.id));
 }

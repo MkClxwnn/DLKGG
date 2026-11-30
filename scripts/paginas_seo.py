@@ -33,6 +33,12 @@ SECCIONES = [
      'Mapa interactivo de Deadlock con campamentos, jefe central, cajas, mejoras, túneles y el minuto en que aparece cada cosa.'),
     ('crear', 'crear-build', 'Crear build de Deadlock: arma y comparte la tuya | DLK.GG',
      'Arma tu build de Deadlock con la tienda completa, mira su costo y su winrate, y compártela con un link.'),
+    ('builds', 'builds', 'Builds de Deadlock: comunidad, pros y las tuyas | DLK.GG',
+     'Biblioteca de builds de Deadlock en español: las más populares de la comunidad, lo que compran los mejores jugadores de cada región y tus builds guardadas.'),
+    ('draft', 'draft', 'Draft de Deadlock: arma los equipos y mira la ventaja | DLK.GG',
+     'Herramienta de draft para Deadlock: elige los 12 héroes y mira qué equipo tiene ventaja por fuerza, sinergia y counters, con sugerencias de a quién elegir.'),
+    ('crosshair', 'crosshair', 'Crosshair de Deadlock: generador con comandos de consola | DLK.GG',
+     'Diseña tu mira de Deadlock con vista previa y copia los comandos de consola para pegarlos en el juego.'),
     ('favoritos', 'favoritos', 'Tus favoritos | DLK.GG',
      'Tus héroes y builds de Deadlock guardados en DLK.GG.'),
     ('privacidad', 'privacidad', 'Privacidad y aviso legal | DLK.GG',
@@ -221,7 +227,7 @@ def main():
     except (OSError, ValueError):
         en = {'heroes': {}, 'items': {}}
 
-    # mismas reglas que buildSlugs() en sitio/js/10-router.js
+    # mismas reglas que buildSlugs() en sitio/js/11-router.js
     hslug, usados = {}, set()
     for x in heroes:
         k = slugify(x['n']) or str(x['id'])
@@ -404,7 +410,7 @@ def main():
     pre = ['<h1>DLK.GG</h1>', f'<p>{e(HOME_D)}</p>', '<ul>'
            '<li><a href="/tier-list/">Tier list</a></li><li><a href="/heroes/">Héroes y builds</a></li>'
            '<li><a href="/items/">Items</a></li><li><a href="/ranked/">Ranked</a></li><li><a href="/tracker/">Tracker</a></li>'
-           '<li><a href="/mapa/">Mapa</a></li><li><a href="/crear-build/">Crear build</a></li><li><a href="/wiki/">Wiki</a></li></ul>']
+           '<li><a href="/mapa/">Mapa</a></li><li><a href="/builds/">Builds</a></li><li><a href="/draft/">Draft</a></li><li><a href="/crosshair/">Crosshair</a></li><li><a href="/crear-build/">Crear build</a></li><li><a href="/wiki/">Wiki</a></li></ul>']
     if top:
         pre.append('<h2>Lo más fuerte del parche</h2><p>' + ', '.join(
             f'<a href="/heroes/{hslug[r["h"]]}/">{e(hmap[r["h"]]["n"])}</a> ({pct(r["w"], r["l"])})' for r in top) + '</p>')
