@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+# perfiles de jugadores y partidas: no se indexan
+Disallow: /jugador/
+Disallow: /partida/
 
 Sitemap: https://dlk-gg.pages.dev/sitemap.xml

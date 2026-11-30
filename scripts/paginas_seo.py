@@ -27,8 +27,8 @@ SECCIONES = [
      'La tier list de Deadlock del parche actual, del mejor al peor héroe, para todos los rangos o el tuyo.'),
     ('ranked', 'ranked', 'Ranked de Deadlock: tablas de las 5 regiones | DLK.GG',
      'Las tablas de clasificación ranked de Deadlock de Norteamérica, Sudamérica, Europa, Asia y Oceanía, y los mejores jugadores de cada héroe.'),
-    ('tracker', 'tracker', 'Tracker de Deadlock: busca a un jugador | DLK.GG',
-     'Busca a un jugador de Deadlock y mira sus últimas partidas, su build y su orden de habilidades.'),
+    ('tracker', 'tracker', 'Tracker de Deadlock: busca a cualquier jugador | DLK.GG',
+     'Busca a cualquier jugador de Deadlock por su nombre de Steam y mira su rango, sus héroes y sus últimas partidas con build y orden de habilidades.'),
     ('mapa', 'mapa', 'Mapa de Deadlock: campamentos, jefe y tiempos | DLK.GG',
      'Mapa interactivo de Deadlock con campamentos, jefe central, cajas, mejoras, túneles y el minuto en que aparece cada cosa.'),
     ('crear', 'crear-build', 'Crear build de Deadlock: arma y comparte la tuya | DLK.GG',
@@ -303,7 +303,7 @@ def main():
         sm.append(f'<url><loc>{e(SITE + r)}</loc><lastmod>{hoy}</lastmod><priority>{prioridad(r)}</priority></url>')
     sm.append('</urlset>')
     (ROOT / 'sitemap.xml').write_text('\n'.join(sm) + '\n', encoding='utf8')
-    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf8')
+    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n# perfiles de jugadores y partidas: no se indexan\nDisallow: /jugador/\nDisallow: /partida/\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf8')
     print(f'Páginas: {len(escritas)} ({len(heroes)} héroes, {len(items)} items) · sitemap con {len(urls)} direcciones')
 
 

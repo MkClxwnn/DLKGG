@@ -33,7 +33,11 @@ Después de bajar los datos corre `scripts/paginas_seo.py`, que rehace las pági
 
 Para correrla a mano: pestaña **Actions → Actualizar datos → Run workflow**, y elige el modo.
 
-Lo que **no** se actualiza solo: imágenes y textos de héroes, items y habilidades (solo cambian con un parche grande o un héroe nuevo; se regeneran con los scripts `process*.py`), y la lista de jugadores del Tracker.
+El **Tracker** y las **partidas** se consultan en vivo desde el navegador a deadlock-api.com: se puede buscar a cualquier jugador por su nombre de Steam, por el link de su perfil o por su ID, y abrir cualquier partida. Cada perfil tiene su dirección (`/jugador/<ID>/`) y cada partida la suya (`/partida/<ID>/`); Google no las indexa. La lista de los mejores clasificados que sale sin búsqueda sí viene de los archivos `tracker-*.json`.
+
+**Ocultar a un jugador:** agrega su ID de cuenta (SteamID3, el número que sale en `/jugador/<ID>/`) a `sitio/ocultos.json`, por ejemplo `[123456789]`. Su perfil deja de mostrarse y su nombre no aparece en las partidas.
+
+Lo que **no** se actualiza solo: imágenes y textos de héroes, items y habilidades (solo cambian con un parche grande o un héroe nuevo; se regeneran con los scripts `process*.py`), y la lista de mejores clasificados del Tracker.
 
 ## Páginas para Google
 

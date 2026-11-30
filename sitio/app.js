@@ -346,7 +346,7 @@ function matchCard(x,m){
       m.b?h("div",{class:"when"},"Promedio de la partida",h("br"),rankBadge(m.b)):null),
     h("div",{class:"mc-kda"},h("div",{class:"kda num"},m.k+" / "+m.de+" / "+m.a),h("div",{class:"when num"},fmtN(m.nw)+" almas"+(m.lv?" · Nv "+m.lv:""))),
     h("div",{class:"mc-build"},h("div",{class:"cap"},"Build (orden de compra)"),itemIcons(m.it),h("div",{class:"cap"},"Orden de habilidades"),abilityPlan(x,m.ao,true)),
-    h("div",{class:"mc-teams"},h("div",{class:"cap"},"Su equipo"),teamRow([x.id,...(m.al||[])],x.id),h("div",{class:"cap"},"Rivales"),teamRow(m.en||[]),m.md?h("a",{class:"btn sm mc-more",href:"#m-"+m.id+"-"+x.id},"Ver partida completa →"):null));
+    h("div",{class:"mc-teams"},h("div",{class:"cap"},"Su equipo"),teamRow([x.id,...(m.al||[])],x.id),h("div",{class:"cap"},"Rivales"),teamRow(m.en||[]),h("a",{class:"btn sm mc-more",href:"#m-"+m.id+"-"+x.id},"Ver partida completa →")));
 }
 
 /* ---------- HOME ---------- */
@@ -583,74 +583,197 @@ function abilityPlan(x,ao,compact){
 let TIDX=null;const TSH={};
 if(!st.treg)st.treg="";if(!st.tmodef)st.tmodef="all";
 function tagsOf(p){const t=[];(p.lb||[]).forEach(e=>t.push("#"+e.r+" en "+REGN[e.reg]));(p.hl||[]).slice(0,3).forEach(e=>{const x=HMAP.get(e.h);if(x)t.push("Top "+e.r+" con "+x.n+" · "+REGN[e.reg]);});if((p.hl||[]).length>3)t.push("+"+(p.hl.length-3)+" héroes más");return t;}
+/* ---------- LIVE API (deadlock-api.com, se consulta desde el navegador) ---------- */
+const API="https://api.deadlock-api.com/v1";
+const LIVEC=new Map();
+function api(path,ttl){ttl=ttl||120000;const c=LIVEC.get(path);if(c&&Date.now()-c.t<ttl)return c.p;
+  const p=fetch(API+path).then(r=>{if(r.status===404)return null;if(r.status===429)throw new Error("hay muchas consultas en este momento, intenta en unos segundos");if(!r.ok)throw new Error("error "+r.status);return r.json();});
+  LIVEC.set(path,{t:Date.now(),p});p.catch(()=>LIVEC.delete(path));return p;}
+let HIDDEN=null,HIDDEN_SET=new Set();
+function loadHidden(){if(!HIDDEN)HIDDEN=fetch("ocultos.json").then(r=>r.ok?r.json():[]).then(a=>new Set((Array.isArray(a)?a:[]).map(Number))).catch(()=>new Set()).then(x=>{HIDDEN_SET=x;return x;});return HIDDEN;}
+function parseSteam(v){v=String(v||"").trim();if(!v)return null;
+  let m=v.match(/(7656\d{13})/);if(m)return {id:Number(BigInt(m[1])-76561197960265728n)};
+  m=v.match(/steamcommunity\.com\/id\/([^\/?#\s]+)/i);if(m)return {vanity:decodeURIComponent(m[1])};
+  m=v.match(/^\[?U:1:(\d+)\]?$/i);if(m)return {id:+m[1]};
+  if(/^\d{4,10}$/.test(v))return {id:+v};
+  return null;}
+function sigOf(hid){const x=HMAP.get(hid);return ((x&&x.ab)||[]).map(a=>a.id);}
+function abilityOrderOf(items,sig){const out=[],lv=[0,0,0,0];
+  for(const it of [...(items||[])].sort((a,b)=>a.game_time_s-b.game_time_s)){const k=sig.indexOf(it.item_id);if(k<0)continue;
+    if(!it.upgrade_id)out.push([k,0]);else if(lv[k]<3){lv[k]++;out.push([k,lv[k]]);}}
+  return out;}
+function finalItemsOf(items){const out=[];
+  for(const it of [...(items||[])].sort((a,b)=>a.game_time_s-b.game_time_s)){const i=it.item_id;if(ITEMS.has(i)&&!it.sold_time_s&&!out.includes(i))out.push(i);}
+  return out.slice(0,14);}
+function historyToMs(rows){
+  return (Array.isArray(rows)?rows:[]).filter(r=>r.game_mode===1&&(r.match_mode===1||r.match_mode===4)).sort((a,b)=>b.start_time-a.start_time)
+    .map(r=>({id:r.match_id,h:r.hero_id,t:r.start_time,d:r.match_duration_s,r:r.match_result===r.player_team?1:0,k:r.player_kills,de:r.player_deaths,a:r.player_assists,
+      nw:r.net_worth,lv:r.hero_level,mo:r.match_mode===4?"R":"N",b:r.ranked_display_badge||0}));}
+async function loadPlayer(id){
+  const [pr,rk,mh,hs]=await Promise.allSettled([api("/players/steam?account_ids="+id,600000),api("/players/"+id+"/rank"),api("/players/"+id+"/match-history"),api("/players/hero-stats?account_ids="+id+"&game_mode=normal",600000)]);
+  if(mh.status==="rejected"&&pr.status==="rejected")throw mh.reason;
+  const prof=pr.status==="fulfilled"&&Array.isArray(pr.value)?pr.value[0]||null:null;
+  const rank=rk.status==="fulfilled"&&rk.value?rk.value:null;
+  const all=mh.status==="fulfilled"?historyToMs(mh.value):[];
+  const heroes=hs.status==="fulfilled"&&Array.isArray(hs.value)?hs.value.filter(x=>HMAP.has(x.hero_id)&&x.matches_played).sort((a,b)=>b.matches_played-a.matches_played):[];
+  return {id,prof,badge:(rank&&rank.badge)||(all.find(m=>m.b)||{}).b||0,ms:all.slice(0,30),total:all.length,heroes,histErr:mh.status==="rejected"?mh.reason:null};
+}
+// build y orden de habilidades de sus últimas partidas (una sola consulta)
+function enrichBuilds(id,ms){
+  const need=ms.filter(m=>!m.it).slice(0,15);if(!need.length)return Promise.resolve(false);
+  return api("/matches/metadata?match_ids="+need.map(m=>m.id).join(",")+"&account_ids="+id+"&only_filtered_players=true&include_player_items=true&limit="+need.length,600000).then(rows=>{
+    const by=new Map();(rows||[]).forEach(r=>{const p=(r.players||[]).find(q=>q.account_id===id);if(p)by.set(r.match_id,p);});
+    need.forEach(m=>{const p=by.get(m.id);if(p){m.it=finalItemsOf(p.items);m.ao=abilityOrderOf(p.items,sigOf(m.h));}else m.it=m.it||null;m._nb=!p;});
+    return true;});
+}
+// partida completa en vivo, con el mismo formato que los archivos match/*.json
+const R_MAP=10752;
+function matchFromMeta(d,names){
+  const ps=[];let times=null;
+  for(const p of [...d.players].sort((a,b)=>a.team-b.team||a.player_slot-b.player_slot)){
+    const sig=sigOf(p.hero_id);
+    const its=[...(p.items||[])].sort((a,b)=>a.game_time_s-b.game_time_s).filter(it=>!sig.includes(it.item_id)&&ITEMS.has(it.item_id)&&ITEMS.get(it.item_id).cost).map(it=>[it.item_id,it.game_time_s,it.sold_time_s||0]);
+    const stt=p.stats||[];if(!times||stt.length>times.length)times=stt.map(s=>s.time_stamp_s);
+    const last=stt[stt.length-1]||{};
+    ps.push({s:p.player_slot,tm:p.team,h:p.hero_id,a:p.account_id,n:names.get(p.account_id)||null,k:p.kills||0,de:p.deaths||0,as:p.assists||0,nw:p.net_worth||0,lh:p.last_hits||0,dn:p.denies||0,
+      lv:p.level||0,ln:p.assigned_lane,dmg:last.player_damage||0,heal:last.player_healing||0,tk:last.player_damage_taken||0,obj:last.boss_damage||0,it:its,ao:abilityOrderOf(p.items,sig),
+      nws:stt.map(s=>s.net_worth),dt:(p.death_details||[]).filter(x=>x.death_pos).map(x=>[x.game_time_s,+(.5+x.death_pos.x/(2*R_MAP)).toFixed(4),+(.5-x.death_pos.y/(2*R_MAP)).toFixed(4),x.killer_player_slot]),
+      r:p.team===d.winning_team?1:0});
+  }
+  return {id:d.match_id,t:d.start_time,d:d.duration_s,wt:d.winning_team,b0:d.average_badge_team0||0,b1:d.average_badge_team1||0,mo:d.match_mode,ts:times||[],
+    obj:(d.objectives||[]).filter(o=>o.destroyed_time_s).map(o=>[o.team,o.team_objective_id,o.destroyed_time_s]),mb:(d.mid_boss||[]).map(x=>[x.team_killed,x.destroyed_time_s]),p:ps,live:1};
+}
+async function liveMatch(id){
+  const r=await api("/matches/"+id+"/metadata",1800000);
+  if(!r||!r.match_info)throw new Error("la partida no está disponible");
+  const d=r.match_info;const hid=await loadHidden();
+  const accs=[...new Set(d.players.map(p=>p.account_id).filter(Boolean))];
+  const names=new Map();
+  try{(await api("/players/steam?account_ids="+accs.join(","),600000)||[]).forEach(x=>{if(!hid.has(x.account_id))names.set(x.account_id,x.personaname);});}catch(e){}
+  const m=matchFromMeta(d,names);m.p.forEach(p=>{if(hid.has(p.a))p.a=null;});return m;
+}
+
 function viewTracker(){
   const app=$("#app");app.replaceChildren();
   app.append(h("div",{class:"intro"},
-    h("div",null,h("h1",{"data-eyebrow":TIDX?fmtN(TIDX.length)+" jugadores":"Jugadores"},"Tracker"),h("p",null,"Busca a un jugador por su nombre para ver sus últimas partidas: con qué héroe jugó, si ganó, su K/M/A, la build que se hizo y el orden de sus habilidades. Puedes separar las partidas ranked de las normales.")),
+    h("div",null,h("h1",{"data-eyebrow":"Todos los jugadores"},"Tracker"),h("p",null,"Busca a cualquier jugador de Deadlock por su nombre de Steam, o pega el link de su perfil. Verás su rango, sus héroes y sus últimas partidas con la build que se hizo y el orden de sus habilidades.")),
     srcNote(null,true)));
   const body=h("div",null,h("div",{class:"loading"},"Cargando jugadores…"));app.append(body);
   const go=()=>{body.replaceChildren();buildTracker(body);};
-  if(TIDX)go();else fetch("tracker-index.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{TIDX=d;d.forEach(p=>p._n=norm(p.n));$("#app h2").dataset.eyebrow=fmtN(d.length)+" jugadores";go();})
-    .catch(e=>body.replaceChildren(h("div",{class:"empty"},"No se pudo cargar el tracker ("+e.message+"). Recarga la página.")));
+  Promise.all([TIDX?TIDX:fetch("tracker-index.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{TIDX=d;d.forEach(p=>p._n=norm(p.n));return d;}),loadHidden()])
+    .then(go).catch(e=>body.replaceChildren(h("div",{class:"empty"},"No se pudo cargar el tracker ("+e.message+"). Recarga la página.")));
 }
+function openPlayer(id){go2("p-"+id);}
 function buildTracker(body){
-  const q=h("input",{type:"search",id:"tq",placeholder:"Escribe el nombre de un jugador…",value:st.tq||"","aria-label":"Buscar jugador",autocomplete:"off"});
+  const q=h("input",{type:"search",id:"tq",placeholder:"Nombre de Steam, link de perfil o ID…",value:st.tq||"","aria-label":"Buscar jugador",autocomplete:"off"});
   const regs=[["","Todas"],...Object.keys(REGN).map(r=>[r,REGN[r]])];
-  const seg=h("div",{class:"seg",role:"group","aria-label":"Región"},regs.map(([k,t])=>h("button",{"aria-pressed":String(st.treg===k),onclick:e=>{st.treg=k;save();seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));draw();}},t)));
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Región de las tablas oficiales"},regs.map(([k,t])=>h("button",{"aria-pressed":String(st.treg===k),onclick:e=>{st.treg=k;save();seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));draw();}},t)));
   const res=h("div",{class:"tres"});const prof=h("div",{id:"tprof"});let first=null,drawn=false;
+  let live={q:"",rows:null,err:null,busy:false},timer=0;
   body.append(h("div",{class:"filters"},h("div",{class:"hsearch"},q),seg),
-    h("p",{class:"note",style:"margin:-8px 0 14px"},"Incluye a los jugadores de las tablas oficiales: el top 100 de cada región y el top 10 de cada héroe en cada región."),
-    steamBox(),
-    h("div",{class:"tgrid2"},res,prof));
-  function draw(){
-    const qq=norm(q.value.trim());st.tq=q.value;
-    let L=TIDX.filter(p=>(!st.treg||(p.g||[]).includes(st.treg))&&(!qq||p._n.includes(qq)));
+    h("p",{class:"note",style:"margin:-8px 0 14px"},"Encuentra a cualquier jugador que tenga partidas registradas en deadlock-api.com. Sin búsqueda, la lista muestra a los mejores de las tablas oficiales; las regiones solo filtran esa lista."),
+    h("div",{class:"tgrid2"+(st.tp!=null?" pfirst":"")},res,prof));
+  const row=(id,name,right,sub,av)=>h("button",{class:"trow"+(st.tp===id?" sel":""),onclick:()=>openPlayer(id)},
+    h("span",{class:"tn"},av?h("img",{class:"tav",src:av,alt:"",loading:"lazy",width:22,height:22}):null,name||("Cuenta "+id)),right||h("span",{class:"when"},""),sub?h("span",{class:"tt"},sub):null);
+  function liveSearch(raw){
+    clearTimeout(timer);live={q:raw,rows:null,err:null,busy:true};
+    timer=setTimeout(()=>{api("/players/steam-search?search_query="+encodeURIComponent(raw)+"&limit=20",300000).then(r=>{if(live.q!==raw)return;live.rows=Array.isArray(r)?r:[];live.busy=false;draw(true);})
+      .catch(e=>{if(live.q!==raw)return;live.err=e.message;live.busy=false;draw(true);});},350);
+  }
+  function draw(fromLive){
+    const raw=q.value.trim();const qq=norm(raw);st.tq=raw;
+    const sid=parseSteam(raw);const hid=HIDDEN_SET;
+    let L=TIDX.filter(p=>!hid.has(p.i)&&(!st.treg||(p.g||[]).includes(st.treg))&&(!qq||p._n.includes(qq)));
     if(qq)L.sort((a,b)=>a._n.indexOf(qq)-b._n.indexOf(qq)||(b.b||0)-(a.b||0));
     else L.sort((a,b)=>{const ra=Math.min(...(a.lb||[]).filter(e=>!st.treg||e.reg===st.treg).map(e=>e.r),999),rb=Math.min(...(b.lb||[]).filter(e=>!st.treg||e.reg===st.treg).map(e=>e.r),999);return ra-rb||(b.b||0)-(a.b||0);});
-    const shown=L.slice(0,40);
-    const nf=shown[0]||null;if(!TIDX.some(z=>z.i===st.tp)&&nf!==first){first=nf;if(drawn)renderTP();}else first=nf;
-    res.replaceChildren(h("div",{class:"tres-h"},qq?(L.length+" jugadores encontrados"):("Mejor clasificados"+(st.treg?" · "+REGN[st.treg]:""))),
-      shown.length?h("div",{class:"tlist"},shown.map(p=>h("button",{class:"trow"+(st.tp===p.i?" sel":""),onclick:()=>{st.tp=p.i;save();draw();renderTP();if(innerWidth<900)prof.scrollIntoView({behavior:"smooth",block:"start"});}},
-        h("span",{class:"tn"},p.n),p.b?rankBadge(p.b):h("span",{class:"when"},"Sin rango"),h("span",{class:"tt"},tagsOf(p)[0]||"")))):
-      h("div",{class:"empty"},"No encontré a nadie con ese nombre. Revisa cómo se escribe o elige “Todas” las regiones."));
+    const nf=L[0]||null;if(st.tp==null&&nf!==first){first=nf;if(drawn)renderTP();}else first=nf;
+    const kids=[];
+    if(sid&&sid.id!=null){kids.push(h("div",{class:"tres-h"},"Cuenta de Steam"),h("div",{class:"tlist"},row(sid.id,"Abrir la cuenta "+sid.id,null,"Del link o ID que pegaste")));}
+    else if(sid&&sid.vanity&&!fromLive&&live.q!==sid.vanity){liveSearch(sid.vanity);}
+    if(qq){
+      const loc=L.slice(0,8);
+      if(loc.length)kids.push(h("div",{class:"tres-h"},"En las tablas oficiales"),h("div",{class:"tlist"},loc.map(p=>row(p.i,p.n,p.b?rankBadge(p.b):null,tagsOf(p)[0]||""))));
+      const term=sid&&sid.vanity?sid.vanity:raw;
+      if(!(sid&&sid.id!=null)){
+        if(term.length>=2&&live.q!==term&&!fromLive)liveSearch(term);
+        kids.push(h("div",{class:"tres-h"},"Todos los jugadores"+(sid&&sid.vanity?" · “"+sid.vanity+"”":"")));
+        if(term.length<2)kids.push(h("div",{class:"empty"},"Escribe al menos 2 letras."));
+        else if(live.busy||live.q!==term)kids.push(h("div",{class:"loading",style:"padding:18px 0"},"Buscando jugadores…"));
+        else if(live.err)kids.push(h("div",{class:"empty"},"No se pudo buscar ("+live.err+")."));
+        else{const R=(live.rows||[]).filter(x=>!hid.has(x.account_id)&&!loc.some(p=>p.i===x.account_id));
+          kids.push(R.length?h("div",{class:"tlist"},R.map(x=>row(x.account_id,x.personaname,x.last_team_avg_badge?rankBadge(x.last_team_avg_badge):null,x.matches_played_last_30d?fmtN(x.matches_played_last_30d)+" partidas en los últimos 30 días":"Sin partidas recientes",x.avatar))):
+            h("div",{class:"empty"},sid&&sid.vanity?"No encontré un perfil con ese nombre. Los links con nombre personalizado (/id/…) se buscan por nombre; si no aparece, pega el link con números (/profiles/…) o su ID de amigo.":"No encontré a nadie con ese nombre. Revisa cómo se escribe; es el nombre que tiene en Steam."));}
+      }
+    }else{
+      kids.push(h("div",{class:"tres-h"},"Mejor clasificados"+(st.treg?" · "+REGN[st.treg]:"")),
+        h("div",{class:"tlist"},L.slice(0,40).map(p=>row(p.i,p.n,p.b?rankBadge(p.b):h("span",{class:"when"},"Sin rango"),tagsOf(p)[0]||""))));
+    }
+    res.replaceChildren(...kids);
   }
+  let tok=0;
   function renderTP(){
+    const id=st.tp!=null?st.tp:(first&&first.i);const my=++tok;
     prof.replaceChildren();
-    const pSel=TIDX.find(z=>z.i===st.tp);const p=pSel||first;
-    if(!p){prof.append(h("div",{class:"empty tp-empty"},"Elige un jugador de la lista para ver sus últimas partidas."));return;}
+    if(id==null){prof.append(h("div",{class:"empty tp-empty"},"Busca a un jugador para ver sus últimas partidas."));return;}
+    if(HIDDEN_SET.has(id)){prof.append(h("div",{class:"empty tp-empty"},"Este jugador pidió no aparecer en DLK.GG."));return;}
+    const top=TIDX.find(z=>z.i===id)||null;
+    if(st.tp==null&&top)prof.append(h("p",{class:"note",style:"margin:0 0 8px"},"Mostrando a "+top.n+", el primero de la lista. Busca a cualquier otro jugador arriba."));
+    const holder=h("div",null,h("div",{class:"loading",style:"padding:30px 0"},"Cargando el perfil…"));prof.append(holder);
+    loadPlayer(id).then(P=>{if(my!==tok)return;const nm=(P.prof&&P.prof.personaname)||(top&&top.n);if(nm&&CUR==="p-"+id)document.title=nm+" · Tracker de Deadlock | DLK.GG";holder.replaceChildren(profileCard(P,top));
+      if(P.ms.length)enrichBuilds(id,P.ms).then(ok=>{if(ok&&my===tok){holder.replaceChildren(profileCard(P,top));}}).catch(()=>{P.ms.forEach(m=>{if(m.it===undefined)m._nb=true;});if(my===tok)holder.replaceChildren(profileCard(P,top));});})
+      .catch(e=>{if(my!==tok)return;
+        if(top)return staticProfile(top,holder);
+        holder.replaceChildren(h("div",{class:"empty"},"No se pudo cargar este jugador ("+e.message+"). Intenta de nuevo en un momento."));});
+  }
+  function staticProfile(p,holder){
     const sh=p.s;
-    if(!TSH[sh]){prof.append(h("div",{class:"loading",style:"padding:30px 0"},"Cargando partidas de "+p.n+"…"));
-      fetch("tracker-"+sh+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{const m=new Map();d.forEach(z=>m.set(z.i,z));TSH[sh]=m;renderTP();})
-        .catch(e=>prof.replaceChildren(h("div",{class:"empty"},"No se pudieron cargar sus partidas ("+e.message+").")));return;}
+    if(!TSH[sh]){fetch("tracker-"+sh+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{const m=new Map();d.forEach(z=>m.set(z.i,z));TSH[sh]=m;staticProfile(p,holder);})
+      .catch(e=>holder.replaceChildren(h("div",{class:"empty"},"No se pudieron cargar sus partidas ("+e.message+").")));return;}
     const rec=TSH[sh].get(p.i)||{ms:[]};
-    if(!pSel)prof.append(h("p",{class:"note",style:"margin:0 0 8px"},"Mostrando a "+p.n+", el primero de la lista. Elige a otro jugador o búscalo por su nombre."));
-    const card=h("div",{class:"card frame"});prof.append(card);
-    card.append(h("div",{class:"pro"},h("div",{style:"min-width:0;flex:1"},h("div",{class:"crown"},"Perfil del jugador"),h("div",{class:"pn"},p.n)),p.b?rankBadge(p.b,true):null),
-      h("div",{class:"tags",style:"margin-bottom:12px"},tagsOf(p).map(t=>h("span",null,t))));
-    const all=rec.ms||[];
+    holder.replaceChildren(profileCard({id:p.i,prof:{personaname:p.n},badge:p.b,ms:rec.ms||[],total:(rec.ms||[]).length,heroes:[],offline:true},p));
+  }
+  function profileCard(P,top){
+    const pf=P.prof||{};const name=pf.personaname||(top&&top.n)||("Cuenta "+P.id);
+    const card=h("div",{class:"card frame"});
+    card.append(h("div",{class:"pro"},pf.avatarmedium?h("img",{class:"pav",src:pf.avatarmedium,alt:"",width:56,height:56}):null,
+      h("div",{style:"min-width:0;flex:1"},h("div",{class:"crown"},"Perfil del jugador"),h("div",{class:"pn"},name),
+        pf.profileurl&&/^https:\/\/steamcommunity\.com\//.test(pf.profileurl)?h("a",{class:"when",href:pf.profileurl,target:"_blank",rel:"noopener"},"Ver en Steam ↗"):null),
+      P.badge?rankBadge(P.badge,true):h("span",{class:"when"},"Sin rango")),
+      top?h("div",{class:"tags",style:"margin-bottom:12px"},tagsOf(top).map(t=>h("span",null,t))):null,
+      h("div",{class:"bact",style:"margin-bottom:12px"},shareBtn("Comparte el perfil de "+name+".",()=>name+" en DLK.GG · Deadlock",location.origin+"/jugador/"+P.id+"/")));
+    if(P.heroes&&P.heroes.length){
+      card.append(h("div",{class:"cap2"},"Sus héroes más jugados"),h("div",{class:"phgrid"},P.heroes.slice(0,6).map(x=>{const y=HMAP.get(x.hero_id);const n=x.matches_played;
+        return h("a",{class:"phc",href:"#h-"+y.id},heroAv(y,true),h("span",{class:"phn"},h("b",null,y.n),h("small",{class:"num"},fmtN(n)+" partidas · "+pct(x.wins/n)+" · "+((x.kills+x.assists)/Math.max(1,x.deaths)).toFixed(1)+" KDA")));})),
+        h("p",{class:"note",style:"margin:4px 0 14px"},"En todas sus partidas normales y ranked registradas."));
+    }
+    const all=P.ms||[];
+    if(!all.length){card.append(h("div",{class:"empty"},P.histErr?"No se pudo cargar su historial ("+P.histErr.message+"). Intenta de nuevo en un momento.":"No hay partidas registradas de este jugador. Puede que su historial sea privado o que todavía no lo tenga deadlock-api.com."));return card;}
     const segm=h("div",{class:"seg",role:"group","aria-label":"Tipo de partida"},[["all","Todas ("+all.length+")"],["R","Ranked ("+all.filter(m=>m.mo==="R").length+")"],["N","Normales ("+all.filter(m=>m.mo==="N").length+")"]].map(([k,t])=>
-      h("button",{"aria-pressed":String(st.tmodef===k),onclick:()=>{st.tmodef=k;save();renderTP();}},t)));
-    card.append(h("div",{class:"bhead"},segm,h("span",{class:"src"},"Sus últimas "+all.length+" partidas registradas")));
+      h("button",{"aria-pressed":String(st.tmodef===k),onclick:()=>{st.tmodef=k;save();card.replaceWith(profileCard(P,top));}},t)));
+    card.append(h("div",{class:"bhead"},segm,h("span",{class:"src"},P.offline?"Partidas guardadas (no se pudo consultar en vivo)":"Sus últimas "+all.length+" partidas · en vivo")));
     const L=all.filter(m=>st.tmodef==="all"||m.mo===st.tmodef);
-    if(!all.length){card.append(h("div",{class:"empty"},"Este jugador tiene su historial privado o no hay partidas registradas."));return;}
-    if(!L.length){card.append(h("div",{class:"empty"},st.tmodef==="R"?"No tiene partidas ranked entre sus últimas registradas.":"No tiene partidas normales entre sus últimas registradas."));return;}
+    if(!L.length){card.append(h("div",{class:"empty"},st.tmodef==="R"?"No tiene partidas ranked entre sus últimas registradas.":"No tiene partidas normales entre sus últimas registradas."));return card;}
     const hc={};L.forEach(m=>hc[m.h]=(hc[m.h]||0)+1);
     const fav=Object.entries(hc).sort((a,b)=>b[1]-a[1]).slice(0,4);
     card.append(recentSummary(L),h("div",{class:"favh"},h("span",{class:"albl"},"Más jugados aquí"),fav.map(([hid,c])=>{const x=HMAP.get(+hid);return x?h("a",{class:"hname",href:"#h-"+x.id},heroAv(x,true),x.n+" ×"+c):null;})));
     card.append(h("div",{class:"mlist"},L.map(m=>trackCard(m))));
+    return card;
   }
-  q.addEventListener("input",draw);
+  q.addEventListener("input",()=>draw());
+  q.addEventListener("keydown",e=>{if(e.key==="Enter"){const sid=parseSteam(q.value);if(sid&&sid.id!=null)openPlayer(sid.id);}});
   draw();renderTP();drawn=true;
 }
 function trackCard(m){
   const x=HMAP.get(m.h);
+  const build=m.it&&m.it.length?itemIcons(m.it):h("span",{class:"when"},m.it===undefined&&!m._nb?"Cargando build…":"Sin datos de build");
   return h("div",{class:"mcard tcard "+(m.r?"w":"l"),style:x&&x.col?`--hc:${x.col}`:null},
     h("div",{class:"mc-hero"},x?h("a",{href:"#h-"+x.id,class:"hname"},heroAv(x),h("span",null,x.n)):h("span",null,"Héroe "+m.h),
       h("div",{class:"mc-line"},h("span",{class:"res "+(m.r?"w":"l")},m.r?"Victoria":"Derrota"),h("span",{class:"mode "+(m.mo==="R"?"r":"")},m.mo==="R"?"Ranked":"Normal")),
       h("div",{class:"when"},h("b",null,dtm(m.t))," · "+dur(m.d))),
-    h("div",{class:"mc-kda"},h("div",{class:"kda num"},m.k+" / "+m.de+" / "+m.a),h("div",{class:"when num"},fmtN(m.nw)+" almas"+(m.lv?" · Nv "+m.lv:"")),m.b?h("div",{style:"margin-top:6px"},rankBadge(m.b)):null),
-    h("div",{class:"mc-build"},h("div",{class:"cap"},"Build (orden de compra)"),itemIcons(m.it),
-      h("div",{class:"cap"},"Orden de habilidades"),x&&m.ao&&m.ao.length?abilityPlan(x,m.ao,true):h("span",{class:"when"},"Sin datos de habilidades")));
+    h("div",{class:"mc-kda"},h("div",{class:"kda num"},m.k+" / "+m.de+" / "+m.a),h("div",{class:"when num"},fmtN(m.nw)+" almas"+(m.lv?" · Nv "+m.lv:"")),m.b?h("div",{style:"margin-top:6px"},rankBadge(m.b)):null,
+      h("a",{class:"btn sm mc-more",href:"#m-"+m.id+"-"+m.h,style:"margin-top:8px"},"Ver partida →")),
+    h("div",{class:"mc-build"},h("div",{class:"cap"},"Build (orden de compra)"),build,
+      h("div",{class:"cap"},"Orden de habilidades"),x&&m.ao&&m.ao.length?abilityPlan(x,m.ao,true):h("span",{class:"when"},m.it===undefined&&!m._nb?"…":"Sin datos de habilidades")));
 }
 
 /* ---------- TIER LIST ---------- */
@@ -786,7 +909,7 @@ function shareSheet(title,text,url){
       h("a",{class:"btn",href:"https://wa.me/?text="+encodeURIComponent(text),target:"_blank",rel:"noopener"},"Enviar por WhatsApp")),
     h("p",{class:"note",style:"margin-top:12px"},"El link se ve con imagen y resumen en Discord y WhatsApp.")));
 }
-function shareBtn(title,getText){return h("button",{class:"btn sm",onclick:()=>shareSheet(title,getText())},"Compartir");}
+function shareBtn(title,getText,url){return h("button",{class:"btn sm",onclick:()=>shareSheet(title,getText(),url)},"Compartir");}
 
 /* ---------- favorites ---------- */
 if(!st.fav||typeof st.fav!=="object"||!Array.isArray(st.fav.h))st.fav={h:[],b:[]};
@@ -986,12 +1109,12 @@ function buildActions(x,b){
 
 /* ---------- MATCH PAGE ---------- */
 const MDC={};
-function loadMatch(id){if(!MDC[id]){MDC[id]=fetch("match/"+id+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});MDC[id].catch(()=>{delete MDC[id];});}return MDC[id];}
+function loadMatch(id){if(!MDC[id]){MDC[id]=fetch("match/"+id+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(()=>liveMatch(id));MDC[id].catch(()=>{delete MDC[id];});}return MDC[id];}
 function viewMatch(id,hid){
   const app=$("#app");app.replaceChildren(h("div",{class:"loading"},"Cargando la partida…"));
   const back=hid&&HMAP.get(hid)?h("a",{class:"back",href:"#h-"+hid},"← Volver a "+HMAP.get(hid).n):h("a",{class:"back",href:"#inicio"},"← Inicio");
-  loadMatch(id).then(m=>{if(!CUR.startsWith("m-"+id))return;renderMatch(m,hid,back);window.scrollTo(0,0);})
-    .catch(e=>app.replaceChildren(back,h("div",{class:"empty"},"Todavía no tenemos los datos de esta partida ("+e.message+"). Por ahora solo están las partidas recientes de cada héroe y de los mejores jugadores.")));
+  Promise.all([loadMatch(id),loadHidden()]).then(([m,hd])=>{if(!CUR.startsWith("m-"+id))return;m.p.forEach(p=>{if(p.a&&hd.has(p.a)){p.a=null;p.n=null;}});renderMatch(m,hid,back);window.scrollTo(0,0);})
+    .catch(e=>app.replaceChildren(back,h("div",{class:"empty"},"No se pudo cargar esta partida ("+e.message+"). Puede que sea muy reciente y todavía no esté disponible; intenta en unos minutos.")));
 }
 function renderMatch(m,hid,back){
   const app=$("#app");app.replaceChildren(back);
@@ -1032,7 +1155,7 @@ function scoreTable(L,t,m,hid){
         return h("span",{class:"buy"+(sold?" sold":"")},h("button",{class:"ico mini "+it.slot,"data-item":i,"aria-label":it.n,onclick:()=>openItem(i)},it.img?h("img",{src:it.img,alt:""}):""),h("small",{class:"num"},mmss(ts)),sold?h("small",{class:"when"},"vendido"):null);}))),
       x?h("div",null,h("div",{class:"cap"},"Habilidades"),abilityPlan(x,p.ao,true)):null)));
     const tr=h("tr",{class:"srow"+(p.h===hid?" me":""),tabindex:"0","aria-expanded":"false"},
-      h("td",null,x?h("span",{class:"hname"},heroAv(x,true),h("span",null,h("b",null,x.n),h("small",{class:"pname"},p.n||"Jugador anónimo"))):"Héroe "+p.h),
+      h("td",null,x?h("span",{class:"hname"},heroAv(x,true),h("span",null,h("b",null,x.n),(p.a?h("a",{class:"pname",href:"#p-"+p.a,title:"Ver su perfil"},p.n||"Ver perfil"):h("small",{class:"pname"},p.n||"Jugador anónimo")))):"Héroe "+p.h),
       h("td",{class:"r num kda"},p.k+" / "+p.de+" / "+p.as),h("td",{class:"r num"},fmtN(p.nw)),h("td",{class:"r num"},fmtK(p.dmg)),h("td",{class:"r num"},fmtK(p.heal)),
       h("td",{class:"r num"},fmtN(p.lh)),h("td",{class:"r num"},String(p.lv||"—")),
       h("td",{class:"sitems"},h("div",{class:"its"},fin.slice(0,12).map(i=>{const it=ITEMS.get(i);return it?h("span",{class:"ico mini "+it.slot,"data-item":i,title:it.n},it.img?h("img",{src:it.img,alt:""}):""):null;}))));
@@ -1170,14 +1293,13 @@ function viewFavs(){
 /* ---------- PRIVACY ---------- */
 function viewPrivacy(){
   const app=$("#app");app.replaceChildren();
-  app.append(h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":"Borrador para la versión pública"},"Privacidad y aviso legal"),h("p",null,"Cómo usa DLK.GG los datos de los jugadores y cómo pedir que tu perfil no aparezca."))));
-  const S=[["Qué mostramos","Nombres públicos de Steam, rango, héroes jugados, estadísticas y builds de partidas que el propio juego hace públicas. No mostramos correos, ubicación ni nada que no sea visible dentro del juego."],
-    ["De dónde salen los datos","De deadlock-api.com, un proyecto de la comunidad que recopila partidas públicas de Deadlock. DLK.GG no tiene acceso a tu cuenta ni a tu Steam."],
+  app.append(h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":"DLK.GG"},"Privacidad y aviso legal"),h("p",null,"Cómo usa DLK.GG los datos de los jugadores y cómo pedir que tu perfil no aparezca."))));
+  const S=[["Qué mostramos","Nombres públicos de Steam, avatar, rango, héroes jugados, estadísticas y builds de partidas que el propio juego hace públicas. No mostramos correos, ubicación ni nada que no sea visible dentro del juego o en tu perfil público de Steam."],
+    ["De dónde salen los datos","De deadlock-api.com, un proyecto de la comunidad que recopila partidas públicas de Deadlock. El Tracker las consulta en vivo cuando alguien busca a un jugador. DLK.GG no tiene acceso a tu cuenta ni a tu Steam."],
     ["Qué se guarda en tu navegador","Tus favoritos, tus builds y tus filtros se guardan solo en tu navegador. No usamos cookies de publicidad ni rastreadores."],
-    ["Cómo dejar de aparecer","En la versión pública habrá un formulario para pedir que tu perfil no salga en el Tracker ni en Ranked. Se verifica con tu cuenta de Steam para que nadie lo pida por ti, y se atiende en menos de 7 días."],
+    ["Cómo dejar de aparecer",h("span",null,"Si no quieres que tu perfil salga en el Tracker ni tu nombre en las partidas, ",h("a",{href:"https://github.com/MkClxwnn/DLKGG/issues/new?title=Ocultar%20mi%20perfil",target:"_blank",rel:"noopener"},"pídelo aquí")," con el link de tu perfil de Steam. Para comprobar que la cuenta es tuya, te pediremos poner un texto corto en tu perfil de Steam por unos minutos. Se atiende en menos de 7 días.")],
     ["Aviso legal","DLK.GG es un sitio de fans, gratuito y sin fines oficiales. Deadlock, sus héroes, items e imágenes son propiedad de Valve Corporation. DLK.GG no está afiliado, patrocinado ni respaldado por Valve."]];
   app.append(h("div",{class:"privgrid"},S.map(([t,d])=>h("div",{class:"card"},h("h3",null,t),h("p",null,d)))));
-  app.append(h("p",{class:"note"},"Este texto es un borrador para la versión pública. Antes de publicarla conviene que lo revise alguien con conocimientos legales."));
   window.scrollTo(0,0);
 }
 
@@ -1194,7 +1316,7 @@ function homeNew(){
     ["Favoritos","#favoritos","Guarda tus héroes y builds con ★ para tenerlos siempre a la mano.","06"]];
   return h("section",{class:"home-sec"},h("h2",null,"Novedades"),
     h("div",{class:"newgrid"},N.map(([t,href,d,n])=>h("a",{class:"newc",href},h("span",{class:"nn num"},n),h("span",null,h("b",null,t),h("span",{class:"nd"},d))))),
-    h("p",{class:"note"},"Los datos se actualizan solos cada 3 horas desde deadlock-api.com (última vez: "+dtm(META.gen)+"). El Tracker por ahora incluye a los mejores jugadores de cada región."));
+    h("p",{class:"note"},"Los datos se actualizan solos cada 3 horas desde deadlock-api.com (última vez: "+dtm(META.gen)+"). El Tracker busca a cualquier jugador en vivo."));
 }
 function homeFavs(){
   const fh=st.fav.h.map(id=>HMAP.get(id)).filter(Boolean);
@@ -1209,20 +1331,6 @@ function homeCommunity(){
     h("div",null,h("span",{class:"eyebrow"},"Comunidad"),h("h3",null,"Únete a la comunidad de DLK.GG"),
       h("p",null,"Un servidor de Discord en español para compartir builds, reportar errores y proponer guías. Las mejores guías de la comunidad aparecerán en la página de cada héroe.")),
     h("span",{class:"btn",role:"note"},"Próximamente")));
-}
-
-/* ---------- Tracker: Steam link ---------- */
-function steamBox(){
-  const inp=h("input",{type:"text",class:"tin",placeholder:"Pega tu link de perfil de Steam o tu ID (ej. steamcommunity.com/profiles/7656…)","aria-label":"Link de Steam o ID"});
-  const msg=h("p",{class:"note",role:"status",style:"margin:6px 0 0"});
-  const go=()=>{const v=inp.value.trim();let id=null;
-    const m=v.match(/(\d{17})/);if(m)id=Number(BigInt(m[1])-76561197960265728n);else if(/^\d{3,10}$/.test(v))id=+v;
-    if(id==null){msg.textContent=/\/id\//.test(v)?"Los links con nombre personalizado (/id/…) todavía no se pueden leer. Usa el link con números (/profiles/…) o tu ID de amigo.":"No reconocí ese link. Pega el link de tu perfil de Steam o tu ID de amigo.";return;}
-    const p=TIDX&&TIDX.find(z=>z.i===id);
-    if(p){st.tp=p.i;st.tq="";save();viewTracker();setTimeout(()=>{const pf=$("#tprof");if(pf)pf.scrollIntoView({behavior:"smooth",block:"start"});},300);}
-    else msg.textContent="La cuenta "+id+" todavía no está en el Tracker. Por ahora incluye solo a los "+fmtN(TIDX?TIDX.length:0)+" mejores jugadores de las tablas oficiales.";};
-  inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
-  return h("div",{class:"card steambox"},h("div",{class:"cap2"},"¿Eres tú? Búscate con tu Steam"),h("div",{class:"impr"},inp,h("button",{class:"btn sm primary",onclick:go},"Buscar")),msg);
 }
 
 /* ---------- mobile "more" sheet ---------- */
@@ -1242,12 +1350,13 @@ function buildSlugs(){
   const usedI=new Set();
   for(const i of [...ITEMS.values()].sort((a,b)=>a.id-b.id)){let k=slugify(i.n)||String(i.id);if(usedI.has(k))k+="-"+i.id;usedI.add(k);ISLUG.set(i.id,k);SLUGI.set(k,i.id);}
 }
-function isRoute(r){return /^(inicio|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad)$|^[hi]-\d+$|^m-\d+(-\d+)?$|^crear-./.test(r);}
+function isRoute(r){return /^(inicio|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad)$|^[hip]-\d+$|^m-\d+(-\d+)?$|^crear-./.test(r);}
 function pathOf(r){
   if(SECP[r])return SECP[r];
   if(/^h-\d+$/.test(r)){const k=HSLUG.get(+r.slice(2));return k?"/heroes/"+k+"/":null;}
   if(/^i-\d+$/.test(r)){const k=ISLUG.get(+r.slice(2));return k?"/items/"+k+"/":null;}
   if(/^m-\d+(-\d+)?$/.test(r))return "/partida/"+r.slice(2)+"/";
+  if(/^p-\d+$/.test(r))return "/jugador/"+r.slice(2)+"/";
   if(r.startsWith("crear-"))return "/crear-build/?b="+encodeURIComponent(decodeURIComponent(r.slice(6)));
   return null;
 }
@@ -1259,6 +1368,7 @@ function routeOfURL(u){
   let m=p.match(/^\/heroes\/([^/]+)\/$/);if(m){const id=SLUGH.get(m[1]);return id?"h-"+id:"h-0";}
   m=p.match(/^\/items\/([^/]+)\/$/);if(m){const id=SLUGI.get(m[1]);return id?"i-"+id:"items";}
   m=p.match(/^\/partida\/(\d+(?:-\d+)?)\/$/);if(m)return "m-"+m[1];
+  m=p.match(/^\/jugador\/(\d+)\/$/);if(m)return "p-"+m[1];
   return "inicio";
 }
 function currentRoute(){const hh=location.hash.slice(1);return hh&&isRoute(hh)?hh:routeOfURL(location);}
@@ -1270,7 +1380,7 @@ const SEC_META={
   heroes:["Héroes de Deadlock: builds, counters y winrate | DLK.GG","Los héroes de Deadlock en español con sus builds, habilidades, counters, sinergias y últimas partidas ranked."],
   tier:["Tier list de Deadlock del parche actual, por rango | DLK.GG","La tier list de Deadlock del parche actual, del mejor al peor héroe, para todos los rangos o el tuyo."],
   ranked:["Ranked de Deadlock: tablas de las 5 regiones | DLK.GG","Las tablas de clasificación ranked de Deadlock de Norteamérica, Sudamérica, Europa, Asia y Oceanía, y los mejores jugadores de cada héroe."],
-  tracker:["Tracker de Deadlock: busca a un jugador | DLK.GG","Busca a un jugador de Deadlock y mira sus últimas partidas, su build y su orden de habilidades."],
+  tracker:["Tracker de Deadlock: busca a cualquier jugador | DLK.GG","Busca a cualquier jugador de Deadlock por su nombre de Steam y mira su rango, sus héroes y sus últimas partidas con build y orden de habilidades."],
   mapa:["Mapa de Deadlock: campamentos, jefe y tiempos | DLK.GG","Mapa interactivo de Deadlock con campamentos, jefe central, cajas, mejoras, túneles y el minuto en que aparece cada cosa."],
   crear:["Crear build de Deadlock: arma y comparte la tuya | DLK.GG","Arma tu build de Deadlock con la tienda completa, mira su costo y su winrate, y compártela con un link."],
   favoritos:["Tus favoritos | DLK.GG",SITE_D],
@@ -1282,11 +1392,13 @@ function setMeta(r){
   if(firstMeta){firstMeta=false;const cl0=$('link[rel="canonical"]');if(cl0&&c&&new URL(cl0.href).pathname===c.split("?")[0])return;}
   if(r.startsWith("h-")){const x=HMAP.get(+r.slice(2));if(x){t=x.n+": builds, counters y winrate en Deadlock | DLK.GG";d="Las mejores builds de "+x.n+" en Deadlock, su winrate ("+pct(wr(x.w,x.l))+"), counters, sinergias y una guía rápida del parche actual. En español.";}}
   else if(r.startsWith("i-")){const i=ITEMS.get(+r.slice(2));if(i){t=i.n+": qué hace y su winrate en Deadlock | DLK.GG";d=i.n+" ("+SLOT[i.slot]+", nivel "+i.tier+", "+fmtN(i.cost)+" almas): qué hace, cuándo se compra y su winrate en el parche actual de Deadlock.";}}
+  else if(r.startsWith("p-")){t="Perfil de jugador · Tracker de Deadlock | DLK.GG";d="Rango, héroes más jugados y últimas partidas de este jugador de Deadlock.";}
   else if(r.startsWith("m-")){t="Partida "+r.slice(2).split("-")[0]+" | DLK.GG";d="Marcador, almas por minuto y dónde murió cada jugador en esta partida de Deadlock.";}
   else if(r.startsWith("crear"))[t,d]=SEC_META.crear;
   else if(SEC_META[r])[t,d]=SEC_META[r];
   [t,d]=[t||SEC_META.inicio[0],d||SITE_D];
   document.title=t;
+  {let rb=$('meta[name="robots"]');const priv=/^[pm]-/.test(r);if(priv&&!rb){rb=h("meta",{name:"robots",content:"noindex"});document.head.append(rb);}else if(!priv&&rb&&!rb.dataset.keep)rb.remove();}
   const md=$('meta[name="description"]');if(md)md.setAttribute("content",d);
   const cl=$('link[rel="canonical"]');if(cl&&c)cl.setAttribute("href",location.origin+c.split("?")[0]);
 }
@@ -1299,13 +1411,13 @@ function route(){
   CUR=hs;
   $("#app").style.removeProperty("--hc");
   closeSheet();itip.hidden=true;
-  const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":["tier","ranked","mapa","items","tracker","favoritos","privacidad"].includes(hs)?hs:"inicio";
+  const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":["tier","ranked","mapa","items","tracker","favoritos","privacidad"].includes(hs)?hs:"inicio";
   document.querySelectorAll("nav.tabs a,nav.bnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   if(!DATA)return;
   setMeta(hs);
   if(hs.startsWith("m-")){const [mid,hid]=hs.slice(2).split("-");viewMatch(+mid,+hid||0);}else if(hs.startsWith("crear")){const c=hs.slice(6);if(c){const p=parseCode(decodeURIComponent(c));if(p){st.plan=p;save();}}viewPlanner();window.scrollTo(0,0);}else if(hs==="favoritos")viewFavs();else if(hs==="privacidad")viewPrivacy();
   else if(hs.startsWith("i-")){viewItems();const id=+hs.slice(2);if(ITEMS.has(id))openItem(id);}
-  else if(hs.startsWith("h-"))viewHero(+hs.slice(2));else if(hs==="heroes")viewHeroes();else if(hs==="tier")viewTier();else if(hs==="ranked")viewRanked();else if(hs==="mapa")viewMap();else if(hs==="tracker")viewTracker();else if(hs==="items")viewItems();else viewHome();
+  else if(hs.startsWith("h-"))viewHero(+hs.slice(2));else if(hs==="heroes")viewHeroes();else if(hs==="tier")viewTier();else if(hs==="ranked")viewRanked();else if(hs==="mapa")viewMap();else if(hs==="tracker"){st.tp=null;viewTracker();}else if(hs.startsWith("p-")){st.tp=+hs.slice(2);viewTracker();}else if(hs==="items")viewItems();else viewHome();
 }
 window.addEventListener("hashchange",()=>{if(isRoute(location.hash.slice(1)))route();});
 window.addEventListener("popstate",route);

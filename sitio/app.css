@@ -846,3 +846,15 @@ table.score{min-width:900px}
 .pre h1{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.04em}
 .pre a{color:var(--accent)}
 html:not(.js) #app>.loading{display:none}
+.tav{width:22px;height:22px;border-radius:2px;vertical-align:-5px;margin-right:8px;object-fit:cover}
+.pav{width:56px;height:56px;border-radius:2px;border:1px solid var(--brass-line);object-fit:cover}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:6px 0 0}
+.phc{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);color:inherit;text-decoration:none;border-radius:var(--r)}
+.phc:hover{border-color:var(--accent)}
+.phn{display:flex;flex-direction:column;min-width:0}
+.phn small{font-family:var(--f-label);font-size:12.5px;color:var(--muted)}
+a.pname{display:block;color:var(--muted);text-decoration:underline;text-decoration-color:var(--brass-line);text-underline-offset:2px}
+a.pname:hover{color:var(--accent)}
+.pro a.when{color:var(--accent);text-decoration:none;font-family:var(--f-label);font-size:13px;letter-spacing:.04em}
+.pro a.when:hover{text-decoration:underline}
+@media (max-width:899px){.tgrid2.pfirst #tprof{order:-1;margin-bottom:14px}}
