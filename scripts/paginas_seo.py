@@ -133,6 +133,8 @@ def migas(*pasos):
 
 def inline(t):
     t = e(t)
+    t = re.sub(r'\[\[([^\]|]+)\|([^\]]+)\]\]', r'\2', t)
+    t = re.sub(r'\[\[([^\]|]+)\]\]', r'\1', t)
     t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
     return re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<a href="\2">\1</a>', t)
 
@@ -157,6 +159,23 @@ def bloque_wiki(b, items, mapa):
                 + ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in v['rows']) + '</table>')
     if k == 'dl':
         return '<dl>' + ''.join(f'<dt>{e(t)}</dt><dd>{inline(d)}</dd>' for t, d in v) + '</dl>'
+    if k == 'icons':
+        return '<ul>' + ''.join(f'<li><b>{e(t)}</b>' + (f': {e(d)}' if d else '') + '</li>' for _, t, d in v) + '</ul>'
+    if k == 'map':
+        return f'<p><a href="/mapa/">Ver en el mapa</a>: {e(v.get("cap", ""))}</p>'
+    if k == 'img':
+        return f'<figure><img src="{e(v["src"])}" alt="{e(v.get("alt") or v.get("cap") or "")}"><figcaption>{e(v.get("cap", ""))}</figcaption></figure>'
+    if k == 'items':
+        filas = []
+        for sl, nom in SLOT.items():
+            top = sorted((i for i in items if i['slot'] == sl and i['cost'] < 9999), key=lambda i: (i['tier'], -(i.get('m') or 0)))
+            por = {}
+            for i in top:
+                por.setdefault(i['tier'], []).append(i)
+            filas.append(f'<li><b>{nom}:</b> ' + '; '.join(f'nivel {t}: ' + ', '.join(e(i['n']) for i in L[:3]) for t, L in sorted(por.items())) + '</li>')
+        return '<ul>' + ''.join(filas) + '</ul>'
+    if k == 'abilities':
+        return ''
     if k == 'live' and v == 'tiers':
         filas = []
         for t in (1, 2, 3, 4):

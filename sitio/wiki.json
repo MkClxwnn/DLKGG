@@ -1,271 +1,1171 @@
 {
-  "fuente": "Valores sacados de los archivos del juego (vía deadlock-api.com) para el parche actual. Pueden cambiar con cada actualización.",
-  "cats": [
-    {"id": "basico", "n": "Lo básico", "d": "Para empezar a jugar y entender de qué habla todo mundo."},
-    {"id": "economia", "n": "Almas y crecimiento", "d": "Cómo se ganan las almas, cómo subes de nivel y cómo funciona la tienda."},
-    {"id": "mapa", "n": "El mapa", "d": "Líneas, campamentos, cajas, estatuas y el jefe central."},
-    {"id": "objetivos", "n": "Objetivos", "d": "Las estructuras que hay que tirar para ganar."}
-  ],
-  "arts": [
-    {
-      "s": "guia-para-principiantes", "c": "basico",
-      "t": "Guía para principiantes",
-      "d": "Cómo se juega Deadlock: el objetivo, las líneas, las almas, la tienda y qué hacer en cada etapa de la partida.",
-      "b": [
-        ["p", "Deadlock es un juego de disparos en tercera persona con reglas de MOBA: dos equipos de **6 jugadores** (Ámbar y Zafiro) compiten en una ciudad con **tres líneas**. Gana el equipo que destruye al **Patrón**, la estructura gigante que está al fondo de la base enemiga."],
-        ["h", "El objetivo"],
-        ["p", "Por cada línea avanzan oleadas de soldados de los dos equipos. Para llegar al Patrón hay que ir tirando, en orden, las defensas de la línea: primero el **Guardián**, luego el **Caminante** y después los **Guardianes de base** y los **Santuarios**. Lo explicamos todo en [Objetivos](/wiki/objetivos/)."],
-        ["h", "Las almas lo son todo"],
-        ["p", "Las **almas** son la moneda del juego y tu experiencia al mismo tiempo: con ellas compras items y subes de nivel. Se ganan matando soldados, neutrales y héroes, rompiendo cajas y tirando objetivos. Ver [Almas](/wiki/almas/)."],
-        ["h", "Etapas de una partida"],
-        ["ul", [
-          "**Inicio (minutos 0 a 10):** te toca una línea. Enfócate en rematar soldados y **asegurar sus almas** (dispárale al orbe que sueltan), y en no morir.",
-          "**Mitad:** los equipos empiezan a moverse entre líneas, a limpiar [campamentos](/wiki/campamentos/) y a pelear por el [jefe central](/wiki/jefe-central-y-rejuvenecedor/).",
-          "**Final:** con los items caros, las peleas en equipo deciden quién entra a la base. El Rejuvenecedor del jefe central suele marcar el momento para empujar."
-        ]],
-        ["h", "Primeros consejos"],
-        ["ul", [
-          "Compra seguido: tener almas guardadas no te hace más fuerte. Usa las [tiendas](/wiki/tienda-e-items/) de la línea.",
-          "Sube primero la habilidad que más te sirve en la línea y revisa la guía rápida de tu héroe en [Héroes y builds](/heroes/).",
-          "Mira el minimapa: si faltan enemigos en tu línea, probablemente vienen hacia ti o hacia un aliado.",
-          "Rompe cajas y estatuas doradas cuando pases cerca: dan almas y mejoras permanentes. Ver [Cajas y estatuas](/wiki/cajas-y-estatuas/).",
-          "Si no sabes qué comprar, empieza con una build de la comunidad de tu héroe y ajusta en [Crear build](/crear-build/)."
-        ]],
-        ["tip", "Morir te cuesta tiempo y deja a tu línea sola. Al principio, jugar seguro vale más que arriesgarte por una baja."]
+ "fuente": "Valores sacados de los archivos del juego (vía deadlock-api.com) para el parche actual. Pueden cambiar con cada actualización.",
+ "cats": [
+  {
+   "id": "basico",
+   "n": "Lo básico",
+   "d": "Para empezar a jugar y entender de qué habla todo mundo."
+  },
+  {
+   "id": "economia",
+   "n": "Almas y crecimiento",
+   "d": "Cómo se ganan las almas, cómo subes de nivel y cómo funciona la tienda."
+  },
+  {
+   "id": "mapa",
+   "n": "El mapa",
+   "d": "Líneas, campamentos, cajas, estatuas y el jefe central."
+  },
+  {
+   "id": "objetivos",
+   "n": "Objetivos",
+   "d": "Las estructuras que hay que tirar para ganar."
+  }
+ ],
+ "arts": [
+  {
+   "s": "guia-para-principiantes",
+   "c": "basico",
+   "t": "Guía para principiantes",
+   "d": "Cómo se juega Deadlock: el objetivo, las líneas, las almas, la tienda y qué hacer en cada etapa de la partida.",
+   "b": [
+    [
+     "p",
+     "Deadlock es un juego de disparos en tercera persona con reglas de MOBA: dos equipos de **6 jugadores** (Ámbar y Zafiro) compiten en una ciudad con **tres líneas**. Gana el equipo que destruye al **Patrón**, la estructura gigante que está al fondo de la base enemiga."
+    ],
+    [
+     "h",
+     "El objetivo"
+    ],
+    [
+     "p",
+     "Por cada línea avanzan oleadas de soldados de los dos equipos. Para llegar al Patrón hay que ir tirando, en orden, las defensas de la línea: primero el **Guardián**, luego el **Caminante** y después los **Guardianes de base** y los **Santuarios**. Lo explicamos todo en [Objetivos](/wiki/objetivos/)."
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/wiki/guardian.svg",
+       "Guardián",
+       "La primera defensa de cada línea"
+      ],
+      [
+       "assets/wiki/walker.svg",
+       "Caminante",
+       "La segunda, más atrás"
+      ],
+      [
+       "assets/mi_boss.webp",
+       "Jefe central",
+       "En el centro del mapa"
       ]
-    },
-    {
-      "s": "almas", "c": "economia",
-      "t": "Almas: cómo se ganan y cómo se reparten",
-      "d": "De dónde salen las almas en Deadlock, cuántas da cada cosa, cómo se reparten entre aliados y por qué hay que asegurarlas.",
-      "b": [
-        ["p", "Las almas sirven para dos cosas a la vez: **comprar items** y **subir de nivel**. El total de almas que has juntado en la partida es tu valor (el número que ves en el marcador)."],
-        ["h", "Asegurar y negar"],
-        ["p", "Cuando rematas a un soldado enemigo, suelta un **orbe de almas**. Si le disparas al orbe antes de que desaparezca, **aseguras** sus almas completas. El equipo rival también puede dispararle a los orbes de sus propios soldados para **negártelos**."],
-        ["tip", "En la línea, rematar soldados y asegurar sus orbes es la forma más constante de ganar almas. Negar los del rival lo deja atrás."],
-        ["h", "Neutrales y bóvedas"],
-        ["table", {"cols": ["Qué", "Vida", "Almas al minuto 0", "Extra por minuto"], "rows": [
-          ["Neutral débil", "142", "43", "+1.5 %"],
-          ["Neutral mediano", "354", "85", "+1.5 %"],
-          ["Neutral fuerte", "1,246", "189", "+1.5 %"],
-          ["Sacrificio del pecador (bóveda)", "500", "155", "+1.5 %"]
-        ]}],
-        ["p", "Las almas de los neutrales suben un 1.5 % por cada minuto de partida. Los tiempos de cada campamento están en [Campamentos](/wiki/campamentos/)."],
-        ["h", "Almas sueltas en el mapa"],
-        ["ul", [
-          "**Alma pequeña:** 18 almas, más 2 por cada minuto de partida.",
-          "**Alma grande:** 36 almas, más 4 por cada minuto de partida.",
-          "Salen de cajas y otros rompibles. Ver [Cajas y estatuas](/wiki/cajas-y-estatuas/)."
-        ]],
-        ["h", "Cómo se reparten con aliados cercanos"],
-        ["p", "Cuando un soldado muere con varios aliados cerca, cada uno recibe una parte. En total el equipo gana un poco más, pero cada quien recibe menos. Las bajas de héroes también se reparten entre los aliados cercanos."],
-        ["table", {"cols": ["Aliados cerca", "1", "2", "3", "4", "5", "6"], "rows": [
-          ["Cada uno recibe", "100 %", "54 %", "36 %", "25 %", "20 %", "16 %"]
-        ]}],
-        ["tip", "Por eso conviene repartir las líneas: dos jugadores juntos en una línea ganan casi lo mismo que uno solo."],
-        ["h", "Objetivos"],
-        ["p", "Tirar estructuras da muchas almas al equipo: 1,375 el Guardián, 3,675 el Caminante, 1,000 cada Guardián de base y 2,000 cada Santuario. Detalles en [Objetivos](/wiki/objetivos/)."]
+     ]
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "lanes",
+       "midboss"
+      ],
+      "cap": "Las tres líneas (amarilla, azul y verde) y el jefe central, en el centro."
+     }
+    ],
+    [
+     "h",
+     "Las almas lo son todo"
+    ],
+    [
+     "p",
+     "Las **almas** son la moneda del juego y tu experiencia al mismo tiempo: con ellas compras items y subes de nivel. Se ganan matando soldados, neutrales y héroes, rompiendo cajas y tirando objetivos. Ver [Almas](/wiki/almas/)."
+    ],
+    [
+     "h",
+     "Etapas de una partida"
+    ],
+    [
+     "ul",
+     [
+      "**Inicio (minutos 0 a 10):** te toca una línea. Enfócate en rematar soldados y **[[asegurar|asegurar sus almas]]** (dispárale al orbe que sueltan), y en no morir.",
+      "**Mitad:** los equipos empiezan a [[rotar|moverse entre líneas]], a limpiar [campamentos](/wiki/campamentos/) y a pelear por el [jefe central](/wiki/jefe-central-y-rejuvenecedor/).",
+      "**Final:** con los items caros, las peleas en equipo deciden quién entra a la base. El [[rejuvenecedor|Rejuvenecedor]] del jefe central suele marcar el momento para empujar."
+     ]
+    ],
+    [
+     "h",
+     "Primeros consejos"
+    ],
+    [
+     "ul",
+     [
+      "Compra seguido: tener almas guardadas no te hace más fuerte. Usa las [tiendas](/wiki/tienda-e-items/) de la línea.",
+      "Sube primero la habilidad que más te sirve en la línea y revisa la guía rápida de tu héroe en [Héroes y builds](/heroes/).",
+      "Mira el minimapa: si faltan enemigos en tu línea, probablemente vienen hacia ti o hacia un aliado.",
+      "Rompe cajas y estatuas doradas cuando pases cerca: dan almas y mejoras permanentes. Ver [Cajas y estatuas](/wiki/cajas-y-estatuas/).",
+      "Si no sabes qué comprar, empieza con una [[build]] de la comunidad de tu héroe y ajusta en [Crear build](/crear-build/)."
+     ]
+    ],
+    [
+     "tip",
+     "Morir te cuesta tiempo y deja a tu línea sola. Al principio, jugar seguro vale más que arriesgarte por una baja."
+    ]
+   ],
+   "i": "logo"
+  },
+  {
+   "s": "almas",
+   "c": "economia",
+   "t": "Almas: cómo se ganan y cómo se reparten",
+   "d": "De dónde salen las almas en Deadlock, cuántas da cada cosa, cómo se reparten entre aliados y por qué hay que asegurarlas.",
+   "b": [
+    [
+     "p",
+     "Las almas sirven para dos cosas a la vez: **comprar items** y **subir de nivel**. El total de almas que has juntado en la partida es tu valor (el número que ves en el marcador)."
+    ],
+    [
+     "h",
+     "Asegurar y negar"
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/wiki/soul.svg",
+       "Orbe de almas",
+       "Lo suelta el soldado al morir: dispárale para asegurarlo"
+      ],
+      [
+       "assets/wiki/souls.svg",
+       "Almas",
+       "Tu valor total en la partida"
       ]
-    },
-    {
-      "s": "niveles-y-habilidades", "c": "economia",
-      "t": "Niveles, habilidades y puntos de habilidad",
-      "d": "Cuántas almas necesitas para cada nivel en Deadlock, cuándo se desbloquean las habilidades y cuánto cuesta mejorarlas.",
-      "b": [
-        ["p", "En Deadlock no hay experiencia aparte: **subes de nivel juntando almas**. Cada nivel te da un poco más de vida y daño (cuánto depende del héroe) y, además, un desbloqueo de habilidad o un punto de habilidad."],
-        ["h", "Desbloqueo de habilidades"],
-        ["p", "Cada héroe tiene 4 habilidades. Se desbloquean en los niveles **1, 3, 5 y 8**: en cada uno eliges cuál abrir."],
-        ["h", "Puntos de habilidad"],
-        ["p", "Los demás niveles te dan **1 punto de habilidad**: 32 en total. Cada habilidad tiene 3 mejoras que cuestan **1, 2 y 5 puntos** (8 por habilidad), así que con los 32 puntos puedes mejorar las 4 habilidades al máximo."],
-        ["tip", "La guía rápida de cada héroe en [Héroes y builds](/heroes/) te dice qué habilidad subir primero según las partidas del parche."],
-        ["h", "Almas para cada nivel"],
-        ["p", "Son las mismas para los 44 héroes:"],
-        ["table", {"cols": ["Nivel", "Almas", "Te da"], "rows": [
-          ["1", "0", "Desbloqueo"], ["2", "200", "Punto"], ["3", "500", "Desbloqueo"], ["4", "900", "Punto"],
-          ["5", "1,400", "Desbloqueo"], ["6", "2,000", "Punto"], ["7", "2,600", "Punto"], ["8", "3,200", "Desbloqueo"],
-          ["10", "4,600", "Punto"], ["12", "6,000", "Punto"], ["15", "8,400", "Punto"], ["20", "12,800", "Punto"],
-          ["25", "18,900", "Punto"], ["30", "29,400", "Punto"], ["36", "48,600", "Punto (último nivel)"]
-        ]}],
-        ["p", "Del nivel 9 al 36 cada nivel da un punto. El nivel máximo es el **36**."]
+     ]
+    ],
+    [
+     "p",
+     "Cuando rematas a un soldado enemigo, suelta un **orbe de almas**. Si le disparas al orbe antes de que desaparezca, **aseguras** sus almas completas. El equipo rival también puede dispararle a los orbes de sus propios soldados para **[[negar|negártelos]]**."
+    ],
+    [
+     "tip",
+     "En la [[linea|línea]], rematar soldados y asegurar sus orbes es la forma más constante de ganar almas. Negar los del rival lo deja atrás."
+    ],
+    [
+     "h",
+     "Neutrales y bóvedas"
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Qué",
+       "Vida",
+       "Almas al minuto 0",
+       "Extra por minuto"
+      ],
+      "rows": [
+       [
+        "Neutral débil",
+        "142",
+        "43",
+        "+1.5 %"
+       ],
+       [
+        "Neutral mediano",
+        "354",
+        "85",
+        "+1.5 %"
+       ],
+       [
+        "Neutral fuerte",
+        "1,246",
+        "189",
+        "+1.5 %"
+       ],
+       [
+        "Sacrificio del pecador (bóveda)",
+        "500",
+        "155",
+        "+1.5 %"
+       ]
       ]
-    },
-    {
-      "s": "tienda-e-items", "c": "economia",
-      "t": "Tienda e items",
-      "d": "Cómo funciona la tienda de Deadlock: categorías Arma, Vitalidad y Espíritu, los niveles de precio, items activos y cómo elegir qué comprar.",
-      "b": [
-        ["p", "Los items se compran con almas en las **tiendas**: hay tiendas en las líneas, en la base y algunas escondidas en el mapa (las puedes ver en el [Mapa](/mapa/))."],
-        ["h", "Tres categorías"],
-        ["ul", [
-          "**Arma:** daño de balas, cadencia, munición, daño a distancia o de cerca.",
-          "**Vitalidad:** vida, curación, resistencias y movilidad.",
-          "**Espíritu:** poder espiritual, recarga de habilidades, cargas y efectos para tus habilidades."
-        ]],
-        ["h", "Niveles de precio"],
-        ["live", "tiers"],
-        ["h", "Activos y pasivos"],
-        ["p", "Los items **pasivos** funcionan solos. Los **activos** se usan con una tecla y tienen tiempo de recarga. En [Items](/items/) cada uno dice si es activo o pasivo, qué hace y su winrate en el parche."],
-        ["h", "Cómo elegir"],
-        ["ul", [
-          "Empieza por lo que tu héroe usa más: arma para tiradores, espíritu para quien vive de sus habilidades.",
-          "Compra algo de vitalidad aunque seas de daño: morir menos también te da almas.",
-          "Revisa en la página de tu héroe qué items ganan más **antes del minuto 10** y cuáles **después del minuto 20**.",
-          "Arma y prueba tu build con costo total en [Crear build](/crear-build/)."
-        ]]
+     }
+    ],
+    [
+     "p",
+     "Las almas de los neutrales suben un 1.5 % por cada minuto de partida. Los tiempos de cada campamento están en [Campamentos](/wiki/campamentos/)."
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "weak",
+       "medium",
+       "strong",
+       "vault"
+      ],
+      "cap": "Dónde están los campamentos y las bóvedas."
+     }
+    ],
+    [
+     "h",
+     "Almas sueltas en el mapa"
+    ],
+    [
+     "ul",
+     [
+      "**Alma pequeña:** 18 almas, más 2 por cada minuto de partida.",
+      "**Alma grande:** 36 almas, más 4 por cada minuto de partida.",
+      "Salen de cajas y otros rompibles. Ver [Cajas y estatuas](/wiki/cajas-y-estatuas/)."
+     ]
+    ],
+    [
+     "h",
+     "Cómo se reparten con aliados cercanos"
+    ],
+    [
+     "p",
+     "Cuando un soldado muere con varios aliados cerca, cada uno recibe una parte. En total el equipo gana un poco más, pero cada quien recibe menos. Las bajas de héroes también se reparten entre los aliados cercanos."
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Aliados cerca",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "rows": [
+       [
+        "Cada uno recibe",
+        "100 %",
+        "54 %",
+        "36 %",
+        "25 %",
+        "20 %",
+        "16 %"
+       ]
       ]
-    },
-    {
-      "s": "lineas-y-soldados", "c": "mapa",
-      "t": "Líneas y soldados",
-      "d": "Las tres líneas de Deadlock (amarilla, azul y verde), cómo avanzan los soldados y para qué sirven las tirolesas.",
-      "b": [
-        ["p", "El mapa tiene **tres líneas**: la amarilla (York), la azul (Broadway) y la verde (Greenwich). Puedes verlas en el [Mapa](/mapa/) con la capa “Líneas del mapa”."],
-        ["h", "Soldados"],
-        ["p", "Cada equipo manda soldados por las tres líneas sin parar. Salen en escuadras y pelean contra los soldados rivales y contra las defensas."],
-        ["table", {"cols": ["Soldado", "Vida", "Daño cuerpo a cuerpo"], "rows": [
-          ["Normal", "300", "50"],
-          ["Médico", "350", "25"],
-          ["Cuerpo a cuerpo", "400", "80"]
-        ]}],
-        ["tip", "El soldado médico suelta un paquete de curación al morir. Recógelo si estás bajo de vida."],
-        ["h", "Tirolesas"],
-        ["p", "Sobre cada línea corre una **tirolesa** que va de tu base hacia el frente. Úsala para volver rápido a tu línea después de comprar o de revivir."]
+     }
+    ],
+    [
+     "tip",
+     "Por eso conviene repartir las líneas: dos jugadores juntos en una línea ganan casi lo mismo que uno solo."
+    ],
+    [
+     "h",
+     "Objetivos"
+    ],
+    [
+     "p",
+     "Tirar estructuras da muchas almas al equipo: 1,375 el Guardián, 3,675 el Caminante, 1,000 cada Guardián de base y 2,000 cada Santuario. Detalles en [Objetivos](/wiki/objetivos/)."
+    ]
+   ],
+   "i": "assets/wiki/souls.svg"
+  },
+  {
+   "s": "niveles-y-habilidades",
+   "c": "economia",
+   "t": "Niveles, habilidades y puntos de habilidad",
+   "d": "Cuántas almas necesitas para cada nivel en Deadlock, cuándo se desbloquean las habilidades y cuánto cuesta mejorarlas.",
+   "b": [
+    [
+     "p",
+     "En Deadlock no hay experiencia aparte: **subes de nivel juntando almas**. Cada nivel te da un poco más de vida y daño (cuánto depende del héroe) y, además, un desbloqueo de habilidad o un punto de habilidad."
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/wiki/unlock.svg",
+       "Desbloqueo",
+       "Niveles 1, 3, 5 y 8: abres una habilidad nueva"
+      ],
+      [
+       "assets/wiki/ap.svg",
+       "Punto de habilidad",
+       "Los demás niveles: mejora una habilidad"
       ]
-    },
-    {
-      "s": "campamentos", "c": "mapa",
-      "t": "Campamentos y bóvedas",
-      "d": "Cuándo aparecen los campamentos de neutrales y las bóvedas en Deadlock, cuánto tardan en volver y cuántas almas dan.",
-      "b": [
-        ["p", "Entre las líneas hay **campamentos de neutrales**: monstruos que no son de ningún equipo y dan almas al matarlos. También están las **bóvedas** (Sacrificio del pecador), máquinas que sueltan almas al golpearlas."],
-        ["h", "Tiempos"],
-        ["live", "camps"],
-        ["p", "“Vuelve” es el tiempo que tarda en reaparecer después de limpiarlo. Ve su ubicación en el [Mapa](/mapa/)."],
-        ["h", "Almas"],
-        ["table", {"cols": ["Neutral", "Vida", "Almas al minuto 0"], "rows": [
-          ["Débil", "142", "43"],
-          ["Mediano", "354", "85"],
-          ["Fuerte", "1,246", "189"],
-          ["Bóveda", "500", "155"]
-        ]}],
-        ["p", "Las almas de los neutrales suben un 1.5 % por cada minuto de partida."],
-        ["tip", "Limpiar un campamento entre oleada y oleada es la mejor forma de no perder almas mientras tus soldados empujan solos."]
+     ]
+    ],
+    [
+     "h",
+     "Desbloqueo de habilidades"
+    ],
+    [
+     "p",
+     "Cada héroe tiene 4 habilidades. Se desbloquean en los niveles **1, 3, 5 y 8**: en cada uno eliges cuál abrir."
+    ],
+    [
+     "abilities",
+     "top"
+    ],
+    [
+     "h",
+     "Puntos de habilidad"
+    ],
+    [
+     "p",
+     "Los demás niveles te dan **1 punto de habilidad**: 32 en total. Cada habilidad tiene 3 mejoras que cuestan **1, 2 y 5 puntos** (8 por habilidad), así que con los 32 puntos puedes mejorar las 4 habilidades al máximo."
+    ],
+    [
+     "tip",
+     "La guía rápida de cada héroe en [Héroes y builds](/heroes/) te dice qué habilidad subir primero según las partidas del parche."
+    ],
+    [
+     "h",
+     "Almas para cada nivel"
+    ],
+    [
+     "p",
+     "Son las mismas para los 44 héroes:"
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Nivel",
+       "Almas",
+       "Te da"
+      ],
+      "rows": [
+       [
+        "1",
+        "0",
+        "Desbloqueo"
+       ],
+       [
+        "2",
+        "200",
+        "Punto"
+       ],
+       [
+        "3",
+        "500",
+        "Desbloqueo"
+       ],
+       [
+        "4",
+        "900",
+        "Punto"
+       ],
+       [
+        "5",
+        "1,400",
+        "Desbloqueo"
+       ],
+       [
+        "6",
+        "2,000",
+        "Punto"
+       ],
+       [
+        "7",
+        "2,600",
+        "Punto"
+       ],
+       [
+        "8",
+        "3,200",
+        "Desbloqueo"
+       ],
+       [
+        "10",
+        "4,600",
+        "Punto"
+       ],
+       [
+        "12",
+        "6,000",
+        "Punto"
+       ],
+       [
+        "15",
+        "8,400",
+        "Punto"
+       ],
+       [
+        "20",
+        "12,800",
+        "Punto"
+       ],
+       [
+        "25",
+        "18,900",
+        "Punto"
+       ],
+       [
+        "30",
+        "29,400",
+        "Punto"
+       ],
+       [
+        "36",
+        "48,600",
+        "Punto (último nivel)"
+       ]
       ]
-    },
-    {
-      "s": "cajas-y-estatuas", "c": "mapa",
-      "t": "Cajas, estatuas doradas y mejoras de los puentes",
-      "d": "Qué dan las cajas y las estatuas doradas en Deadlock, cuándo reaparecen y qué mejoras salen en los puentes.",
-      "b": [
-        ["p", "El mapa está lleno de cosas que se rompen. Todas aparecen al **minuto 3** y vuelven **3 minutos** después de romperlas."],
-        ["ul", [
-          "**Cajas de madera:** almas o mejoras de corta duración.",
-          "**Cajas reforzadas:** solo se rompen con un golpe cuerpo a cuerpo pesado.",
-          "**Estatuas doradas:** una mejora **permanente** pequeña para toda la partida.",
-          "**Bocadillos curativos:** recuperan vida; aparecen al minuto 3 y vuelven cada 2 minutos."
-        ]],
-        ["h", "Mejoras permanentes de las estatuas"],
-        ["p", "Crecen con el tiempo: hay una versión desde el inicio, otra desde el minuto 10 y otra desde el minuto 30. La de vida sale el doble de seguido que las demás."],
-        ["table", {"cols": ["Mejora", "Desde el inicio", "Desde el minuto 10", "Desde el minuto 30"], "rows": [
-          ["Vida", "+15", "+20", "+30"],
-          ["Poder espiritual", "+2", "+3", "+4"],
-          ["Daño de arma", "+3 %", "+4 %", "+6 %"],
-          ["Cadencia de tiro", "+1.5 %", "+2 %", "+2.5 %"],
-          ["Munición máxima", "+3 %", "+5 %", "+7 %"],
-          ["Reducción de recarga", "+0.5 %", "+0.75 %", "+1 %"],
-          ["Resistencia a balas", "+0.5 %", "+1 %", "+1.5 %"],
-          ["Resistencia espiritual", "+0.5 %", "+1 %", "+1.5 %"],
-          ["Alcance de habilidades", "+0.5 %", "+0.75 %", "+1 %"],
-          ["Velocidad de movimiento", "+0.1 m", "+0.2 m", "+0.4 m"]
-        ]}],
-        ["h", "Mejoras de los puentes"],
-        ["p", "En los puentes aparece una mejora temporal desde el **minuto 5** y vuelve cada **5 minutos**. Puede ser de **arma**, de **supervivencia**, de **habilidades** o de **movimiento**. Se recoge golpeándola."]
+     }
+    ],
+    [
+     "p",
+     "Del nivel 9 al 36 cada nivel da un punto. El nivel máximo es el **36**."
+    ]
+   ],
+   "i": "assets/wiki/unlock.svg"
+  },
+  {
+   "s": "tienda-e-items",
+   "c": "economia",
+   "t": "Tienda e items",
+   "d": "Cómo funciona la tienda de Deadlock: categorías Arma, Vitalidad y Espíritu, los niveles de precio, items activos y cómo elegir qué comprar.",
+   "b": [
+    [
+     "p",
+     "Los items se compran con almas en las **tiendas**: hay tiendas en las líneas, en la base y algunas escondidas en el mapa (las puedes ver en el [Mapa](/mapa/))."
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "shops"
+      ],
+      "cap": "Las tiendas del mapa: de línea, de base y escondidas."
+     }
+    ],
+    [
+     "h",
+     "Tres categorías"
+    ],
+    [
+     "items",
+     "showcase"
+    ],
+    [
+     "ul",
+     [
+      "**Arma:** daño de balas, cadencia, munición, daño a distancia o de cerca.",
+      "**Vitalidad:** vida, curación, resistencias y movilidad.",
+      "**Espíritu:** poder espiritual, recarga de habilidades, cargas y efectos para tus habilidades."
+     ]
+    ],
+    [
+     "h",
+     "Niveles de precio"
+    ],
+    [
+     "live",
+     "tiers"
+    ],
+    [
+     "h",
+     "Activos y pasivos"
+    ],
+    [
+     "p",
+     "Los items **pasivos** funcionan solos. Los **activos** se usan con una tecla y tienen tiempo de recarga. En [Items](/items/) cada uno dice si es activo o pasivo, qué hace y su winrate en el parche."
+    ],
+    [
+     "h",
+     "Cómo elegir"
+    ],
+    [
+     "ul",
+     [
+      "Empieza por lo que tu héroe usa más ([[escalar|escala]] con arma o con espíritu): arma para tiradores, espíritu para quien vive de sus habilidades.",
+      "Compra algo de vitalidad aunque seas de daño: morir menos también te da almas.",
+      "Revisa en la página de tu héroe qué items ganan más **antes del minuto 10** y cuáles **después del minuto 20**.",
+      "Arma y prueba tu build con costo total en [Crear build](/crear-build/)."
+     ]
+    ]
+   ],
+   "i": "assets/mi_shop.webp"
+  },
+  {
+   "s": "lineas-y-soldados",
+   "c": "mapa",
+   "t": "Líneas y soldados",
+   "d": "Las tres líneas de Deadlock (amarilla, azul y verde), cómo avanzan los soldados y para qué sirven las tirolesas.",
+   "b": [
+    [
+     "p",
+     "El mapa tiene **tres líneas**: la amarilla (York), la azul (Broadway) y la verde (Greenwich). Puedes verlas en el [Mapa](/mapa/) con la capa “Líneas del mapa”."
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/wiki/lane_yellow.svg",
+       "Amarilla",
+       "York"
+      ],
+      [
+       "assets/wiki/lane_blue.svg",
+       "Azul",
+       "Broadway"
+      ],
+      [
+       "assets/wiki/lane_green.svg",
+       "Verde",
+       "Greenwich"
       ]
-    },
-    {
-      "s": "jefe-central-y-rejuvenecedor", "c": "mapa",
-      "t": "Jefe central y Rejuvenecedor",
-      "d": "Qué da el jefe central de Deadlock, cuánto dura el Rejuvenecedor y por qué es el mejor momento para empujar.",
-      "b": [
-        ["p", "En el centro del mapa vive el **jefe central**. Está desde el inicio de la partida y, cuando muere, vuelve **7 minutos** después."],
-        ["h", "Qué da"],
-        ["ul", [
-          "Almas para el equipo que lo mata: 1,500 más 25 por cada minuto de partida.",
-          "Suelta el **Rejuvenecedor**: el equipo que lo agarre recibe su efecto por **3 minutos**."
-        ]],
-        ["h", "El Rejuvenecedor"],
-        ["p", "Mientras dura, tus soldados tienen más vida y tú y tus aliados reviven más rápido. Se hace más fuerte cada vez que tu equipo lo consigue:"],
-        ["table", {"cols": ["", "1.º", "2.º", "3.º"], "rows": [
-          ["Vida de tus soldados", "×1.7", "×2.0", "×2.3"],
-          ["Tiempo para revivir", "50 %", "40 %", "30 %"]
-        ]}],
-        ["tip", "Gana una pelea en equipo, mata al jefe y usa esos 3 minutos para tirar estructuras: si mueres, vuelves enseguida."],
-        ["p", "Puedes ver dónde está en el [Mapa](/mapa/)."]
+     ]
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "lanes"
+      ],
+      "cap": "Las tres líneas del mapa con su color."
+     }
+    ],
+    [
+     "h",
+     "Soldados"
+    ],
+    [
+     "p",
+     "Cada equipo manda soldados por las tres líneas sin parar. Salen en escuadras y pelean contra los soldados rivales y contra las defensas."
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Soldado",
+       "Vida",
+       "Daño cuerpo a cuerpo"
+      ],
+      "rows": [
+       [
+        "Normal",
+        "300",
+        "50"
+       ],
+       [
+        "Médico",
+        "350",
+        "25"
+       ],
+       [
+        "Cuerpo a cuerpo",
+        "400",
+        "80"
+       ]
       ]
-    },
-    {
-      "s": "objetivos", "c": "objetivos",
-      "t": "Objetivos: Guardianes, Caminantes, Santuarios y el Patrón",
-      "d": "Las estructuras de Deadlock en orden, cuánta vida tienen, cuántas almas dan y cómo se gana la partida.",
-      "b": [
-        ["p", "Para ganar hay que destruir al **Patrón** del equipo rival. Antes hay que abrirse paso por las defensas de al menos una línea."],
-        ["table", {"cols": ["Estructura", "Dónde", "Vida", "Almas"], "rows": [
-          ["Guardián", "La primera defensa de cada línea", "5,500", "1,375"],
-          ["Caminante", "Más atrás en cada línea", "6,000", "3,675"],
-          ["Guardianes de base", "En la entrada de la base de cada línea", "4,000", "1,000"],
-          ["Santuarios", "Dos dentro de la base, protegen al Patrón", "5,000", "2,000"],
-          ["Patrón", "Al fondo de la base", "12,000 por fase (2 fases)", "Gana la partida"]
-        ]}],
-        ["h", "Guardián"],
-        ["p", "Recibe **25 % más daño de los héroes** y aguanta mucho el daño de los soldados (42.5 % menos), así que hace falta que los héroes le peguen."],
-        ["h", "Caminante"],
-        ["p", "Un robot enorme que pisa el suelo: el pisotón hace **350 de daño más 15 % de tu vida máxima** y aturde **2 segundos**. No te quedes cerca cuando levanta la pata."],
-        ["h", "Guardianes de base y Santuarios"],
-        ["p", "Los **Guardianes de base**, igual que el Guardián, reciben 25 % más daño de los héroes y aguantan el daño de los soldados. Con los **Santuarios** destruidos el Patrón queda expuesto."],
-        ["h", "El Patrón"],
-        ["p", "Tiene **dos fases de 12,000 de vida**. Cuando lo destruyes, ganas."],
-        ["tip", "Atacar estructuras con tus soldados al frente reduce el daño que te hacen. Con el [Rejuvenecedor](/wiki/jefe-central-y-rejuvenecedor/) es el mejor momento para empujar."]
+     }
+    ],
+    [
+     "tip",
+     "El soldado médico suelta un paquete de curación al morir. Recógelo si estás bajo de vida."
+    ],
+    [
+     "h",
+     "Tirolesas"
+    ],
+    [
+     "p",
+     "Sobre cada línea corre una **tirolesa** que va de tu base hacia el frente. Úsala para volver rápido a tu línea después de comprar o de revivir."
+    ]
+   ],
+   "i": "lanes"
+  },
+  {
+   "s": "campamentos",
+   "c": "mapa",
+   "t": "Campamentos y bóvedas",
+   "d": "Cuándo aparecen los campamentos de neutrales y las bóvedas en Deadlock, cuánto tardan en volver y cuántas almas dan.",
+   "b": [
+    [
+     "p",
+     "Entre las líneas hay **campamentos de neutrales**: monstruos que no son de ningún equipo ([[neutrales]]) y dan almas al matarlos. También están las **bóvedas** (Sacrificio del pecador), máquinas que sueltan almas al golpearlas."
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/neutral_small.webp",
+       "Pequeño",
+       "Neutrales débiles"
+      ],
+      [
+       "assets/neutral_medium.webp",
+       "Mediano",
+       "Neutrales medianos"
+      ],
+      [
+       "assets/neutral_large.webp",
+       "Grande",
+       "Neutrales fuertes"
+      ],
+      [
+       "assets/neutral_vault.webp",
+       "Bóveda",
+       "Sacrificio del pecador"
       ]
-    },
-    {
-      "s": "glosario", "c": "basico",
-      "t": "Glosario de Deadlock",
-      "d": "Qué significan las palabras que se usan en Deadlock: almas, asegurar, negar, farmear, rotar, gankear, push y más.",
-      "b": [
-        ["dl", [
-          ["Almas", "La moneda y la experiencia del juego. Ver [Almas](/wiki/almas/)."],
-          ["Asegurar", "Dispararle al orbe que suelta un soldado para quedarte con todas sus almas."],
-          ["Negar", "Dispararle al orbe de un soldado de tu propio equipo para que el rival no se quede con sus almas."],
-          ["Farmear", "Juntar almas matando soldados, neutrales y rompiendo cajas."],
-          ["Línea", "Cada uno de los tres caminos por donde avanzan los soldados."],
-          ["Oleada", "Un grupo de soldados que avanza por una línea."],
-          ["Jungla", "Las zonas entre líneas con campamentos de neutrales."],
-          ["Neutrales", "Monstruos de los campamentos; no son de ningún equipo."],
-          ["Rotar", "Cambiarte de línea para ayudar a un aliado o tirar un objetivo."],
-          ["Gankear", "Llegar por sorpresa a una línea para matar a un rival con ventaja numérica."],
-          ["Empujar (push)", "Avanzar con tus soldados para tirar estructuras."],
-          ["Split push", "Empujar una línea solo mientras tu equipo está en otra parte del mapa."],
-          ["Teamfight", "Pelea de todo el equipo contra todo el equipo."],
-          ["Poke", "Hacer daño desde lejos sin entrar a pelear de lleno."],
-          ["Burst", "Mucho daño en muy poco tiempo."],
-          ["Sustain", "Capacidad de recuperar vida para quedarte más tiempo peleando."],
-          ["Escalar", "Hacerse mucho más fuerte con items caros; un héroe que escala es débil al inicio y fuerte al final."],
-          ["Daño de arma", "El daño de tus balas."],
-          ["Daño espiritual", "El daño de las habilidades y de muchos items de espíritu."],
-          ["Cuerpo a cuerpo", "Golpe con la mano: ligero (rápido) o pesado (cargado)."],
-          ["Parry", "Bloquear justo a tiempo un golpe cuerpo a cuerpo del rival para dejarlo aturdido."],
-          ["Guardián, Caminante, Santuario, Patrón", "Las estructuras de cada equipo. Ver [Objetivos](/wiki/objetivos/)."],
-          ["Jefe central", "El jefe del centro del mapa. Suelta el Rejuvenecedor."],
-          ["Rejuvenecedor", "Mejora de 3 minutos que da el jefe central. Ver [Jefe central](/wiki/jefe-central-y-rejuvenecedor/)."],
-          ["Urna", "La urna de almas: se carga hasta un punto de entrega del lado rival para ganar almas."],
-          ["Build", "La lista de items (y orden de habilidades) que compras en una partida."],
-          ["Counter", "Un héroe o item que le gana a otro."],
-          ["Winrate", "Porcentaje de partidas ganadas."],
-          ["Pick rate", "En qué porcentaje de partidas se elige a un héroe."],
-          ["K / M / A", "Bajas, muertes y asistencias."],
-          ["Tier list", "Lista de héroes ordenados del más fuerte al más débil del parche. Ver [Tier list](/tier-list/)."]
-        ]]
+     ]
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "weak",
+       "medium",
+       "strong",
+       "vault"
+      ],
+      "cap": "Todos los campamentos y bóvedas. Toca el mapa para abrirlo completo."
+     }
+    ],
+    [
+     "h",
+     "Tiempos"
+    ],
+    [
+     "live",
+     "camps"
+    ],
+    [
+     "p",
+     "“Vuelve” es el tiempo que tarda en reaparecer después de limpiarlo. Ve su ubicación en el [Mapa](/mapa/)."
+    ],
+    [
+     "h",
+     "Almas"
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Neutral",
+       "Vida",
+       "Almas al minuto 0"
+      ],
+      "rows": [
+       [
+        "Débil",
+        "142",
+        "43"
+       ],
+       [
+        "Mediano",
+        "354",
+        "85"
+       ],
+       [
+        "Fuerte",
+        "1,246",
+        "189"
+       ],
+       [
+        "Bóveda",
+        "500",
+        "155"
+       ]
       ]
-    }
-  ]
+     }
+    ],
+    [
+     "p",
+     "Las almas de los neutrales suben un 1.5 % por cada minuto de partida."
+    ],
+    [
+     "tip",
+     "Limpiar un campamento entre [[oleada]] y oleada es la mejor forma de no perder almas mientras tus soldados empujan solos."
+    ]
+   ],
+   "i": "assets/neutral_medium.webp"
+  },
+  {
+   "s": "cajas-y-estatuas",
+   "c": "mapa",
+   "t": "Cajas, estatuas doradas y mejoras de los puentes",
+   "d": "Qué dan las cajas y las estatuas doradas en Deadlock, cuándo reaparecen y qué mejoras salen en los puentes.",
+   "b": [
+    [
+     "p",
+     "El mapa está lleno de cosas que se rompen. Todas aparecen al **minuto 3** y vuelven **3 minutos** después de romperlas."
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "statues"
+      ],
+      "cap": "Las estatuas doradas del mapa (hay más de 150)."
+     }
+    ],
+    [
+     "ul",
+     [
+      "**Cajas de madera:** almas o mejoras de corta duración.",
+      "**Cajas reforzadas:** solo se rompen con un golpe cuerpo a cuerpo pesado.",
+      "**Estatuas doradas:** una mejora **permanente** pequeña para toda la partida.",
+      "**Bocadillos curativos:** recuperan vida; aparecen al minuto 3 y vuelven cada 2 minutos."
+     ]
+    ],
+    [
+     "h",
+     "Mejoras permanentes de las estatuas"
+    ],
+    [
+     "p",
+     "Crecen con el tiempo: hay una versión desde el inicio, otra desde el minuto 10 y otra desde el minuto 30. La de vida sale el doble de seguido que las demás."
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Mejora",
+       "Desde el inicio",
+       "Desde el minuto 10",
+       "Desde el minuto 30"
+      ],
+      "rows": [
+       [
+        "Vida",
+        "+15",
+        "+20",
+        "+30"
+       ],
+       [
+        "Poder espiritual",
+        "+2",
+        "+3",
+        "+4"
+       ],
+       [
+        "Daño de arma",
+        "+3 %",
+        "+4 %",
+        "+6 %"
+       ],
+       [
+        "Cadencia de tiro",
+        "+1.5 %",
+        "+2 %",
+        "+2.5 %"
+       ],
+       [
+        "Munición máxima",
+        "+3 %",
+        "+5 %",
+        "+7 %"
+       ],
+       [
+        "Reducción de recarga",
+        "+0.5 %",
+        "+0.75 %",
+        "+1 %"
+       ],
+       [
+        "Resistencia a balas",
+        "+0.5 %",
+        "+1 %",
+        "+1.5 %"
+       ],
+       [
+        "Resistencia espiritual",
+        "+0.5 %",
+        "+1 %",
+        "+1.5 %"
+       ],
+       [
+        "Alcance de habilidades",
+        "+0.5 %",
+        "+0.75 %",
+        "+1 %"
+       ],
+       [
+        "Velocidad de movimiento",
+        "+0.1 m",
+        "+0.2 m",
+        "+0.4 m"
+       ]
+      ]
+     }
+    ],
+    [
+     "h",
+     "Mejoras de los puentes"
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/wiki/pw_gun.svg",
+       "Arma",
+       "Más daño de arma"
+      ],
+      [
+       "assets/wiki/pw_spirit.svg",
+       "Habilidades",
+       "Más poder espiritual"
+      ],
+      [
+       "assets/wiki/pw_survival.svg",
+       "Supervivencia",
+       "Más aguante"
+      ],
+      [
+       "assets/wiki/pw_movement.svg",
+       "Movimiento",
+       "Más velocidad"
+      ]
+     ]
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "buffs"
+      ],
+      "cap": "Los dos puentes donde aparecen las mejoras."
+     }
+    ],
+    [
+     "p",
+     "En los puentes aparece una mejora temporal desde el **minuto 5** y vuelve cada **5 minutos**. Puede ser de **arma**, de **supervivencia**, de **habilidades** o de **movimiento**. Se recoge golpeándola."
+    ]
+   ],
+   "i": "assets/wiki/treasure.svg"
+  },
+  {
+   "s": "jefe-central-y-rejuvenecedor",
+   "c": "mapa",
+   "t": "Jefe central y Rejuvenecedor",
+   "d": "Qué da el jefe central de Deadlock, cuánto dura el Rejuvenecedor y por qué es el mejor momento para empujar.",
+   "b": [
+    [
+     "p",
+     "En el centro del mapa vive el **jefe central**. Está desde el inicio de la partida y, cuando muere, vuelve **7 minutos** después."
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/mi_boss.webp",
+       "Jefe central",
+       "Vuelve 7 minutos después de morir"
+      ],
+      [
+       "assets/wiki/rejuv.svg",
+       "Rejuvenecedor",
+       "Lo suelta el jefe: dura 3 minutos"
+      ]
+     ]
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "midboss"
+      ],
+      "cap": "El jefe central está justo en medio del mapa."
+     }
+    ],
+    [
+     "h",
+     "Qué da"
+    ],
+    [
+     "ul",
+     [
+      "Almas para el equipo que lo mata: 1,500 más 25 por cada minuto de partida.",
+      "Suelta el **Rejuvenecedor**: el equipo que lo agarre recibe su efecto por **3 minutos**."
+     ]
+    ],
+    [
+     "h",
+     "El Rejuvenecedor"
+    ],
+    [
+     "p",
+     "Mientras dura, tus soldados tienen más vida y tú y tus aliados reviven más rápido. Se hace más fuerte cada vez que tu equipo lo consigue:"
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "",
+       "1.º",
+       "2.º",
+       "3.º"
+      ],
+      "rows": [
+       [
+        "Vida de tus soldados",
+        "×1.7",
+        "×2.0",
+        "×2.3"
+       ],
+       [
+        "Tiempo para revivir",
+        "50 %",
+        "40 %",
+        "30 %"
+       ]
+      ]
+     }
+    ],
+    [
+     "tip",
+     "Gana una pelea en equipo, mata al jefe y usa esos 3 minutos para [[empujar|tirar estructuras]]: si mueres, vuelves enseguida."
+    ],
+    [
+     "p",
+     "Puedes ver dónde está en el [Mapa](/mapa/)."
+    ]
+   ],
+   "i": "assets/mi_boss.webp"
+  },
+  {
+   "s": "objetivos",
+   "c": "objetivos",
+   "t": "Objetivos: Guardianes, Caminantes, Santuarios y el Patrón",
+   "d": "Las estructuras de Deadlock en orden, cuánta vida tienen, cuántas almas dan y cómo se gana la partida.",
+   "b": [
+    [
+     "p",
+     "Para ganar hay que destruir al **Patrón** del equipo rival. Antes hay que abrirse paso por las defensas de al menos una línea."
+    ],
+    [
+     "icons",
+     [
+      [
+       "assets/wiki/guardian.svg",
+       "Guardián",
+       "1.ª defensa de cada línea"
+      ],
+      [
+       "assets/wiki/walker.svg",
+       "Caminante",
+       "2.ª defensa de cada línea"
+      ]
+     ]
+    ],
+    [
+     "table",
+     {
+      "cols": [
+       "Estructura",
+       "Dónde",
+       "Vida",
+       "Almas"
+      ],
+      "rows": [
+       [
+        "Guardián",
+        "La primera defensa de cada línea",
+        "5,500",
+        "1,375"
+       ],
+       [
+        "Caminante",
+        "Más atrás en cada línea",
+        "6,000",
+        "3,675"
+       ],
+       [
+        "Guardianes de base",
+        "En la entrada de la base de cada línea",
+        "4,000",
+        "1,000"
+       ],
+       [
+        "Santuarios",
+        "Dos dentro de la base, protegen al Patrón",
+        "5,000",
+        "2,000"
+       ],
+       [
+        "Patrón",
+        "Al fondo de la base",
+        "12,000 por fase (2 fases)",
+        "Gana la partida"
+       ]
+      ]
+     }
+    ],
+    [
+     "h",
+     "Guardián"
+    ],
+    [
+     "p",
+     "Recibe **25 % más daño de los héroes** y aguanta mucho el daño de los soldados (42.5 % menos), así que hace falta que los héroes le peguen."
+    ],
+    [
+     "h",
+     "Caminante"
+    ],
+    [
+     "p",
+     "Un robot enorme que pisa el suelo: el pisotón hace **350 de daño más 15 % de tu vida máxima** y aturde **2 segundos**. No te quedes cerca cuando levanta la pata."
+    ],
+    [
+     "h",
+     "Guardianes de base y Santuarios"
+    ],
+    [
+     "p",
+     "Los **Guardianes de base**, igual que el Guardián, reciben 25 % más daño de los héroes y aguantan el daño de los soldados. Con los **Santuarios** destruidos el Patrón queda expuesto."
+    ],
+    [
+     "h",
+     "El Patrón"
+    ],
+    [
+     "p",
+     "Tiene **dos fases de 12,000 de vida**. Cuando lo destruyes, ganas."
+    ],
+    [
+     "tip",
+     "Atacar estructuras con tus soldados al frente reduce el daño que te hacen. Con el [Rejuvenecedor](/wiki/jefe-central-y-rejuvenecedor/) es el mejor momento para [[empujar]]."
+    ]
+   ],
+   "i": "assets/wiki/guardian.svg"
+  },
+  {
+   "s": "glosario",
+   "c": "basico",
+   "t": "Glosario de Deadlock",
+   "d": "Qué significan las palabras que se usan en Deadlock: almas, asegurar, negar, farmear, rotar, gankear, push y más.",
+   "b": [
+    [
+     "dl",
+     [
+      [
+       "Almas",
+       "La moneda y la experiencia del juego. Ver [Almas](/wiki/almas/)."
+      ],
+      [
+       "Asegurar",
+       "Dispararle al orbe que suelta un soldado para quedarte con todas sus almas."
+      ],
+      [
+       "Negar",
+       "Dispararle al orbe de un soldado de tu propio equipo para que el rival no se quede con sus almas."
+      ],
+      [
+       "Farmear",
+       "Juntar almas matando soldados, neutrales y rompiendo cajas."
+      ],
+      [
+       "Línea",
+       "Cada uno de los tres caminos por donde avanzan los soldados."
+      ],
+      [
+       "Oleada",
+       "Un grupo de soldados que avanza por una línea."
+      ],
+      [
+       "Jungla",
+       "Las zonas entre líneas con campamentos de neutrales."
+      ],
+      [
+       "Neutrales",
+       "Monstruos de los campamentos; no son de ningún equipo."
+      ],
+      [
+       "Rotar",
+       "Cambiarte de línea para ayudar a un aliado o tirar un objetivo."
+      ],
+      [
+       "Gankear",
+       "Llegar por sorpresa a una línea para matar a un rival con ventaja numérica."
+      ],
+      [
+       "Empujar (push)",
+       "Avanzar con tus soldados para tirar estructuras."
+      ],
+      [
+       "Split push",
+       "Empujar una línea solo mientras tu equipo está en otra parte del mapa."
+      ],
+      [
+       "Teamfight",
+       "Pelea de todo el equipo contra todo el equipo."
+      ],
+      [
+       "Poke",
+       "Hacer daño desde lejos sin entrar a pelear de lleno."
+      ],
+      [
+       "Burst",
+       "Mucho daño en muy poco tiempo."
+      ],
+      [
+       "Sustain",
+       "Capacidad de recuperar vida para quedarte más tiempo peleando."
+      ],
+      [
+       "Escalar",
+       "Hacerse mucho más fuerte con items caros; un héroe que escala es débil al inicio y fuerte al final."
+      ],
+      [
+       "Daño de arma",
+       "El daño de tus balas."
+      ],
+      [
+       "Daño espiritual",
+       "El daño de las habilidades y de muchos items de espíritu."
+      ],
+      [
+       "Cuerpo a cuerpo",
+       "Golpe con la mano: ligero (rápido) o pesado (cargado)."
+      ],
+      [
+       "Parry",
+       "Bloquear justo a tiempo un golpe cuerpo a cuerpo del rival para dejarlo aturdido."
+      ],
+      [
+       "Guardián, Caminante, Santuario, Patrón",
+       "Las estructuras de cada equipo. Ver [Objetivos](/wiki/objetivos/)."
+      ],
+      [
+       "Jefe central",
+       "El jefe del centro del mapa. Suelta el Rejuvenecedor."
+      ],
+      [
+       "Rejuvenecedor",
+       "Mejora de 3 minutos que da el jefe central. Ver [Jefe central](/wiki/jefe-central-y-rejuvenecedor/)."
+      ],
+      [
+       "Urna",
+       "La urna de almas: se carga hasta un punto de entrega del lado rival para ganar almas."
+      ],
+      [
+       "Build",
+       "La lista de items (y orden de habilidades) que compras en una partida."
+      ],
+      [
+       "Counter",
+       "Un héroe o item que le gana a otro."
+      ],
+      [
+       "Winrate",
+       "Porcentaje de partidas ganadas."
+      ],
+      [
+       "Pick rate",
+       "En qué porcentaje de partidas se elige a un héroe."
+      ],
+      [
+       "K / M / A",
+       "Bajas, muertes y asistencias."
+      ],
+      [
+       "Tier list",
+       "Lista de héroes ordenados del más fuerte al más débil del parche. Ver [Tier list](/tier-list/)."
+      ]
+     ]
+    ]
+   ],
+   "i": "assets/wiki/ap.svg"
+  }
+ ]
 }
