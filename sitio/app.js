@@ -79,7 +79,7 @@ function renderGrid(){
   }
 }
 function itemTile(i){
-  return h("button",{class:"itile "+i.slot,onclick:()=>openItem(i.id),"aria-label":i.n+(i.act?", activo":"")},
+  return h("button",{class:"itile "+i.slot,"data-item":i.id,onclick:()=>openItem(i.id),"aria-label":i.n+(i.act?", activo":"")},
     i.act?h("span",{class:"tag-act corner"},"Activo"):null,
     h("span",{class:"ibig"},i.img?h("img",{src:i.img,alt:"",width:60,height:60,loading:"lazy"}):null),
     h("span",{class:"nm"},i.n),
@@ -92,8 +92,8 @@ function openItem(id){
   const i=ITEMS.get(id);if(!i)return;lastFocus=document.activeElement;
   const d=$("#drawer");d.replaceChildren();d.className="drawer "+i.slot;
   d.append(h("button",{class:"x",onclick:closeItem},"Cerrar"));
-  d.append(h("div",{class:"dhead"},icon(i),h("div",null,h("h3",{id:"dtitle"},i.n),
-    h("div",{class:"sub num"},SLOT[i.slot]+" · Nivel "+i.tier+" · "+costTxt(i)+(i.act?" · Activo":" · Pasivo")))));
+  const dc=h("div",{class:"ifc",id:"dtitle"},itemCard(i,true));d.append(dc);
+  if(!IDETV)loadIDet().then(()=>{if(dc.isConnected)dc.replaceChildren(...itemCard(i,true));});
   if(i.m){
     d.append(splitBar(i.w,i.l),wlLine(i.w,i.l));
     d.append(h("div",{class:"kv"},
@@ -101,8 +101,6 @@ function openItem(id){
       h("div",null,h("div",{class:"k"},"Se compra al"),h("div",{class:"v"},"min "+Math.round(i.bt/60))),
       h("div",null,h("div",{class:"k"},"Winrate"),h("div",{class:"v"},pct(wr(i.w,i.l))))));
   }
-  for(const s of i.sec){d.append(h("div",{class:"dsec"},h("div",{class:"t"},s.t),s.d?h("p",null,rich(s.d)):null,s.s.length?h("ul",null,s.s.map(x=>h("li",{class:"num"},x))):null));}
-  if(!i.sec.length)d.append(h("div",{class:"dsec"},h("p",null,"El juego no trae texto de efecto para este item.")));
   // heroes for this item
   const rows=[];for(const hr of HEROES){const r=hr.it.find(x=>x.i===id);if(r)rows.push({hr,...r});}
   const minM=Math.max(500,Math.min(5000,(i.m||0)/200));
@@ -141,7 +139,100 @@ function viewHeroes(){
   const filters=h("div",{class:"filters"},search,
     types.length>1?h("div",{class:"chips",role:"group","aria-label":"Tipo de héroe"},[["","Todos"],...types.map(t=>[t,t])].map(([k,t])=>h("button",{class:"chip","aria-pressed":String(st.htype===k),onclick:e=>{st.htype=k;save();e.currentTarget.parentNode.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===e.currentTarget)));draw();}},t))):null,
     h("label",{class:"sel",for:"hsort"},"Ordenar",sort));
-  app.append(filters,grid);draw();
+  app.append(heroRanking(),h("h2",{class:"sec-h"},"Todos los héroes"),filters,grid);draw();
+}
+
+/* ---------- ficha completa de items (como en el juego) ---------- */
+let IDET=null,IDETV=null,ITO=null;
+function loadIDet(){if(!IDET){IDET=fetch("items-detalle.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{IDETV=d;ITO=new Map();for(const [k,v] of Object.entries(d))(v.comp||[]).forEach(c=>{if(!ITO.has(c))ITO.set(c,[]);ITO.get(c).push(+k);});return d;});}return IDET;}
+const SECN={passive:"Pasivo",active:"Activo",innate:"Base"};
+function itemCard(it,noFoot){
+  const det=IDETV&&IDETV[it.id];
+  const out=[h("div",{class:"ic-h"},icon(it),h("div",{class:"ic-ht"},h("b",null,it.n),h("div",{class:"ic-cost num"},h("img",{src:"assets/wiki/soul.svg",alt:""}),fmtN(it.cost)),
+    h("div",{class:"ic-sub"},SLOT[it.slot]+" · Nivel "+it.tier+(it.act?" · Activo":""))))];
+  if(det){
+    if(det.inn.length)out.push(h("ul",{class:"ic-inn"},det.inn.map(x=>h("li",null,inl(x)))));
+    det.sec.forEach(s=>out.push(h("div",{class:"ic-sec "+s.k},
+      h("div",{class:"ic-sh"},h("span",null,SECN[s.k]||s.k),s.cd?h("span",{class:"ic-cd num"},"Recarga "+s.cd):null),
+      s.d?h("p",null,inl(s.d)):null,
+      s.p.length?h("ul",null,s.p.map(x=>h("li",null,x))):null,
+      s.big.length?h("div",{class:"ic-big"},s.big.map(([v,l,c])=>h("div",null,h("b",{class:"num"},v),h("span",null,l),c?h("small",null,"Condicional"):null))):null,
+      s.dur?h("div",{class:"ic-dur num"},s.dur[1]+": "+s.dur[0]):null)));
+    const from=(det.comp||[]).map(c=>ITEMS.get(c)).filter(Boolean),to=((ITO&&ITO.get(it.id))||[]).map(c=>ITEMS.get(c)).filter(Boolean);
+    if(from.length||to.length)out.push(h("div",{class:"ic-comp"},
+      from.length?h("div",null,h("small",null,"Se mejora desde"),from.map(z=>h("span",{class:"ic-ci "+z.slot},icon(z),z.n))):null,
+      to.length?h("div",null,h("small",null,"Se mejora a"),to.map(z=>h("span",{class:"ic-ci "+z.slot},icon(z),z.n))):null));
+  }else{
+    const s0=it.sec[0]||{s:[],d:""};const dd=(it.sec.find(z=>z.d)||{}).d||"";
+    if(s0.s.length)out.push(h("ul",{class:"ic-inn"},s0.s.slice(0,6).map(x=>h("li",null,x))));
+    if(dd)out.push(h("div",{class:"ic-sec"},h("p",null,rich(dd))));
+  }
+  if(it.m&&!noFoot)out.push(h("div",{class:"ic-f"},"Winrate ",wrSpan(it.w,it.l),it.bt?" · se compra cerca del minuto "+Math.max(1,Math.round(it.bt/60)):""));
+  return out;
+}
+
+/* ---------- ranking de héroes con podio ---------- */
+if(!st.hrm)st.hrm="wr";
+const HRM=[["wr","Winrate"],["m","Más jugados"],["k","Bajas"],["kda","KDA"],["dmg","Daño"],["nw","Almas"]];
+function heroRanking(){
+  const box=h("section",{class:"hrank"});
+  const modes=[["all","Todos los rangos"],...((META.br||[]).filter(b=>TIER[b[0]]).map(b=>[b[0],b[1]]))];
+  if(!modes.some(m=>m[0]===st.hrk))st.hrk="all";
+  const sel=h("select",{"aria-label":"Rango"},modes.map(([k,t])=>h("option",{value:k,selected:st.hrk===k},t)));
+  const tabs=h("div",{class:"seg",role:"group","aria-label":"Ordenar ranking por"},HRM.map(([k,t])=>h("button",{"aria-pressed":String(st.hrm===k),onclick:e=>{st.hrm=k;save();tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));draw();}},t)));
+  const body=h("div");let all=false;
+  const VAL={wr:r=>wr(r.w,r.l),m:r=>r.m,k:r=>r.m?r.k/r.m:0,kda:r=>(r.k+r.as)/Math.max(1,r.de),dmg:r=>r.m?(r.dmg||0)/r.m:0,nw:r=>r.m?(r.nw||0)/r.m:0};
+  const FMT={wr:v=>pct(v),m:v=>fmtK(v)+" partidas",k:v=>v.toFixed(1)+" por partida",kda:v=>v.toFixed(2),dmg:v=>fmtK(v)+" por partida",nw:v=>fmtK(v)+" por partida"};
+  const BIG={wr:v=>pct(v),m:v=>fmtK(v),k:v=>v.toFixed(1),kda:v=>v.toFixed(2),dmg:v=>fmtK(v),nw:v=>fmtK(v)};
+  function draw(){
+    const T=TIER[st.hrk]||TIER.all;const f=VAL[st.hrm];
+    const R=(T&&T.rows||[]).filter(r=>HMAP.has(r.h)).map(r=>({r,x:HMAP.get(r.h),v:f(r)})).filter(z=>isFinite(z.v)&&z.v>0).sort((a,b)=>b.v-a.v);
+    if(!R.length){body.replaceChildren(h("div",{class:"empty"},"Sin datos para este rango."));return;}
+    const max=R[0].v,min=st.hrm==="wr"?Math.min(...R.map(z=>z.v))-.01:0;
+    const card=(z,i)=>h("a",{class:"hp-card p"+(i+1),href:"#h-"+z.x.id,style:z.x.col?`--hc:${z.x.col}`:null},
+      h("img",{class:"hp-art",src:"assets/heroes/"+z.x.id+"-carta.webp",alt:"",loading:"lazy",onerror:e=>{e.currentTarget.onerror=null;if(z.x.img)e.currentTarget.src=z.x.img;}}),
+      h("span",{class:"hp-pos"},"#"+(i+1)),h("span",{class:"hp-info"},h("b",{class:"hp-nm"},z.x.n),h("span",{class:"hp-v num"},BIG[st.hrm](z.v)),
+        h("span",{class:"hp-sub num"},pct(wr(z.r.w,z.r.l))+" WR · "+fmtK(z.r.m)+" partidas")));
+    const top=R.slice(0,3);const pod=[top[1],top[0],top[2]].filter(Boolean).map(z=>card(z,R.indexOf(z)));
+    const rest=R.slice(3,all?R.length:10);
+    body.replaceChildren(h("div",{class:"hpod"},pod),
+      h("div",{class:"hp-list"},rest.map((z,i)=>h("a",{class:"hp-row",href:"#h-"+z.x.id},h("span",{class:"hp-n num"},String(i+4)),heroAv(z.x,true),h("b",null,z.x.n),
+        h("i",{class:"hp-bar"},h("i",{style:`width:${Math.max(4,Math.round((z.v-min)/(max-min||1)*100))}%`})),h("span",{class:"hp-val num"},FMT[st.hrm](z.v)),h("span",{class:"hp-g num"},fmtK(z.r.m)+" partidas")))),
+      R.length>10?h("button",{class:"btn sm",style:"margin-top:8px",onclick:()=>{all=!all;draw();}},all?"Ver menos":"Ver los "+R.length+" héroes"):null);
+  }
+  sel.onchange=()=>{st.hrk=sel.value;save();draw();};
+  box.append(h("div",{class:"hr-head"},h("h2",{class:"sec-h",style:"margin:0;flex:1"},"Ranking de héroes"),h("label",{class:"sel"},"Rango",sel)),tabs,body);draw();
+  return box;
+}
+
+/* ---------- récords del héroe en el parche ---------- */
+function heroRecords(x){
+  const box=h("div",{class:"recs"},h("div",{class:"loading",style:"padding:20px 0"},"Cargando récords…"));
+  const since=(META.patch&&META.patch.d)||META.since||Math.floor(Date.now()/1000)-30*86400;
+  const R=[["max_kills_per_match","Más bajas en una partida",v=>fmtN(v)],["max_player_damage_per_match","Más daño a héroes en una partida",v=>fmtK(v)],["max_net_worth_per_match","Más almas en una partida",v=>fmtK(v)]];
+  Promise.all([...R.map(([k])=>api("/analytics/scoreboards/players?sort_by="+k+"&hero_id="+x.id+"&min_unix_timestamp="+since+"&limit=8",900000).catch(()=>[])),loadHidden()]).then(async res=>{
+    const hid=res.pop();const L=res.map(a=>(Array.isArray(a)?a:[]).filter(r=>!hid.has(r.account_id)).slice(0,5));
+    const ids=[...new Set(L.flat().map(r=>r.account_id))];
+    let P=new Map();try{(await api("/players/steam?account_ids="+ids.join(","),900000)||[]).forEach(p=>P.set(p.account_id,p));}catch(e){}
+    box.replaceChildren(...R.map(([k,t,f],i)=>h("div",{class:"rec"},h("div",{class:"rec-h"},t),
+      L[i].length?h("ol",null,L[i].map((r,j)=>{const p=P.get(r.account_id)||{};return h("li",null,h("span",{class:"rec-n num"},String(j+1)),
+        h("a",{class:"rec-p",href:"#p-"+r.account_id},h("span",{class:"lp-av"},p.avatar?h("img",{src:p.avatar,alt:"",loading:"lazy"}):null),h("span",null,p.personaname||("Cuenta "+r.account_id))),h("b",{class:"num"},f(r.value)));})):h("div",{class:"empty",style:"padding:12px"},"Sin datos todavía."))));
+  });
+  return box;
+}
+
+/* ---------- cómo juegan los Eternos ---------- */
+function eternalSection(x){
+  const c=x.cmp;if(!c||!c.e||!c.a)return null;
+  const LB=["Bajas por partida","Muertes por partida","Asistencias por partida","Almas","Daño a héroes","Daño recibido","Last hits","Daño a objetivos"];
+  const rows=LB.map((l,i)=>{const a=c.a[i],e=c.e[i];if(!a)return null;const d=e/a-1;const good=i===1?d<=0:d>=0;
+    const w=Math.min(1,Math.abs(d)/.5)*50;
+    return h("div",{class:"et-row"},h("span",{class:"et-l"},l),h("span",{class:"et-track"},h("i",{class:"et-mid"}),h("i",{class:"et-bar "+(good?"g":"b"),style:d>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`})),
+      h("span",{class:"et-v num "+(good?"g":"b")},(d>=0?"+":"−")+Math.round(Math.abs(d)*100)+" %"),h("span",{class:"et-raw num"},(i<3?e.toFixed(1):fmtK(e))+" vs "+(i<3?a.toFixed(1):fmtK(a))));}).filter(Boolean);
+  return h("section",null,h("h3",{class:"sec-h"},"Cómo juegan a "+x.n+" los Eternos"),
+    h("p",{class:"sec-p"},"Promedio por partida de los jugadores de rango Eterno con "+x.n+" contra el promedio de "+x.n+" en todos los rangos, en el parche actual · "+fmtN(c.n)+" partidas de Eternos."),
+    h("div",{class:"card et"},rows),
+    h("p",{class:"note"},"Verde: hacen más (o mueren menos) que el promedio. Rojo: hacen menos (o mueren más)."));
 }
 
 /* ---------- HERO PAGE (pestañas) ---------- */
@@ -215,6 +306,7 @@ function tabSummary(x,app){
   {const g=guideBox(x);if(g)app.append(g);}
   app.append(perfSection(x));
   {const ps=phaseSection(x);if(ps)app.append(ps);}
+  {const es=eternalSection(x);if(es)app.append(es);}
   for(const f of [matchupSection,laneSection]){const n=f(x);if(n)app.append(n);}
   if(x.ab.length){
     app.append(h("h3",{class:"sec-h",id:"hab"},"Habilidades"));
@@ -332,6 +424,7 @@ function tabPlayers(x,app){
         h("p",{class:"note"},"Tabla oficial de "+REGN[st.hreg]+" vía deadlock-api.com, en vivo. Las partidas y el winrate son de los últimos 30 días con "+x.n+"."));})
       .catch(e=>{if(my===tok)box.replaceChildren(h("div",{class:"empty"},"No se pudo cargar la tabla ("+e.message+"). Intenta de nuevo en un momento."));});}
   load();
+  app.append(h("h3",{class:"sec-h"},"Récords con "+x.n+" en este parche"),h("p",{class:"sec-p"},"Las mejores partidas individuales con "+x.n+" desde el último parche grande."),heroRecords(x));
   if(x.rc&&x.rc.length){
     app.append(h("h3",{class:"sec-h"},"Últimas "+x.rc.length+" partidas ranked con "+x.n));
     app.append(h("p",{class:"sec-p"},"Las partidas ranked más recientes de cualquier jugador con "+x.n+" registradas al "+date(META.gen)+", con la build en el orden en que se compró y el orden de habilidades."));
@@ -1081,18 +1174,17 @@ document.addEventListener("pointerover",e=>{
   if(!t){if(tipEl){itip.hidden=true;tipEl=null;}return;}
   if(t===tipEl)return;tipEl=t;
   const it=ITEMS.get(+t.dataset.item);if(!it){itip.hidden=true;return;}
-  const s0=it.sec[0]||{s:[],d:""};
-  itip.className="itip "+it.slot;
-  const dd=(it.sec.find(z=>z.d)||{}).d||"";
-  itip.replaceChildren(...[h("div",{class:"tt-h"},icon(it),h("div",null,h("b",null,it.n),h("div",{class:"tt-s"},SLOT[it.slot]+" · Nivel "+it.tier+" · "+costTxt(it)+(it.act?" · Activo":"")))),
-    s0.s.length?h("ul",null,s0.s.slice(0,5).map(x=>h("li",null,x))):null,
-    dd?h("p",null,rich(dd.length>190?dd.slice(0,190)+"…":dd)):null,
-    it.m?h("div",{class:"tt-f"},"Winrate general ",wrSpan(it.w,it.l)," · clic para ver todo"):h("div",{class:"tt-f"},"Clic para ver todo")].filter(Boolean));
+  itip.className="itip ifc "+it.slot;
+  itip.replaceChildren(...itemCard(it),h("div",{class:"ic-hint"},"Clic para ver todo"));
+  if(!IDETV)loadIDet().then(()=>{if(tipEl===t&&!itip.hidden){itip.replaceChildren(...itemCard(it),h("div",{class:"ic-hint"},"Clic para ver todo"));itip.querySelectorAll("[data-item]").forEach(z=>z.removeAttribute("data-item"));}});
   itip.querySelectorAll("[data-item]").forEach(z=>z.removeAttribute("data-item"));
   itip.hidden=false;tipT=performance.now();
   const r=t.getBoundingClientRect(),w=itip.offsetWidth,hh=itip.offsetHeight;
-  let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));
-  let y=r.top-hh-10;if(y<70)y=r.bottom+10;
+  let x=r.right+12;if(x+w>innerWidth-8)x=r.left-w-12;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
+  const side=x>=r.right||x+w<=r.left;
+  let y=side?r.top+r.height/2-hh/2:r.top-hh-10;
+  if(!side&&y<70)y=r.bottom+10;
+  y=Math.max(70,Math.min(innerHeight-hh-8,y));
   itip.style.left=x+"px";itip.style.top=y+"px";
 });
 addEventListener("scroll",()=>{if(tipEl&&performance.now()-tipT>250){itip.hidden=true;tipEl=null;}},{passive:true});
@@ -1793,6 +1885,7 @@ fetch("core.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}
   DATA=rows;
   for(const r of rows){if(r.rt==="meta")META=r;else if(r.rt==="hero"){const t0=r.type;r.type=fixType(t0);r._n=norm(r.n+" "+r.tags.join(" ")+" "+(r.type||"")+" "+(t0||""));HEROES.push(r);HMAP.set(r.id,r);}else if(r.rt==="item"){r._t=itemText(r);ITEMS.set(r.id,r);}
     else if(r.rt==="tier")TIER[r.mode]=r;else if(r.rt==="lb")LB[r.reg]=r.top;else if(r.rt==="hlb")HLB.set(r.reg+"-"+r.h,r);else if(r.rt==="rank")RANKS.set(r.tier,r);}
+  setTimeout(loadIDet,1200);
   $("#stamp").textContent="Al día · "+dtm(META.gen);$("#stamp").title="Datos del "+dtm(META.gen)+". Se actualizan solos cada 3 horas.";
   route();
 }).catch(e=>{$("#app").replaceChildren(h("div",{class:"empty",style:"margin-top:40px"},"No se pudieron cargar los datos ("+e.message+"). Recarga la página para intentar de nuevo."));});

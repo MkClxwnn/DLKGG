@@ -43,6 +43,13 @@ Lo que **no** se actualiza solo: imágenes y textos de héroes, items y habilida
 
 Tiene cuatro pestañas, cada una con su dirección: Resumen (`/heroes/paige/`), Builds (`/heroes/paige/builds/`), Mejores jugadores (`/heroes/paige/jugadores/`) e Historia (`/heroes/paige/historia/`). La cabecera usa el arte del juego y la historia sale en español latino; ambos los baja `scripts/arte_heroes.py` (a `sitio/assets/heroes/` y `sitio/lore.json`), que corre solo una vez al día y solo descarga las imágenes que faltan (para volver a bajarlas todas: `--forzar`). La tabla de mejores jugadores de cada héroe se consulta en vivo a deadlock-api.com.
 
+## Ficha de items, ranking, récords y Eternos
+
+- **Ficha de cada item** (al pasar el mouse por cualquier ícono de item, o al tocarlo en el celular): stats base, pasivo/activo con su texto, recuadros de stats (con "Condicional"), recarga, duración y de qué item se mejora o a cuál. Sale de `sitio/items-detalle.json`, que genera `scripts/items_detalle.py` una vez al día con los datos del juego en español latino.
+- **Ranking de héroes** en la página de Héroes: podio con el top 3 y lista, por winrate, más jugados, bajas, KDA, daño o almas, y por rango.
+- **Récords** de cada héroe (más bajas, daño y almas en una partida desde el último parche grande): en vivo, en la pestaña Mejores jugadores.
+- **Cómo juegan los Eternos**: en el Resumen de cada héroe, comparación de los jugadores Eternos contra el promedio (guardado por `actualizar.py` en `hero/<id>.json`, campo `cmp`).
+
 ## Páginas para Google
 
 Cada héroe, item y sección tiene su propia dirección, por ejemplo `/heroes/siete/`, `/items/carga-extra/` o `/tier-list/`. `scripts/paginas_seo.py` crea una página pequeña para cada una con su título, descripción, imagen para compartir y un resumen en texto, más `sitemap.xml` y `robots.txt`. Los nombres en inglés para los títulos (por ejemplo "Siete (Seven)") salen de `scripts/nombres_en.json`.

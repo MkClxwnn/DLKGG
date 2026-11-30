@@ -84,7 +84,7 @@ def tiers(rows, K, bans=None):
         b = (bans or {}).get(r['hero_id'])
         out.append({'h': r['hero_id'], 'w': w, 'l': l, 'm': m, 'pr': m / total if total else 0, 'adj': (w + .5 * K) / (m + K) if m else .5,
                     'ban': (b['bans'] / b['matches']) if b and b.get('matches') else None,
-                    'k': r.get('total_kills', 0), 'de': r.get('total_deaths', 0), 'as': r.get('total_assists', 0), 'dmg': r.get('total_player_damage', 0)})
+                    'k': r.get('total_kills', 0), 'de': r.get('total_deaths', 0), 'as': r.get('total_assists', 0), 'dmg': r.get('total_player_damage', 0), 'nw': r.get('total_net_worth', 0)})
     out.sort(key=lambda x: -x['adj'])
     cuts = [('S', .12), ('A', .34), ('B', .66), ('C', .88), ('D', 1.01)]
     for i, x in enumerate(out): x['t'] = next(t for t, c in cuts if (i + .5) / len(out) < c)
@@ -144,6 +144,16 @@ def heroes_tier():
         h = HEROES.get(r['hero_id'])
         if h: h.update(w=r['wins'], l=r['losses'], m=r['matches'], k=r.get('total_kills', 0), de=r.get('total_deaths', 0), **{'as': r.get('total_assists', 0)}, nw=r.get('total_net_worth', 0), dmg=r.get('total_player_damage', 0))
     set_tier('all', tiers(rows, 3000, bans))
+    # cómo juegan los Eternos a cada héroe, contra el promedio de todos los rangos
+    CMP = ('total_kills', 'total_deaths', 'total_assists', 'total_net_worth', 'total_player_damage', 'total_player_damage_taken', 'total_last_hits', 'total_boss_damage')
+    try:
+        et = {r['hero_id']: r for r in get('/analytics/hero-stats', {'min_unix_timestamp': P, 'min_average_badge': 110})}
+    except Exception:
+        et = {}
+    for r in rows:
+        e2 = et.get(r['hero_id'])
+        if r['hero_id'] in HFILE and e2 and e2.get('matches') and r.get('matches'):
+            HFILE[r['hero_id']]['cmp'] = {'n': e2['matches'], 'e': [round(e2.get(f, 0) / e2['matches'], 2) for f in CMP], 'a': [round(r.get(f, 0) / r['matches'], 2) for f in CMP]}
 
 
 @seccion('tier list por rango')
@@ -153,8 +163,8 @@ def por_rango():
         t = r['bucket'] // 10
         for k, _, lo, hi in BR:
             if lo <= t <= hi:
-                a = agg.setdefault(k, {}).setdefault(r['hero_id'], {'hero_id': r['hero_id'], 'wins': 0, 'losses': 0, 'matches': 0, 'total_kills': 0, 'total_deaths': 0, 'total_assists': 0, 'total_player_damage': 0})
-                for f in ('wins', 'losses', 'matches', 'total_kills', 'total_deaths', 'total_assists', 'total_player_damage'): a[f] += r.get(f, 0) or 0
+                a = agg.setdefault(k, {}).setdefault(r['hero_id'], {'hero_id': r['hero_id'], 'wins': 0, 'losses': 0, 'matches': 0, 'total_kills': 0, 'total_deaths': 0, 'total_assists': 0, 'total_player_damage': 0, 'total_net_worth': 0})
+                for f in ('wins', 'losses', 'matches', 'total_kills', 'total_deaths', 'total_assists', 'total_player_damage', 'total_net_worth'): a[f] += r.get(f, 0) or 0
     for k, name, lo, hi in BR:
         if agg.get(k): set_tier(k, tiers(list(agg[k].values()), 1500), name=name, lo=lo, hi=hi)
     for hid, h in HEROES.items():
