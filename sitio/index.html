@@ -15,7 +15,7 @@
   --bg:#0a0d0c; --panel:#111615; --panel2:#171e1c; --line:#24302d; --brass-line:#4a4130;
   --fg:#ece5d3; --muted:#8f9891; --accent:#c9a25b; --accent-ink:#130e05; --oxblood:#8f3a2f;
   --weapon:#d98a3a; --vital:#86b555; --spirit:#a98ad8;
-  --win:#5fb49a; --loss:#c9584f; --overlay:rgba(3,5,5,.78);
+  --win:#5fb49a; --loss:#dc6f64; --overlay:rgba(3,5,5,.78);
   --melee:#6fa9cf; --abil-bg:#070a09;
   --f-display:"Antonio","Arial Narrow",Impact,sans-serif;
   --f-serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
@@ -340,7 +340,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#16201d 0%,transparen
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;background:url(assets/grain.webp);opacity:.07;mix-blend-mode:overlay}
 h1,h2,h3{text-wrap:balance}
 header.top{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--brass-line);padding-top:10px}
-header.top::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;margin-left:-3.5px;background:var(--accent);transform:rotate(45deg)}
+header.top::after{content:"";position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:-4px;width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}
 .top-in{align-items:center}
 .brand{align-items:center;gap:12px;padding-bottom:10px;text-decoration:none;color:inherit}
 .brand img{width:38px;height:38px;flex:none;filter:drop-shadow(0 0 10px rgba(201,162,91,.25))}
@@ -371,7 +371,7 @@ select,.filters input[type=search],.hsearch input{border-radius:var(--r)}
 .frame::before,.frame::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--accent);pointer-events:none}
 .frame::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
 .frame::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-:root{--tS:#c9a25b;--tA:#8fae6a;--tB:#6b97b3;--tC:#8d7fb0;--tD:#a9524a;--tink:#0d0d0c}
+:root{--tS:#c9a25b;--tA:#8fae6a;--tB:#6b97b3;--tC:#8d7fb0;--tD:#c4665c;--tink:#0d0d0c}
 .site-foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:13px;color:var(--muted)}
 .site-foot a{color:var(--accent)}
 
@@ -443,6 +443,8 @@ select,.filters input[type=search],.hsearch input{border-radius:var(--r)}
 .maptip .tm{font-family:var(--f-label);color:var(--fg);margin:3px 0}
 .maptip p{margin:0;color:var(--muted)}
 .layers{display:flex;flex-direction:column;gap:14px}
+.layers .seg{display:flex;width:100%}
+.layers .seg button{flex:1 1 auto;padding-inline:8px}
 .lgrp .gh{font-family:var(--f-label);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
 .lgrp .gh button{background:none;border:0;color:var(--muted);font-family:var(--f-label);font-size:12px;letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
 .lrow{display:grid;grid-template-columns:20px 26px minmax(0,1fr);gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;margin-bottom:4px}
@@ -561,8 +563,10 @@ select,.filters input[type=search],.hsearch input{border-radius:var(--r)}
   nav.tabs{margin-left:0;max-width:100%;overflow-x:auto}
   nav.tabs a{padding:10px 10px;white-space:nowrap;font-size:13px}
   .rgrid{grid-template-columns:minmax(0,1fr)}
-  .tierrow{grid-template-columns:48px minmax(0,1fr)}
-  .tierrow .tl{font-size:30px}
+  .tierrow{grid-template-columns:minmax(0,1fr);overflow:clip}
+  .tierrow .tl{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2;place-items:center start;padding:2px 14px;font-size:26px;line-height:1.25}
+  .tierrow .hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  .tierrow .ttile{width:auto}
   .qsearch .hsearch{flex:1 1 auto}
   .mcard{grid-template-columns:minmax(0,1fr) auto;gap:10px}
   .mc-build,.mc-teams{grid-column:1/-1}
@@ -756,7 +760,7 @@ table.score{min-width:900px}
 .impr{display:flex;gap:8px;margin-top:10px}
 .impr .tin{flex:1;min-width:0}
 .pal-t{display:flex;align-items:center;gap:8px;font-family:var(--f-label);color:var(--muted);font-size:13px;margin:12px 0 6px}
-.pal-t .troman{width:26px;height:26px;font-size:15px}
+.pal-t .troman{width:26px;height:26px;font-size:15px;background:var(--c,var(--accent));color:var(--accent-ink)}
 .pal .its{gap:6px}
 .pal .ico{cursor:pointer}
 .pal .ico.picked{opacity:.35}
@@ -803,6 +807,10 @@ table.score{min-width:900px}
   .pl-hero .hsearch{flex-basis:100%}
   .sd-in{grid-template-columns:minmax(0,1fr)}
   .newgrid{grid-template-columns:minmax(0,1fr)}
+  .mapleft{display:contents}
+  .mapleft>.mapbox{order:1}
+  .mapwrap>.layers{order:2}
+  .mapleft>.tlbox{order:3}
   .impr{flex-wrap:wrap}
   .brand small{display:none}
 }
@@ -964,7 +972,7 @@ function viewHeroes(){
   app.append(h("div",{class:"intro"},
     h("div",null,h("h2",{"data-eyebrow":HEROES.length+" personajes"},"Héroes jugables"),h("p",null,"Los ",String(HEROES.length)," héroes que se pueden elegir hoy. Escribe un nombre para encontrarlo al instante y presiona Enter para abrirlo, o entra a cualquiera para ver sus habilidades, sus builds y sus últimas 30 partidas ranked.")),
     srcNote()));
-  const types=[...new Set(HEROES.map(x=>x.type).filter(Boolean))].sort();
+  const types=[...new Set(HEROES.map(x=>x.type).filter(Boolean))].sort();if(st.htype&&!types.includes(st.htype))st.htype="";
   const sort=h("select",{id:"hsort"},...[["wr","Winrate"],["m","Más jugados"],["n","Nombre"]].map(([v,t])=>h("option",{value:v,selected:st.hsort===v},t)));
   const grid=h("div",{class:"hgrid"});
   const draw=()=>{const q=norm(st.hq.trim());
@@ -1258,7 +1266,7 @@ function viewMap(){
 function buildMap(holder){
   const zipL=MAPD.layers.find(x=>x.id==="zip");
   const L=(zipL?[{id:"lanes",n:"Líneas del mapa",g:"Líneas",pts:[],lanes:zipL.lines,c:3,first:0,every:0,firstTxt:"Amarilla, azul y verde",d:"Las tres líneas por donde avanzan los soldados de cada equipo. Solo se marcan en la vista de superficie."}]:[]).concat(MAPD.layers);
-  const BASES=[["surface","Superficie","assets/map-surface.webp"],["tunnels","Túneles del centro","assets/map-tunnels.webp"],["rats","Túneles de ratas","assets/map-rats.webp"]];
+  const BASES=[["surface","Superficie","assets/map-surface.webp","Superficie"],["tunnels","Túneles del centro","assets/map-tunnels.webp","Túnel centro"],["rats","Túneles de ratas","assets/map-rats.webp","Túnel ratas"]];
   const base=h("img",{class:"base",src:(BASES.find(b=>b[0]===st.mapBase)||BASES[0])[2],alt:"Mapa de Deadlock",draggable:"false"});
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","lines");svg.setAttribute("viewBox","0 0 1000 1000");svg.setAttribute("preserveAspectRatio","none");
   const marks=h("div",{class:"marks"});
@@ -1305,7 +1313,7 @@ function buildMap(holder){
   // layers panel
   const groups=[...new Set(L.map(x=>x.g))];
   const panel=h("aside",{class:"layers","aria-label":"Capas del mapa"},
-    h("div",{class:"lgrp"},h("div",{class:"gh"},"Vista del mapa"),h("div",{class:"seg",role:"group","aria-label":"Vista del mapa"},BASES.map(([k,t,src])=>h("button",{"aria-pressed":String(st.mapBase===k),onclick:e=>{st.mapBase=k;save();base.src=src;draw();e.currentTarget.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));}},t)))),
+    h("div",{class:"lgrp"},h("div",{class:"gh"},"Vista del mapa"),h("div",{class:"seg",role:"group","aria-label":"Vista del mapa"},BASES.map(([k,t,src,sh])=>h("button",{title:t,"aria-label":t,"aria-pressed":String(st.mapBase===k),onclick:e=>{st.mapBase=k;save();base.src=src;draw();e.currentTarget.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));}},sh)))),
     groups.map(g=>{const rows=L.filter(x=>x.g===g);
       const toggleAll=on=>{rows.forEach(r=>{const i=st.mapOn.indexOf(r.id);if(on&&i<0)st.mapOn.push(r.id);if(!on&&i>=0)st.mapOn.splice(i,1);});save();draw();
         panel.querySelectorAll("input[data-l]").forEach(inp=>inp.checked=st.mapOn.includes(inp.dataset.l));};
@@ -1330,6 +1338,9 @@ function buildMap(holder){
   holder.append(h("div",{class:"mapwrap"},h("div",{class:"mapleft"},box,tl),panel));
   draw();
 }
+
+const TYPE_ES={healer:"Sanador",assassin:"Asesino",brawler:"Peleador",marksman:"Tirador",mystic:"Místico"};
+function fixType(t){if(!t)return t;return TYPE_ES[t.toLowerCase()]||t.charAt(0).toUpperCase()+t.slice(1);}
 
 /* ---------- RANKED PROFILES ---------- */
 const RANKED={};
@@ -1733,7 +1744,7 @@ function guideBox(x){
   return h("section",{class:"guide frame"},
     h("div",{class:"g-h"},h("span",{class:"eyebrow"},"Guía rápida"),h("h3",null,"Cómo jugar "+x.n+" en este parche")),
     h("dl",{class:"g-list"},pts.map(([k,v])=>h("div",null,h("dt",null,k),h("dd",null,[v].flat(Infinity))))),
-    h("p",{class:"note"},"Se arma sola con las partidas del parche actual. En la versión final cada héroe sumará una guía escrita por jugadores: combos, consejos de línea y errores comunes."));
+    h("p",{class:"note"},"Se arma sola con las partidas del parche actual y se actualiza cada 3 horas."));
 }
 function perfSection(x){
   return h("section",null,h("h3",{class:"sec-h"},"Rendimiento"),
@@ -1784,7 +1795,7 @@ function itemStageSection(x){
 function patchSection(x){
   if(!x.pn||!x.pn.length)return null;
   return h("section",null,h("h3",{class:"sec-h"},"Cambios recientes en los parches"),
-    h("p",{class:"sec-p"},"Lo que Valve cambió de "+x.n+" en sus últimas actualizaciones. Se muestran tal como salen en las notas oficiales, en inglés; en la versión final se traducen."),
+    h("p",{class:"sec-p"},"Lo que Valve cambió de "+x.n+" en sus últimas actualizaciones. Se muestran tal como salen en las notas oficiales de Valve, en inglés."),
     h("div",{class:"pnotes"},x.pn.map(p=>h("div",{class:"card"},h("div",{class:"pn-h"},h("b",null,p.n),h("span",{class:"when"},date(p.d)),p.u?h("a",{href:p.u,target:"_blank",rel:"noopener"},"Notas completas"):null),
       h("ul",{lang:"en"},p.l.map(t=>h("li",null,t)))))));
 }
@@ -1963,7 +1974,7 @@ function viewPlanner(){
 /* ---------- FAVORITES ---------- */
 function viewFavs(){
   const app=$("#app");app.replaceChildren();
-  app.append(h("div",{class:"intro"},h("div",null,h("h2",{"data-eyebrow":"Tu colección"},"Favoritos"),h("p",null,"Tus héroes y builds guardados, y las builds que armaste en el creador. Se guardan en este navegador; con cuentas de usuario se sincronizarían entre tu celular y tu computadora."))));
+  app.append(h("div",{class:"intro"},h("div",null,h("h2",{"data-eyebrow":"Tu colección"},"Favoritos"),h("p",null,"Tus héroes y builds guardados, y las builds que armaste en el creador. Se guardan solo en este navegador, así que no aparecen en tu otro celular o computadora. Para pasar una build, usa su código de Compartir."))));
   const fh=st.fav.h.map(id=>HMAP.get(id)).filter(Boolean);
   app.append(h("h3",{class:"sec-h"},"Héroes"));
   app.append(fh.length?h("div",{class:"favgrid"},fh.map(x=>h("a",{class:"hl-card",href:"#h-"+x.id,style:x.col?`--hc:${x.col}`:null},h("span",{class:"tpic"},x.img?h("img",{src:x.img,alt:""}):null),h("span",null,h("span",{class:"nm",style:"display:block"},x.n),h("span",{class:"sm num"},"Winrate ",wrSpan(x.w,x.l)))))):
@@ -2062,7 +2073,7 @@ route();
 
 fetch("core.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(rows=>{
   DATA=rows;
-  for(const r of rows){if(r.rt==="meta")META=r;else if(r.rt==="hero"){r._n=norm(r.n+" "+r.tags.join(" ")+" "+(r.type||""));HEROES.push(r);HMAP.set(r.id,r);}else if(r.rt==="item"){r._t=itemText(r);ITEMS.set(r.id,r);}
+  for(const r of rows){if(r.rt==="meta")META=r;else if(r.rt==="hero"){const t0=r.type;r.type=fixType(t0);r._n=norm(r.n+" "+r.tags.join(" ")+" "+(r.type||"")+" "+(t0||""));HEROES.push(r);HMAP.set(r.id,r);}else if(r.rt==="item"){r._t=itemText(r);ITEMS.set(r.id,r);}
     else if(r.rt==="tier")TIER[r.mode]=r;else if(r.rt==="lb")LB[r.reg]=r.top;else if(r.rt==="hlb")HLB.set(r.reg+"-"+r.h,r);else if(r.rt==="rank")RANKS.set(r.tier,r);}
   $("#stamp").textContent="Al día · "+dtm(META.gen);$("#stamp").title="Datos del "+dtm(META.gen)+". Se actualizan solos cada 3 horas.";
   route();
