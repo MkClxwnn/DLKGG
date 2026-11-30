@@ -45,6 +45,12 @@ Cada héroe, item y sección tiene su propia dirección, por ejemplo `/heroes/si
 
 Los links viejos con `#` (por ejemplo `/#h-6`) siguen funcionando y se cambian solos a la dirección nueva.
 
+## Wiki
+
+Los artículos de la wiki están en `sitio/wiki.json`: categorías (`cats`) y artículos (`arts`), cada uno con `s` (dirección, por ejemplo `almas` → `/wiki/almas/`), `t` (título), `d` (descripción para Google), `c` (categoría) y `b` (bloques). Tipos de bloque: `p` (párrafo), `h` (subtítulo), `ul`/`ol` (lista), `tip` (consejo), `table` (`{"cols": [...], "rows": [[...]]}`), `dl` (glosario: pares término-definición) y `live` (`tiers` = precios y cantidad de items de la tienda actual; `camps` = tiempos de campamentos sacados de `map.json`). Dentro del texto: `**negritas**` y `[texto](/ruta/)` para links. Después de editarlo, `scripts/paginas_seo.py` genera las páginas (lo hace solo en cada actualización).
+
+Los números de la wiki salen de los archivos del juego publicados por deadlock-api.com (`/v1/assets/generic-data`, `npc-units`, `misc-entities` y `heroes`). Si un parche los cambia, hay que actualizarlos en `wiki.json`.
+
 ## App instalable
 
 DLK.GG se puede instalar como app en el celular o la computadora (`sitio/manifest.webmanifest`, íconos en `sitio/icons/`). `sitio/sw.js` guarda una copia de lo que se visita para que abra sin internet; con internet siempre pide lo más nuevo. Las imágenes se guardan sin volver a pedirlas: si cambias una imagen que ya existía (por ejemplo el mapa), sube el número de `VERSION` en `sitio/sw.js` para que se renueve.

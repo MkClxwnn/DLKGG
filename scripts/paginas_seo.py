@@ -38,6 +38,8 @@ SECCIONES = [
     ('privacidad', 'privacidad', 'Privacidad y aviso legal | DLK.GG',
      'Qué datos usa DLK.GG, de dónde vienen y cómo pedir que se quite un perfil.'),
 ]
+SECCIONES.insert(0, ('wiki', 'wiki', 'Wiki de Deadlock en español: guías y mecánicas | DLK.GG',
+                      'Guías de Deadlock en español: almas, niveles, tienda, líneas, campamentos, jefe central, objetivos y glosario, con datos del parche actual.'))
 SIN_INDEXAR = {'favoritos'}
 HOME_T = 'DLK.GG · Builds, tier list y estadísticas de Deadlock en español'
 HOME_D = 'Builds, tier list, counters, ranked y mapa de Deadlock en español, con datos que se actualizan cada 3 horas.'
@@ -127,6 +129,48 @@ def migas(*pasos):
     return {'@context': 'https://schema.org', '@type': 'BreadcrumbList',
             'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + r}
                                 for i, (n, r) in enumerate(pasos)]}
+
+
+def inline(t):
+    t = e(t)
+    t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
+    return re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<a href="\2">\1</a>', t)
+
+
+def mmss(s):
+    s = int(s or 0)
+    return f'{s // 60}:{s % 60:02d}'
+
+
+def bloque_wiki(b, items, mapa):
+    k, v = b[0], b[1]
+    if k == 'p':
+        return f'<p>{inline(v)}</p>'
+    if k == 'h':
+        return f'<h2>{e(v)}</h2>'
+    if k in ('ul', 'ol'):
+        return f'<{k}>' + ''.join(f'<li>{inline(x)}</li>' for x in v) + f'</{k}>'
+    if k == 'tip':
+        return f'<p><b>Consejo:</b> {inline(v)}</p>'
+    if k == 'table':
+        return ('<table><tr>' + ''.join(f'<th>{e(c)}</th>' for c in v['cols']) + '</tr>'
+                + ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in v['rows']) + '</table>')
+    if k == 'dl':
+        return '<dl>' + ''.join(f'<dt>{e(t)}</dt><dd>{inline(d)}</dd>' for t, d in v) + '</dl>'
+    if k == 'live' and v == 'tiers':
+        filas = []
+        for t in (1, 2, 3, 4):
+            L = [i for i in items if i['tier'] == t and i['cost'] < 9999]
+            if L:
+                filas.append(f'<tr><td>Nivel {t}</td><td>{min(i["cost"] for i in L):,} almas</td>'
+                             + ''.join(f'<td>{sum(1 for i in L if i["slot"] == sl)}</td>' for sl in SLOT) + '</tr>')
+        return '<table><tr><th>Nivel</th><th>Precio</th>' + ''.join(f'<th>{n}</th>' for n in SLOT.values()) + '</tr>' + ''.join(filas) + '</table>'
+    if k == 'live' and v == 'camps':
+        L = [x for x in (mapa.get('layers') or []) if x.get('g') == 'Campamentos' or x.get('id') == 'midboss']
+        return ('<table><tr><th>Qué</th><th>Aparece</th><th>Vuelve</th></tr>' + ''.join(
+            f'<tr><td>{e(x["n"])}</td><td>{"Minuto " + mmss(x["first"]) if x.get("first") else "Desde el inicio"}</td>'
+            f'<td>{mmss(x["every"]) + " min" if x.get("every") else "—"}</td></tr>' for x in L) + '</table>')
+    return ''
 
 
 def pagina(plantilla, seo, pre):
@@ -248,6 +292,29 @@ def main():
         seo = bloque_seo(titulo, desc, ruta, img, jsonld=migas(('Inicio', '/'), ('Items', '/items/'), (i['n'], ruta)))
         escribir(ruta, pagina(plantilla, seo, ''.join(pre)), escritas)
 
+    # ---------- wiki ----------
+    try:
+        wiki = json.loads((ROOT / 'wiki.json').read_text(encoding='utf8'))
+    except (OSError, ValueError):
+        wiki = {'cats': [], 'arts': []}
+    try:
+        mapa = json.loads((ROOT / 'map.json').read_text(encoding='utf8'))
+    except (OSError, ValueError):
+        mapa = {}
+    for a in wiki['arts']:
+        ruta = f'/wiki/{a["s"]}/'
+        cat = next((c['n'] for c in wiki['cats'] if c['id'] == a['c']), 'Wiki')
+        titulo = f'{a["t"]} · Wiki de Deadlock | DLK.GG'
+        pre = [f'<p><a href="/wiki/">← Wiki</a> · {e(cat)}</p>', f'<h1>{e(a["t"])}</h1>', f'<p>{e(a["d"])}</p>']
+        pre += [bloque_wiki(b, items, mapa) for b in a['b']]
+        pre.append(f'<p>{e(wiki.get("fuente", ""))}</p>')
+        pre.append('<h2>Más de la wiki</h2><ul>' + ''.join(f'<li><a href="/wiki/{x["s"]}/">{e(x["t"])}</a></li>' for x in wiki['arts'] if x['s'] != a['s']) + '</ul>')
+        art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': a['t'], 'description': a['d'], 'inLanguage': 'es',
+               'dateModified': datetime.fromtimestamp(meta.get('gen') or 0, timezone.utc).strftime('%Y-%m-%d'),
+               'publisher': {'@type': 'Organization', 'name': 'DLK.GG'}, 'mainEntityOfPage': SITE + ruta}
+        seo = bloque_seo(titulo, a['d'], ruta, og_default, grande=True, jsonld=[migas(('Inicio', '/'), ('Wiki', '/wiki/'), (a['t'], ruta)), art])
+        escribir(ruta, pagina(plantilla, seo, ''.join(pre)), escritas)
+
     # ---------- secciones ----------
     for clave, carpeta, titulo, desc in SECCIONES:
         ruta = f'/{carpeta}/'
@@ -258,6 +325,11 @@ def main():
             for slot, nom in SLOT.items():
                 pre.append(f'<h2>{nom}</h2><p>' + ' · '.join(
                     f'<a href="/items/{islug[i["id"]]}/">{e(i["n"])}</a>' for i in sorted(items, key=lambda r: (r['tier'], r['n'])) if i['slot'] == slot) + '</p>')
+        elif clave == 'wiki':
+            for c in wiki['cats']:
+                A = [a for a in wiki['arts'] if a['c'] == c['id']]
+                if A:
+                    pre.append(f'<h2>{e(c["n"])}</h2><ul>' + ''.join(f'<li><a href="/wiki/{a["s"]}/">{e(a["t"])}</a>: {e(a["d"])}</li>' for a in A) + '</ul>')
         elif clave == 'tier':
             for t in 'SABCD':
                 fila = [r for r in tier_all['rows'] if r.get('t') == t and r['h'] in hmap]
@@ -274,7 +346,7 @@ def main():
     pre = ['<h1>DLK.GG</h1>', f'<p>{e(HOME_D)}</p>', '<ul>'
            '<li><a href="/tier-list/">Tier list</a></li><li><a href="/heroes/">Héroes y builds</a></li>'
            '<li><a href="/items/">Items</a></li><li><a href="/ranked/">Ranked</a></li><li><a href="/tracker/">Tracker</a></li>'
-           '<li><a href="/mapa/">Mapa</a></li><li><a href="/crear-build/">Crear build</a></li></ul>']
+           '<li><a href="/mapa/">Mapa</a></li><li><a href="/crear-build/">Crear build</a></li><li><a href="/wiki/">Wiki</a></li></ul>']
     if top:
         pre.append('<h2>Lo más fuerte del parche</h2><p>' + ', '.join(
             f'<a href="/heroes/{hslug[r["h"]]}/">{e(hmap[r["h"]]["n"])}</a> ({pct(r["w"], r["l"])})' for r in top) + '</p>')
@@ -283,7 +355,7 @@ def main():
 
     # ---------- limpiar páginas de héroes o items que ya no existen ----------
     vivas = {r.strip('/') for r in escritas}
-    for carpeta in ('heroes', 'items'):
+    for carpeta in ('heroes', 'items', 'wiki'):
         for d in (ROOT / carpeta).iterdir():
             if d.is_dir() and f'{carpeta}/{d.name}' not in vivas:
                 shutil.rmtree(d)

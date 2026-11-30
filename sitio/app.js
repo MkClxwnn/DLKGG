@@ -1309,12 +1309,12 @@ function homeNew(){
   const tierTop=TIER.all&&TIER.all.rows.find(r=>HMAP.has(r.h));const th=tierTop?tierTop.h:HEROES[0].id;
   const dm=META.demo;
   const N=[
-    ["Partida completa",dm?"#m-"+dm.m+"-"+dm.h:"#heroes","Marcador de los 12 jugadores, almas por minuto y dónde murió cada quien.","01"],
-    ["Counters y sinergias","#h-"+th,"Contra quién gana o pierde cada héroe, con quién combina y sus duelos de línea.","02"],
-    ["Crear build","#crear","Arma tu build, mira su costo y su winrate, guárdala y compártela con un código.","03"],
-    ["Tier list por rango","#tier","Elige tu rango y mira qué héroes rinden mejor ahí, con su tendencia de 14 semanas.","04"],
-    ["Guía rápida","#h-"+th,"Cada héroe trae una guía en español armada con datos: qué comprar, qué subir y a quién evitar.","05"],
-    ["Favoritos","#favoritos","Guarda tus héroes y builds con ★ para tenerlos siempre a la mano.","06"]];
+    ["Tracker global","#tracker","Busca a cualquier jugador por su nombre de Steam y mira su rango, sus héroes y sus partidas en vivo.","01"],
+    ["Wiki en español","#wiki","Almas, niveles, tienda, campamentos, jefe central y objetivos explicados con los datos del parche.","02"],
+    ["Partida completa",dm?"#m-"+dm.m+"-"+dm.h:"#heroes","Marcador de los 12 jugadores, almas por minuto y dónde murió cada quien.","03"],
+    ["Counters y sinergias","#h-"+th,"Contra quién gana o pierde cada héroe, con quién combina y sus duelos de línea.","04"],
+    ["Crear build","#crear","Arma tu build, mira su costo y su winrate, guárdala y compártela con un link.","05"],
+    ["Tier list por rango","#tier","Elige tu rango y mira qué héroes rinden mejor ahí, con su tendencia de 14 semanas.","06"]];
   return h("section",{class:"home-sec"},h("h2",null,"Novedades"),
     h("div",{class:"newgrid"},N.map(([t,href,d,n])=>h("a",{class:"newc",href},h("span",{class:"nn num"},n),h("span",null,h("b",null,t),h("span",{class:"nd"},d))))),
     h("p",{class:"note"},"Los datos se actualizan solos cada 3 horas desde deadlock-api.com (última vez: "+dtm(META.gen)+"). El Tracker busca a cualquier jugador en vivo."));
@@ -1356,13 +1356,75 @@ if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWo
 
 /* ---------- mobile "more" sheet ---------- */
 function moreSheet(){
-  const L=[["#items","Items"],["#ranked","Ranked"],["#mapa","Mapa"],["#favoritos","Favoritos"],["#privacidad","Privacidad"]];
+  const L=[["#items","Items"],["#ranked","Ranked"],["#mapa","Mapa"],["#wiki","Wiki"],["#favoritos","Favoritos"],["#privacidad","Privacidad"]];
   openSheet("Más secciones",h("div",{class:"morel"},L.map(([href,t])=>h("a",{href,onclick:closeSheet},t)),canInstall()?h("button",{class:"btn primary",style:"margin-top:10px",onclick:()=>{closeSheet();doInstall();}},"Instalar app"):null));
+}
+
+/* ---------- WIKI ---------- */
+let WIKI=null;
+function loadWiki(){if(!WIKI){WIKI=fetch("wiki.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});WIKI.catch(()=>{WIKI=null;});}return WIKI;}
+function inl(t){const out=[];const re=/\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;let i=0,m;t=String(t);
+  while((m=re.exec(t))){if(m.index>i)out.push(t.slice(i,m.index));out.push(m[1]!=null?h("b",null,m[1]):h("a",{href:m[3]},m[2]));i=re.lastIndex;}
+  if(i<t.length)out.push(t.slice(i));return out;}
+function wikiLive(kind){
+  if(kind==="tiers"){
+    const rows=[1,2,3,4].map(t=>{const L=[...ITEMS.values()].filter(i=>i.tier===t&&i.cost<9999);const c=L.length?Math.min(...L.map(i=>i.cost)):0;
+      return h("tr",null,h("td",null,"Nivel "+t),h("td",{class:"num"},fmtN(c)+" almas"),...SLOT_ORDER.map(sl=>h("td",{class:"num"},String(L.filter(i=>i.slot===sl).length))));});
+    return h("div",{class:"tablewrap"},h("table",{class:"wk-t"},h("thead",null,h("tr",null,["Nivel","Precio",...SLOT_ORDER.map(sl=>SLOT[sl])].map(c=>h("th",null,c)))),h("tbody",null,rows)),
+      h("p",{class:"note",style:"padding:6px 10px;margin:0"},"Cantidad de items de cada categoría en cada nivel, según la tienda actual. Ver todos en ",h("a",{href:"/items/"},"Items"),"."));
+  }
+  if(kind==="camps"){
+    const box=h("div",null,h("div",{class:"loading",style:"padding:14px 0"},"Cargando tiempos…"));
+    const fill=()=>{const L=MAPD.layers.filter(x=>x.g==="Campamentos"||x.id==="midboss");
+      box.replaceChildren(h("div",{class:"tablewrap"},h("table",{class:"wk-t"},h("thead",null,h("tr",null,["Qué","Aparece","Vuelve","En el mapa"].map(c=>h("th",null,c)))),
+        h("tbody",null,L.map(x=>h("tr",null,h("td",null,x.n),h("td",{class:"num"},x.first?"Minuto "+mmss(x.first):"Desde el inicio"),h("td",{class:"num"},x.every?mmss(x.every)+" min":"—"),h("td",{class:"num"},String(x.c||x.pts||"—"))))))));};
+    if(MAPD)fill();else fetch("map.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{MAPD=d;fill();}).catch(e=>box.replaceChildren(h("p",{class:"note"},"No se pudieron cargar los tiempos ("+e.message+").")));
+    return box;
+  }
+  return null;
+}
+function wikiBlock([k,v]){
+  if(k==="p")return h("p",null,inl(v));
+  if(k==="h")return h("h2",{class:"wk-h"},v);
+  if(k==="ul"||k==="ol")return h(k,{class:"wk-list"},v.map(x=>h("li",null,inl(x))));
+  if(k==="tip")return h("div",{class:"wk-tip"},h("span",{class:"cap2"},"Consejo"),h("p",null,inl(v)));
+  if(k==="table")return h("div",{class:"tablewrap"},h("table",{class:"wk-t"},h("thead",null,h("tr",null,v.cols.map(c=>h("th",null,c)))),
+    h("tbody",null,v.rows.map(r=>h("tr",null,r.map((c,i)=>h("td",{class:i?"num":null},inl(c))))))));
+  if(k==="dl")return h("dl",{class:"wk-dl"},v.map(([t,d])=>h("div",null,h("dt",null,t),h("dd",null,inl(d)))));
+  if(k==="live")return wikiLive(v);
+  return null;
+}
+function viewWiki(){
+  const app=$("#app");app.replaceChildren();
+  app.append(h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":"Guías en español"},"Wiki de Deadlock"),
+    h("p",null,"Cómo funciona el juego explicado en español: almas, niveles, tienda, líneas, campamentos, el jefe central y los objetivos, con los valores del parche actual."))));
+  const holder=h("div",null,h("div",{class:"loading"},"Cargando la wiki…"));app.append(holder);
+  loadWiki().then(W=>{if(CUR!=="wiki")return;holder.replaceChildren(...W.cats.map(c=>{const A=W.arts.filter(a=>a.c===c.id);if(!A.length)return null;
+      return h("section",{class:"home-sec"},h("h2",null,c.n),h("p",{class:"sec-p",style:"margin-top:-4px"},c.d),
+        h("div",{class:"wk-grid"},A.map(a=>h("a",{class:"wk-card",href:"/wiki/"+a.s+"/"},h("b",null,a.t),h("span",null,a.d)))));}),
+      h("p",{class:"note"},W.fuente));})
+    .catch(e=>holder.replaceChildren(h("div",{class:"empty"},"No se pudo cargar la wiki ("+e.message+"). Recarga la página.")));
+  window.scrollTo(0,0);
+}
+function viewWikiArt(slug){
+  const app=$("#app");app.replaceChildren(h("div",{class:"loading"},"Cargando…"));
+  loadWiki().then(W=>{if(CUR!=="w-"+slug)return;
+    const a=W.arts.find(x=>x.s===slug);app.replaceChildren();
+    const back=h("a",{class:"back",href:"/wiki/"},"← Wiki");
+    if(!a){app.append(back,h("div",{class:"empty"},"No encontré ese artículo."));return;}
+    const cat=W.cats.find(c=>c.id===a.c);
+    if(!firstMetaPending())document.title=a.t+" · Wiki de Deadlock | DLK.GG";
+    app.append(back,h("article",{class:"wk-art"},h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":cat?cat.n:"Wiki"},a.t),h("p",null,a.d))),
+      ...a.b.map(wikiBlock).filter(Boolean),h("p",{class:"note wk-src"},W.fuente)));
+    const more=W.arts.filter(x=>x.s!==a.s);
+    app.append(h("section",{class:"home-sec"},h("h2",null,"Más de la wiki"),h("div",{class:"wk-grid"},more.map(x=>h("a",{class:"wk-card",href:"/wiki/"+x.s+"/"},h("b",null,x.t),h("span",null,x.d))))));
+    window.scrollTo(0,0);})
+    .catch(e=>app.replaceChildren(h("div",{class:"empty"},"No se pudo cargar el artículo ("+e.message+"). Recarga la página.")));
 }
 
 /* ---------- ROUTER ---------- */
 // Real paths for every view; old #hash links keep working and are rewritten to the path.
-const SECP={inicio:"/",items:"/items/",heroes:"/heroes/",tier:"/tier-list/",ranked:"/ranked/",tracker:"/tracker/",mapa:"/mapa/",crear:"/crear-build/",favoritos:"/favoritos/",privacidad:"/privacidad/"};
+const SECP={inicio:"/",wiki:"/wiki/",items:"/items/",heroes:"/heroes/",tier:"/tier-list/",ranked:"/ranked/",tracker:"/tracker/",mapa:"/mapa/",crear:"/crear-build/",favoritos:"/favoritos/",privacidad:"/privacidad/"};
 const PSEC=Object.fromEntries(Object.entries(SECP).map(([k,v])=>[v,k]));
 function slugify(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 function buildSlugs(){
@@ -1371,13 +1433,14 @@ function buildSlugs(){
   const usedI=new Set();
   for(const i of [...ITEMS.values()].sort((a,b)=>a.id-b.id)){let k=slugify(i.n)||String(i.id);if(usedI.has(k))k+="-"+i.id;usedI.add(k);ISLUG.set(i.id,k);SLUGI.set(k,i.id);}
 }
-function isRoute(r){return /^(inicio|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad)$|^[hip]-\d+$|^m-\d+(-\d+)?$|^crear-./.test(r);}
+function isRoute(r){return /^(inicio|wiki|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad)$|^[hip]-\d+$|^m-\d+(-\d+)?$|^crear-.|^w-[a-z0-9-]+$/.test(r);}
 function pathOf(r){
   if(SECP[r])return SECP[r];
   if(/^h-\d+$/.test(r)){const k=HSLUG.get(+r.slice(2));return k?"/heroes/"+k+"/":null;}
   if(/^i-\d+$/.test(r)){const k=ISLUG.get(+r.slice(2));return k?"/items/"+k+"/":null;}
   if(/^m-\d+(-\d+)?$/.test(r))return "/partida/"+r.slice(2)+"/";
   if(/^p-\d+$/.test(r))return "/jugador/"+r.slice(2)+"/";
+  if(/^w-[a-z0-9-]+$/.test(r))return "/wiki/"+r.slice(2)+"/";
   if(r.startsWith("crear-"))return "/crear-build/?b="+encodeURIComponent(decodeURIComponent(r.slice(6)));
   return null;
 }
@@ -1390,6 +1453,7 @@ function routeOfURL(u){
   m=p.match(/^\/items\/([^/]+)\/$/);if(m){const id=SLUGI.get(m[1]);return id?"i-"+id:"items";}
   m=p.match(/^\/partida\/(\d+(?:-\d+)?)\/$/);if(m)return "m-"+m[1];
   m=p.match(/^\/jugador\/(\d+)\/$/);if(m)return "p-"+m[1];
+  m=p.match(/^\/wiki\/([a-z0-9-]+)\/$/);if(m)return "w-"+m[1];
   return "inicio";
 }
 function currentRoute(){const hh=location.hash.slice(1);return hh&&isRoute(hh)?hh:routeOfURL(location);}
@@ -1405,14 +1469,17 @@ const SEC_META={
   mapa:["Mapa de Deadlock: campamentos, jefe y tiempos | DLK.GG","Mapa interactivo de Deadlock con campamentos, jefe central, cajas, mejoras, túneles y el minuto en que aparece cada cosa."],
   crear:["Crear build de Deadlock: arma y comparte la tuya | DLK.GG","Arma tu build de Deadlock con la tienda completa, mira su costo y su winrate, y compártela con un link."],
   favoritos:["Tus favoritos | DLK.GG",SITE_D],
-  privacidad:["Privacidad y aviso legal | DLK.GG",SITE_D]};
-let firstMeta=true;
+  privacidad:["Privacidad y aviso legal | DLK.GG",SITE_D],
+  wiki:["Wiki de Deadlock en español: guías y mecánicas | DLK.GG","Guías de Deadlock en español: almas, niveles, tienda, líneas, campamentos, jefe central, objetivos y glosario, con datos del parche actual."]};
+let firstMeta=true,firstMetaKept=false,INIT_ROUTE="";
+function firstMetaPending(){return firstMetaKept&&CUR===INIT_ROUTE;}
 function setMeta(r){
   let t,d,c=pathOf(r);
   // la primera vez se queda el título que trae la página (incluye el nombre en inglés)
-  if(firstMeta){firstMeta=false;const cl0=$('link[rel="canonical"]');if(cl0&&c&&new URL(cl0.href).pathname===c.split("?")[0])return;}
+  if(firstMeta){firstMeta=false;const cl0=$('link[rel="canonical"]');if(cl0&&c&&new URL(cl0.href).pathname===c.split("?")[0]){firstMetaKept=true;INIT_ROUTE=r;return;}}
   if(r.startsWith("h-")){const x=HMAP.get(+r.slice(2));if(x){t=x.n+": builds, counters y winrate en Deadlock | DLK.GG";d="Las mejores builds de "+x.n+" en Deadlock, su winrate ("+pct(wr(x.w,x.l))+"), counters, sinergias y una guía rápida del parche actual. En español.";}}
   else if(r.startsWith("i-")){const i=ITEMS.get(+r.slice(2));if(i){t=i.n+": qué hace y su winrate en Deadlock | DLK.GG";d=i.n+" ("+SLOT[i.slot]+", nivel "+i.tier+", "+fmtN(i.cost)+" almas): qué hace, cuándo se compra y su winrate en el parche actual de Deadlock.";}}
+  else if(r.startsWith("w-")){t="Wiki de Deadlock | DLK.GG";d=SEC_META.wiki[1];}
   else if(r.startsWith("p-")){t="Perfil de jugador · Tracker de Deadlock | DLK.GG";d="Rango, héroes más jugados y últimas partidas de este jugador de Deadlock.";}
   else if(r.startsWith("m-")){t="Partida "+r.slice(2).split("-")[0]+" | DLK.GG";d="Marcador, almas por minuto y dónde murió cada jugador en esta partida de Deadlock.";}
   else if(r.startsWith("crear"))[t,d]=SEC_META.crear;
@@ -1432,11 +1499,11 @@ function route(){
   CUR=hs;
   $("#app").style.removeProperty("--hc");
   closeSheet();itip.hidden=true;
-  const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":["tier","ranked","mapa","items","tracker","favoritos","privacidad"].includes(hs)?hs:"inicio";
+  const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":hs.startsWith("w-")?"wiki":["tier","ranked","mapa","items","tracker","favoritos","privacidad","wiki"].includes(hs)?hs:"inicio";
   document.querySelectorAll("nav.tabs a,nav.bnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   if(!DATA)return;
   setMeta(hs);
-  if(hs.startsWith("m-")){const [mid,hid]=hs.slice(2).split("-");viewMatch(+mid,+hid||0);}else if(hs.startsWith("crear")){const c=hs.slice(6);if(c){const p=parseCode(decodeURIComponent(c));if(p){st.plan=p;save();}}viewPlanner();window.scrollTo(0,0);}else if(hs==="favoritos")viewFavs();else if(hs==="privacidad")viewPrivacy();
+  if(hs.startsWith("m-")){const [mid,hid]=hs.slice(2).split("-");viewMatch(+mid,+hid||0);}else if(hs.startsWith("crear")){const c=hs.slice(6);if(c){const p=parseCode(decodeURIComponent(c));if(p){st.plan=p;save();}}viewPlanner();window.scrollTo(0,0);}else if(hs==="favoritos")viewFavs();else if(hs==="wiki")viewWiki();else if(hs.startsWith("w-"))viewWikiArt(hs.slice(2));else if(hs==="privacidad")viewPrivacy();
   else if(hs.startsWith("i-")){viewItems();const id=+hs.slice(2);if(ITEMS.has(id))openItem(id);}
   else if(hs.startsWith("h-"))viewHero(+hs.slice(2));else if(hs==="heroes")viewHeroes();else if(hs==="tier")viewTier();else if(hs==="ranked")viewRanked();else if(hs==="mapa")viewMap();else if(hs==="tracker"){st.tp=null;viewTracker();}else if(hs.startsWith("p-")){st.tp=+hs.slice(2);viewTracker();}else if(hs==="items")viewItems();else viewHome();
 }
