@@ -220,7 +220,7 @@ tr:last-child td{border-bottom:0}
 .ibig img{width:60px;height:60px}
 .itile .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .itile .twr{font-family:var(--f-label);font-size:12px;color:var(--muted)}
-.tag-act.corner{position:absolute;top:6px;right:6px;font-size:10px;background:var(--panel)}
+.tag-act.corner{position:absolute;top:6px;right:6px;font-size:11px;background:var(--panel)}
 
 /* builds: avatar + ability grid */
 .bnw{display:flex;align-items:center;gap:10px;min-width:0}
@@ -253,8 +253,8 @@ tr:last-child td{border-bottom:0}
 .mc-build .its .ico img{width:24px;height:24px}
 .astrip{display:flex;flex-wrap:wrap;gap:3px}
 .astep{position:relative;display:inline-flex}
-.astep b{position:absolute;right:-3px;bottom:-4px;font-family:var(--f-label);font-size:10px;line-height:1;padding:1px 3px;border-radius:3px;background:var(--fg);color:var(--bg)}
-.astep b.u{background:transparent;color:var(--hc,var(--accent));font-size:9px;right:-2px}
+.astep b{position:absolute;right:-3px;bottom:-4px;font-family:var(--f-label);font-size:11px;line-height:1;padding:1px 3px;border-radius:3px;background:var(--fg);color:var(--bg)}
+.astep b.u{background:transparent;color:var(--hc,var(--accent));font-size:11px;right:-2px}
 .team{display:flex;flex-wrap:wrap;gap:3px}
 .team a.me .av{outline:2px solid var(--accent);outline-offset:1px}
 /* tier tiles */
@@ -509,7 +509,7 @@ select,.filters input[type=search],.hsearch input{border-radius:var(--r)}
 .aplan.compact .arow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .albl{font-family:var(--f-label);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);min-width:76px}
 .amini{position:relative;display:inline-flex}
-.amini b{position:absolute;right:-4px;bottom:-4px;min-width:13px;height:13px;display:grid;place-items:center;font-family:var(--f-label);font-size:10px;background:var(--accent);color:var(--accent-ink)}
+.amini b{position:absolute;right:-4px;bottom:-4px;min-width:13px;height:13px;display:grid;place-items:center;font-family:var(--f-label);font-size:11px;background:var(--accent);color:var(--accent-ink)}
 .aplan.compact .aarrow{font-size:16px}
 /* ===== map timeline compact ===== */
 .mapleft{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -552,6 +552,7 @@ select,.filters input[type=search],.hsearch input{border-radius:var(--r)}
 
 @media (max-width:760px){
   .dossier{grid-template-columns:110px minmax(0,1fr);gap:14px}
+
   .statrow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .abil{grid-template-columns:minmax(0,1fr)}
   .build > button{grid-template-columns:26px minmax(0,1fr) 18px;gap:10px}
@@ -614,6 +615,17 @@ button.btn{cursor:pointer}
 .favb[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .hact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .hact .hsearch{flex:1 1 240px;min-width:220px}
+@media (min-width:761px){.hact{flex-wrap:nowrap}.hact .hsearch{order:-1;flex:0 1 300px;min-width:240px}}
+.jump{position:sticky;z-index:4;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:6px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 12px;font-family:var(--f-label);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.jump a:hover{color:var(--fg)}
+.jump a.on{color:var(--accent);border-bottom-color:var(--accent)}
+.sec-h,.guide{scroll-margin-top:var(--jt,120px)}
+.dossier{row-gap:0}
+.dossier .pic{grid-row:1/span 2}
+.dossier>.statrow{grid-column:2}
+.statrow .v{white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;z-index:70;background:var(--panel2);border:1px solid var(--accent);padding:10px 16px;font-size:14px;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sheet{position:fixed;inset:0;z-index:55;background:var(--overlay);display:grid;place-items:center;padding:16px}
@@ -805,8 +817,31 @@ table.score{min-width:900px}
   .rb-m{display:none}
   .pl-right{position:static;max-height:none}
   .pl-hero .hsearch{flex-basis:100%}
+  .dossier .pic{grid-row:auto}
+  .dossier>.statrow{grid-column:1/-1}
+  .statrow .v{font-size:22px}
+  .jump a{min-height:44px}
+  .seg button,.chip{min-height:44px}
+  input[type=checkbox]{width:20px;height:20px}
+  label:has(> input[type=checkbox]){min-height:44px;display:inline-flex;align-items:center;gap:8px}
+  .sitems .ico.mini{width:32px;height:32px}
+  .sitems .ico.mini img{width:26px;height:26px}
+  .mt thead{display:none}
+  .mt,.mt tbody{display:block;min-width:0}
+  .mt tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"res when kda" "res rank nw" "build build build";gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}
+  .mt td{display:block;padding:0!important;border:0!important}
+  .mt .c-res{grid-area:res}.mt .c-when{grid-area:when}.mt .c-rank{grid-area:rank}.mt .c-kda{grid-area:kda;text-align:right}.mt .c-nw{grid-area:nw;text-align:right;font-family:var(--f-label);font-size:13px;color:var(--muted)}
+  .mt .c-nw::after{content:" almas"}
+  .mt .c-build{grid-area:build;margin-top:4px}
+  .mt .its{min-width:0;gap:4px}
+  .mt .its .ico{width:34px;height:34px}
+  .mt .its .ico img{width:27px;height:27px}
   .sd-in{grid-template-columns:minmax(0,1fr)}
-  .newgrid{grid-template-columns:minmax(0,1fr)}
+  .newgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .newc{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px}
+  .newc .nn{font-size:22px}
+  .newc b{font-size:16px}
+  .newc .nd{display:none}
   .mapleft{display:contents}
   .mapleft>.mapbox{order:1}
   .mapwrap>.layers{order:2}
@@ -1008,12 +1043,12 @@ function viewHero(id){
       h("h2",null,x.n),
       x.role?h("p",{class:"role"},rich(x.role)):null,
       x.play?h("p",{class:"play"},rich(x.play)):null,
-      h("div",{class:"tags"},x.tags.map(t=>h("span",null,t))),
-      h("div",{class:"statrow"},
+      h("div",{class:"tags"},x.tags.map(t=>h("span",null,t)))),
+    h("div",{class:"statrow"},
         h("div",null,h("div",{class:"k"},"Winrate"),h("div",{class:"v",style:`color:var(${wr(x.w,x.l)>=.5?"--win":"--loss"})`},pct(wr(x.w,x.l)))),
         h("div",null,h("div",{class:"k"},"Partidas en el parche"),h("div",{class:"v"},fmtK(x.m))),
         h("div",null,h("div",{class:"k"},"K / M / A por partida"),h("div",{class:"v"},x.m?[x.k,x.de,x.as].map(v=>(v/x.m).toFixed(1)).join(" / "):"—")),
-        h("div",null,h("div",{class:"k"},"Almas promedio"),h("div",{class:"v"},x.m?fmtK(x.nw/x.m):"—"))))));
+        h("div",null,h("div",{class:"k"},"Almas promedio"),h("div",{class:"v"},x.m?fmtK(x.nw/x.m):"—")))));
   {const g=guideBox(x);if(g)app.append(g);}
   app.append(perfSection(x));
   {const ps=phaseSection(x);if(ps)app.append(ps);}
@@ -1050,6 +1085,7 @@ function viewHero(id){
     renderHeroItems(x,tw);
   }
   {const n=patchSection(x);if(n)app.append(n);}
+  jumpBar(app);
   window.scrollTo(0,0);
 }
 const SCALE={spirit:"Poder espiritual",weapon:"Daño de arma",melee:"Cuerpo a cuerpo",boons:"Nivel del héroe"};
@@ -1149,12 +1185,12 @@ function matchTable(rows){
   return h("div",{class:"tablewrap"},h("table",{class:"mt"},
     h("thead",null,h("tr",null,h("th",null,"Res."),h("th",null,"Partida"),hasRank?h("th",null,"Rango"):null,h("th",{class:"r"},"K / M / A"),h("th",{class:"r"},"Almas"),h("th",null,"Build (items al final)"))),
     h("tbody",null,rows.map(m=>h("tr",null,
-      h("td",null,h("span",{class:"res "+(m.r?"w":"l")},m.r?"V":"D")),
-      h("td",{class:"when"},h("b",null,dtm(m.t)),h("br"),(m.mo==="R"?"Ranked":"Normal")+" · "+dur(m.d)+(m.lv?" · Nv "+m.lv:"")),
-      hasRank?h("td",null,m.b?rankBadge(m.b):h("span",{class:"when"},"—")):null,
-      h("td",{class:"r kda num"},m.k+" / "+m.de+" / "+m.a),
-      h("td",{class:"r num"},fmtN(m.nw)),
-      h("td",null,itemIcons(m.it),m.bn?h("div",{class:"when"},"Build: "+m.bn):null))))));
+      h("td",{class:"c-res"},h("span",{class:"res "+(m.r?"w":"l")},m.r?"V":"D")),
+      h("td",{class:"when c-when"},h("b",null,dtm(m.t)),h("br"),(m.mo==="R"?"Ranked":"Normal")+" · "+dur(m.d)+(m.lv?" · Nv "+m.lv:"")),
+      hasRank?h("td",{class:"c-rank"},m.b?rankBadge(m.b):h("span",{class:"when"},"—")):null,
+      h("td",{class:"r kda num c-kda"},m.k+" / "+m.de+" / "+m.a),
+      h("td",{class:"r num c-nw"},fmtN(m.nw)),
+      h("td",{class:"c-build"},itemIcons(m.it),m.bn?h("div",{class:"when"},"Build: "+m.bn):null))))));
 }
 function recentSummary(rows){
   const w=rows.filter(m=>m.r).length,l=rows.length-w;
@@ -1211,10 +1247,9 @@ function viewHome(){
       h("div",{class:"home-logo"},logoSVG(84),h("div",{class:"t"},"DLK",h("span",null,".GG"))),
       h("p",{class:"tagline"},"Builds, héroes, tier list y ranked de Deadlock, ordenados para que elijas mejor en cada partida."),
       P.n?h("div",{class:"patchchip"},"Parche actual",h("b",null,P.n),"· "+date(P.d),P.u?h("a",{href:P.u,target:"_blank",rel:"noopener"},"Notas del parche"):null):null,
-      h("div",{class:"home-search"},heroSearch({id:"homeq",ph:"Busca un héroe para ver sus builds…"})),
+      h("div",{class:"home-search"},heroSearch({id:"homeq",ph:"Busca un héroe…"})),
       h("div",{class:"cta"},h("a",{class:"btn primary",href:"#tier"},"Ver la tier list"),h("a",{class:"btn",href:"#heroes"},"Explorar héroes")))));
   {const f=homeFavs();if(f)app.append(f);}
-  app.append(homeNew());
   const cards=[
     ["#items","Items","Los "+ITEMS.size+" items de la tienda, separados por categoría y nivel.",visItems.map(i=>icon(i))],
     ["#heroes","Héroes y builds",HEROES.length+" héroes con sus habilidades, builds y últimas partidas ranked.",visHeroes.map(x=>heroAv(x))],
@@ -1231,6 +1266,7 @@ function viewHome(){
         h("span",null,h("span",{class:"eyebrow"},"Tier "+r.t),h("span",{class:"nm",style:"display:block;margin:4px 0"},x.n),
           h("span",{class:"sm num"},"Winrate ",wrSpan(r.w,r.l)," · pick "+pct(r.pr))));})),
     h("p",{class:"note"},"Según todas las partidas desde el inicio del parche. La tier list completa tiene a los "+HEROES.length+" héroes.")));
+  app.append(homeNew());
   app.append(homeCommunity());
   window.scrollTo(0,0);
 }
@@ -1342,6 +1378,29 @@ function buildMap(holder){
 const TYPE_ES={healer:"Sanador",assassin:"Asesino",brawler:"Peleador",marksman:"Tirador",mystic:"Místico"};
 function fixType(t){if(!t)return t;return TYPE_ES[t.toLowerCase()]||t.charAt(0).toUpperCase()+t.slice(1);}
 
+const JUMP=[["guide","Guía"],["Rendimiento","Rendimiento"],["¿Cuándo pega","Etapas"],["Counters","Counters"],["Duelos","Duelos"],["Habilidades","Habilidades"],["Builds","Builds"],["Mejores items","Items por minuto"],["Últimas","Partidas"],["Items en","Items"],["Cambios","Parches"]];
+let jumpObs=null;
+function jumpBar(app){
+  if(jumpObs){jumpObs.disconnect();jumpObs=null;}
+  const T=[];const g=app.querySelector(".guide");if(g)T.push([g,"Guía"]);
+  app.querySelectorAll("h3.sec-h").forEach(e=>{const t=e.textContent.trim();const j=JUMP.find(([k])=>k!=="guide"&&t.startsWith(k));T.push([e,j?j[1]:t]);});
+  if(T.length<3)return;
+  const hdr=$("header.top");const top=hdr?hdr.offsetHeight:0;
+  const nav=h("nav",{class:"jump","aria-label":"Secciones del héroe",style:"top:"+top+"px"});
+  app.style.setProperty("--jt",(top+60)+"px");
+  const links=T.map(([el,lab],i)=>{el.id=el.id||"s-"+i;return h("a",{href:"#",onclick:ev=>{ev.preventDefault();el.scrollIntoView({behavior:"smooth",block:"start"});}},lab);});
+  nav.append(...links);
+  const d=app.querySelector(".dossier");if(d)d.after(nav);else app.prepend(nav);
+  const upd=()=>{if(!nav.isConnected){removeEventListener("scroll",onS);return;}
+    const tp=hdr?hdr.offsetHeight:0;nav.style.top=tp+"px";app.style.setProperty("--jt",(tp+60)+"px");
+    let cur=0;T.forEach(([el],i)=>{if(el.getBoundingClientRect().top<tp+90)cur=i;});
+    links.forEach((a,i)=>a.classList.toggle("on",i===cur));
+    if(nav.scrollWidth>nav.clientWidth){const a=links[cur];nav.scrollLeft=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;}};
+  let raf=0;const onS=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;upd();});};
+  jumpObs={disconnect:()=>removeEventListener("scroll",onS)};
+  addEventListener("scroll",onS,{passive:true});upd();
+}
+
 /* ---------- RANKED PROFILES ---------- */
 const RANKED={};
 function loadRanked(reg){
@@ -1422,7 +1481,7 @@ function buildTracker(body){
   const q=h("input",{type:"search",id:"tq",placeholder:"Escribe el nombre de un jugador…",value:st.tq||"","aria-label":"Buscar jugador",autocomplete:"off"});
   const regs=[["","Todas"],...Object.keys(REGN).map(r=>[r,REGN[r]])];
   const seg=h("div",{class:"seg",role:"group","aria-label":"Región"},regs.map(([k,t])=>h("button",{"aria-pressed":String(st.treg===k),onclick:e=>{st.treg=k;save();seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));draw();}},t)));
-  const res=h("div",{class:"tres"});const prof=h("div",{id:"tprof"});
+  const res=h("div",{class:"tres"});const prof=h("div",{id:"tprof"});let first=null,drawn=false;
   body.append(h("div",{class:"filters"},h("div",{class:"hsearch"},q),seg),
     h("p",{class:"note",style:"margin:-8px 0 14px"},"Incluye a los jugadores de las tablas oficiales: el top 100 de cada región y el top 10 de cada héroe en cada región."),
     steamBox(),
@@ -1433,6 +1492,7 @@ function buildTracker(body){
     if(qq)L.sort((a,b)=>a._n.indexOf(qq)-b._n.indexOf(qq)||(b.b||0)-(a.b||0));
     else L.sort((a,b)=>{const ra=Math.min(...(a.lb||[]).filter(e=>!st.treg||e.reg===st.treg).map(e=>e.r),999),rb=Math.min(...(b.lb||[]).filter(e=>!st.treg||e.reg===st.treg).map(e=>e.r),999);return ra-rb||(b.b||0)-(a.b||0);});
     const shown=L.slice(0,40);
+    const nf=shown[0]||null;if(!TIDX.some(z=>z.i===st.tp)&&nf!==first){first=nf;if(drawn)renderTP();}else first=nf;
     res.replaceChildren(h("div",{class:"tres-h"},qq?(L.length+" jugadores encontrados"):("Mejor clasificados"+(st.treg?" · "+REGN[st.treg]:""))),
       shown.length?h("div",{class:"tlist"},shown.map(p=>h("button",{class:"trow"+(st.tp===p.i?" sel":""),onclick:()=>{st.tp=p.i;save();draw();renderTP();if(innerWidth<900)prof.scrollIntoView({behavior:"smooth",block:"start"});}},
         h("span",{class:"tn"},p.n),p.b?rankBadge(p.b):h("span",{class:"when"},"Sin rango"),h("span",{class:"tt"},tagsOf(p)[0]||"")))):
@@ -1440,13 +1500,14 @@ function buildTracker(body){
   }
   function renderTP(){
     prof.replaceChildren();
-    const p=TIDX.find(z=>z.i===st.tp);
+    const pSel=TIDX.find(z=>z.i===st.tp);const p=pSel||first;
     if(!p){prof.append(h("div",{class:"empty tp-empty"},"Elige un jugador de la lista para ver sus últimas partidas."));return;}
     const sh=p.s;
     if(!TSH[sh]){prof.append(h("div",{class:"loading",style:"padding:30px 0"},"Cargando partidas de "+p.n+"…"));
       fetch("tracker-"+sh+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{const m=new Map();d.forEach(z=>m.set(z.i,z));TSH[sh]=m;renderTP();})
         .catch(e=>prof.replaceChildren(h("div",{class:"empty"},"No se pudieron cargar sus partidas ("+e.message+").")));return;}
     const rec=TSH[sh].get(p.i)||{ms:[]};
+    if(!pSel)prof.append(h("p",{class:"note",style:"margin:0 0 8px"},"Mostrando a "+p.n+", el primero de la lista. Elige a otro jugador o búscalo por su nombre."));
     const card=h("div",{class:"card frame"});prof.append(card);
     card.append(h("div",{class:"pro"},h("div",{style:"min-width:0;flex:1"},h("div",{class:"crown"},"Perfil del jugador"),h("div",{class:"pn"},p.n)),p.b?rankBadge(p.b,true):null),
       h("div",{class:"tags",style:"margin-bottom:12px"},tagsOf(p).map(t=>h("span",null,t))));
@@ -1463,7 +1524,7 @@ function buildTracker(body){
     card.append(h("div",{class:"mlist"},L.map(m=>trackCard(m))));
   }
   q.addEventListener("input",draw);
-  draw();renderTP();
+  draw();renderTP();drawn=true;
 }
 function trackCard(m){
   const x=HMAP.get(m.h);
@@ -2014,7 +2075,7 @@ function homeNew(){
     ["Tier list por rango","#tier","Elige tu rango y mira qué héroes rinden mejor ahí, con su tendencia de 14 semanas.","04"],
     ["Guía rápida","#h-"+th,"Cada héroe trae una guía en español armada con datos: qué comprar, qué subir y a quién evitar.","05"],
     ["Favoritos","#favoritos","Guarda tus héroes y builds con ★ para tenerlos siempre a la mano.","06"]];
-  return h("section",{class:"home-sec"},h("h2",null,"Nuevo en esta versión"),
+  return h("section",{class:"home-sec"},h("h2",null,"Novedades"),
     h("div",{class:"newgrid"},N.map(([t,href,d,n])=>h("a",{class:"newc",href},h("span",{class:"nn num"},n),h("span",null,h("b",null,t),h("span",{class:"nd"},d))))),
     h("p",{class:"note"},"Los datos se actualizan solos cada 3 horas desde deadlock-api.com (última vez: "+dtm(META.gen)+"). El Tracker por ahora incluye a los mejores jugadores de cada región."));
 }
@@ -2039,10 +2100,10 @@ function steamBox(){
   const msg=h("p",{class:"note",role:"status",style:"margin:6px 0 0"});
   const go=()=>{const v=inp.value.trim();let id=null;
     const m=v.match(/(\d{17})/);if(m)id=Number(BigInt(m[1])-76561197960265728n);else if(/^\d{3,10}$/.test(v))id=+v;
-    if(id==null){msg.textContent=/\/id\//.test(v)?"Los links con nombre personalizado (/id/…) necesitan el servidor para convertirse en ID. Usa el link con números (/profiles/…) o tu ID de amigo.":"No reconocí ese link. Pega el link de tu perfil de Steam o tu ID de amigo.";return;}
+    if(id==null){msg.textContent=/\/id\//.test(v)?"Los links con nombre personalizado (/id/…) todavía no se pueden leer. Usa el link con números (/profiles/…) o tu ID de amigo.":"No reconocí ese link. Pega el link de tu perfil de Steam o tu ID de amigo.";return;}
     const p=TIDX&&TIDX.find(z=>z.i===id);
     if(p){st.tp=p.i;st.tq="";save();viewTracker();setTimeout(()=>{const pf=$("#tprof");if(pf)pf.scrollIntoView({behavior:"smooth",block:"start"});},300);}
-    else msg.textContent="La cuenta "+id+" no está en esta vista previa (solo trae a los 1,332 mejores). Con servidor propio se buscaría en vivo en ese momento.";};
+    else msg.textContent="La cuenta "+id+" todavía no está en el Tracker. Por ahora incluye solo a los "+fmtN(TIDX?TIDX.length:0)+" mejores jugadores de las tablas oficiales.";};
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
   return h("div",{class:"card steambox"},h("div",{class:"cap2"},"¿Eres tú? Búscate con tu Steam"),h("div",{class:"impr"},inp,h("button",{class:"btn sm primary",onclick:go},"Buscar")),msg);
 }
