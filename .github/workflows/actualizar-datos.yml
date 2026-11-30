@@ -49,6 +49,12 @@ jobs:
       - name: Actualizar datos
         run: python scripts/actualizar.py --modo "${{ steps.modo.outputs.modo }}"
 
+      - name: Arte e historia de los héroes (una vez al día)
+        if: steps.modo.outputs.modo == 'diario'
+        run: |
+          pip install -q pillow
+          python scripts/arte_heroes.py
+
       - name: Páginas para Google (una por héroe, item y sección)
         run: python scripts/paginas_seo.py
 

@@ -144,53 +144,148 @@ function viewHeroes(){
   app.append(filters,grid);draw();
 }
 
-/* ---------- HERO DOSSIER ---------- */
-function viewHero(id){
-  const x=HMAP.get(id);const app=$("#app");app.replaceChildren();
+/* ---------- HERO PAGE (pestañas) ---------- */
+const HTABS=[["","Resumen"],["builds","Builds"],["jugadores","Mejores jugadores"],["historia","Historia"]];
+let LORE=null,HV_LAST=null;
+function loadLore(){if(!LORE){LORE=fetch("lore.json").then(r=>r.ok?r.json():{}).catch(()=>({}));}return LORE;}
+if(!st.hrk)st.hrk="all";if(!st.hb||typeof st.hb!=="object")st.hb={};if(!st.hreg)st.hreg="NAmerica";
+function heroRoute(id,tab){return "h-"+id+(tab?"-"+tab:"");}
+function viewHero(id,tab){
+  tab=tab||"";
+  const prevY=scrollY;const x=HMAP.get(id);const app=$("#app");app.replaceChildren();
   if(!x){app.append(h("a",{class:"back",href:"#heroes"},"← Todos los héroes"),h("div",{class:"empty"},"No encontré ese héroe. Regresa a la lista."));return;}
   app.style.setProperty("--hc",x.col||"var(--accent)");
-  if(!x._full){app.append(h("div",{class:"loading"},"Cargando "+x.n+"…"));loadHero(id).then(()=>{if(CUR==="h-"+id)viewHero(id);}).catch(e=>app.replaceChildren(h("div",{class:"empty"},"No se pudo cargar "+x.n+" ("+e.message+"). Recarga la página.")));return;}
-  const kda=x.m?((x.k+x.as)/Math.max(1,x.de)).toFixed(2):"—";
-  app.append(h("div",{class:"qsearch",style:"justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"},h("a",{class:"back",href:"#heroes",style:"margin:0"},"← Todos los héroes"),h("div",{class:"hact"},favBtn(st.fav.h.includes(x.id),()=>toggleFavH(x.id),"Guardar a "+x.n+" en favoritos"),shareBtn("Comparte a "+x.n+".",()=>x.n+" en DLK.GG · "+pct(wr(x.w,x.l))+" de victorias en el parche actual · tier "+((TIER.all&&TIER.all.rows.find(r=>r.h===x.id)||{}).t||"—")),heroSearch({id:"hq2",ph:"Ir a otro héroe…"}))));
-  app.append(h("section",{class:"dossier",style:"margin-top:16px"},
-    h("div",{class:"pic"},x.img?h("img",{src:x.img,alt:"Retrato de "+x.n}):null),
-    h("div",{style:"min-width:0"},
-      h("div",{class:"kick"},[x.type,x.gun,x.cx?("Complejidad "+"◆".repeat(x.cx)+"◇".repeat(Math.max(0,3-x.cx))):null].filter(Boolean).join(" · ")),
-      h("h1",null,x.n),
-      x.role?h("p",{class:"role"},rich(x.role)):null,
-      x.play?h("p",{class:"play"},rich(x.play)):null,
-      h("div",{class:"tags"},x.tags.map(t=>h("span",null,t)))),
-    h("div",{class:"statrow"},
-        h("div",null,h("div",{class:"k"},"Winrate"),h("div",{class:"v",style:`color:var(${wr(x.w,x.l)>=.5?"--win":"--loss"})`},pct(wr(x.w,x.l)))),
-        h("div",null,h("div",{class:"k"},"Partidas en el parche"),h("div",{class:"v"},fmtK(x.m))),
-        h("div",null,h("div",{class:"k"},"K / M / A por partida"),h("div",{class:"v"},x.m?[x.k,x.de,x.as].map(v=>(v/x.m).toFixed(1)).join(" / "):"—")),
-        h("div",null,h("div",{class:"k"},"Almas promedio"),h("div",{class:"v"},x.m?fmtK(x.nw/x.m):"—")))));
+  if(!x._full){app.append(h("div",{class:"loading"},"Cargando "+x.n+"…"));loadHero(id).then(()=>{if(CUR===heroRoute(id,tab))viewHero(id,tab);}).catch(e=>app.replaceChildren(h("div",{class:"empty"},"No se pudo cargar "+x.n+" ("+e.message+"). Recarga la página.")));return;}
+  const sameHero=HV_LAST===id;HV_LAST=id;
+  app.append(h("div",{class:"qsearch",style:"justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"},h("a",{class:"back",href:"#heroes",style:"margin:0"},"← Todos los héroes"),
+    h("div",{class:"hact"},favBtn(st.fav.h.includes(x.id),()=>toggleFavH(x.id),"Guardar a "+x.n+" en favoritos"),
+      shareBtn("Comparte a "+x.n+".",()=>x.n+" en DLK.GG · "+pct(wr(x.w,x.l))+" de victorias en el parche actual · tier "+((TIER.all&&TIER.all.rows.find(r=>r.h===x.id)||{}).t||"—")),
+      heroSearch({id:"hq2",ph:"Ir a otro héroe…"}))));
+  app.append(heroHeader(x),heroStats(x));
+  const tabs=h("nav",{class:"htabs","aria-label":"Secciones de "+x.n},HTABS.map(([k,t])=>h("a",{href:"#"+heroRoute(x.id,k),class:k===tab?"on":null,"aria-current":k===tab?"page":null},t)));
+  app.append(tabs);
+  const body=h("div",{class:"htab"});app.append(body);
+  if(tab==="builds")tabBuilds(x,body);else if(tab==="jugadores")tabPlayers(x,body);else if(tab==="historia")tabLore(x,body);else tabSummary(x,body);
+  if(sameHero){const y=tabs.getBoundingClientRect().top+scrollY-(($("header.top")||{}).offsetHeight||0)-6;window.scrollTo(0,Math.min(prevY,y));}else window.scrollTo(0,0);
+}
+function heroHeader(x){
+  const art="assets/heroes/"+x.id+"-fondo.webp",card="assets/heroes/"+x.id+"-carta.webp";
+  const t=(TIER.all&&TIER.all.rows.find(r=>r.h===x.id)||{}).t;
+  return h("section",{class:"hhero"},
+    h("img",{class:"hh-bg",src:art,alt:"",onerror:e=>e.currentTarget.remove()}),
+    h("div",{class:"hh-in"},
+      h("div",{class:"hh-card"},h("img",{src:card,alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}})),
+      h("div",{class:"hh-info"},
+        h("div",{class:"kick"},[t?"Tier "+t:null,x.type,x.gun,x.cx?("Complejidad "+"◆".repeat(x.cx)+"◇".repeat(Math.max(0,3-x.cx))):null].filter(Boolean).join(" · ")),
+        h("h1",null,x.n),
+        x.role?h("p",{class:"role"},rich(x.role)):null,
+        h("div",{class:"tags"},x.tags.map(z=>h("span",null,z))),
+        x.ab&&x.ab.length?h("div",{class:"hh-ab"},h("div",{class:"cap2"},"Habilidades"),h("div",{class:"hh-abrow"},x.ab.slice(0,4).map((a,i)=>h("a",{class:"hh-abi",href:"#"+heroRoute(x.id,""),onclick:()=>{HV_SCROLL="hab";},title:a.n},
+          h("span",{class:"hh-abimg"},a.img?h("img",{src:a.img,alt:""}):null,h("b",null,String(i+1))),h("span",null,a.n))))):null)));
+}
+let HV_SCROLL=null;
+function heroStats(x){
+  const box=h("section",{class:"hstats"});
+  const modes=[["all","Todos los rangos"],...((META.br||[]).filter(b=>TIER[b[0]]).map(b=>[b[0],b[1]]))];
+  if(!modes.some(m=>m[0]===st.hrk))st.hrk="all";
+  const sel=h("select",{"aria-label":"Rango de las estadísticas"},modes.map(([k,t])=>h("option",{value:k,selected:st.hrk===k},t)));
+  const cells=h("div",{class:"hs-cells"});
+  const fill=()=>{
+    const T=TIER[st.hrk]||TIER.all;const rows=(T&&T.rows||[]).filter(r=>HMAP.has(r.h));const r=rows.find(z=>z.h===x.id);
+    const src=r||{w:x.w,l:x.l,m:x.m,k:x.k,de:x.de,as:x.as,dmg:x.dmg};const m=src.m||0;
+    const w=wr(src.w,src.l);const pos=r?rows.indexOf(r)+1:null;
+    let trend=null;
+    if(st.hrk==="all"&&x.tr&&x.tr.length>=4){const s=a=>a.reduce((q,[w2,l2])=>[q[0]+w2,q[1]+l2],[0,0]);const A=s(x.tr.slice(-2)),B=s(x.tr.slice(-4,-2));
+      if(A[0]+A[1]>0&&B[0]+B[1]>0)trend=(wr(A[0],A[1])-wr(B[0],B[1]))*100;}
+    cells.replaceChildren(
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Winrate"),h("div",{class:"v",style:`color:var(${w>=.5?"--win":"--loss"})`},pct(w)),
+        pos?h("div",{class:"hs-sub"},h("span",null,"#"+pos+" de "+rows.length),h("i",{class:"hs-bar"},h("i",{style:`width:${Math.round((1-(pos-1)/Math.max(1,rows.length-1))*100)}%`}))):null,
+        trend!=null?h("div",{class:"hs-sub "+(trend>=0?"up":"down")},(trend>=0?"▲ +":"▼ ")+trend.toFixed(1)+" pts en 2 semanas"):null),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Pick rate"),h("div",{class:"v"},r&&r.pr!=null?pct(r.pr):"—"),h("div",{class:"hs-sub"},"de todas las partidas")),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"KDA"),h("div",{class:"v kda"},m?((src.k+src.as)/Math.max(1,src.de)).toFixed(2):"—"),
+        m?h("div",{class:"hs-sub num"},h("span",{class:"kda-k"},(src.k/m).toFixed(1))," / ",h("span",{class:"kda-d"},(src.de/m).toFixed(1))," / ",h("span",{class:"kda-a"},(src.as/m).toFixed(1))):null),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Daño a héroes"),h("div",{class:"v"},m&&src.dmg?fmtK(src.dmg/m):"—"),h("div",{class:"hs-sub"},"promedio por partida")),
+      h("div",{class:"hs-c"},h("div",{class:"k"},"Partidas"),h("div",{class:"v"},fmtK(m)),h("div",{class:"hs-sub"},"en el parche actual")));
+  };
+  sel.onchange=()=>{st.hrk=sel.value;save();fill();};
+  box.append(h("label",{class:"hs-rank"},h("span",{class:"k"},"Estadísticas de"),sel),cells);fill();
+  return box;
+}
+function tabSummary(x,app){
   {const g=guideBox(x);if(g)app.append(g);}
   app.append(perfSection(x));
   {const ps=phaseSection(x);if(ps)app.append(ps);}
   for(const f of [matchupSection,laneSection]){const n=f(x);if(n)app.append(n);}
   if(x.ab.length){
-    app.append(h("h3",{class:"sec-h"},"Habilidades"));
+    app.append(h("h3",{class:"sec-h",id:"hab"},"Habilidades"));
     app.append(h("div",{class:"legend"},h("span",null,"Tipo de daño y escalado según los datos del juego. La fórmula se lee como base + coeficiente × tu estadística:"),
       h("span",{class:"dmg"},["spirit","weapon","melee","boons"].map(s=>h("span",{class:"s-"+s},SCALE[s])))));
     app.append(h("div",{class:"abil"},x.ab.map((a,i)=>abilCard(a,i))));
   }
-  // builds
-  app.append(h("h3",{class:"sec-h"},"Builds de la comunidad"));
-  app.append(h("p",{class:"sec-p"},"Las ",String(x.b.length)," builds publicadas que más jugadores llevaron seleccionadas al iniciar partida con "+x.n+" en los últimos 30 días. La barra divide victorias (verde) y derrotas (rojo); toca una build para ver sus items por etapa."));
-  const bs=h("select",{id:"bsort"},...[["m","Más jugadas"],["wr","Mejor winrate"],["u","Actualizadas hace poco"]].map(([v,t])=>h("option",{value:v,selected:st.bsort===v},t)));
-  const blist=h("div",{class:"blist"});
-  bs.onchange=()=>{st.bsort=bs.value;save();renderBuilds(x,blist);};
-  app.append(h("div",{class:"bhead"},h("label",{class:"sel",for:"bsort"},"Ordenar builds",bs),
-    h("span",{class:"src num"},"Total en estas builds: "+fmtK(x.b.reduce((s,b)=>s+b.m,0))+" partidas")));
-  app.append(blist);renderBuilds(x,blist);
-  {const n=itemStageSection(x);if(n)app.append(n);}
-  if(x.rc&&x.rc.length){
-    app.append(h("h3",{class:"sec-h"},"Últimas "+x.rc.length+" partidas ranked con "+x.n));
-    app.append(h("p",{class:"sec-p"},"Las partidas ranked más recientes de cualquier jugador con "+x.n+" registradas al "+date(META.gen)+". Cada una muestra la build en el orden en que se compró, el orden en que subió sus habilidades, su equipo y el equipo rival. Las que dicen “Ver partida completa” traen el marcador de los 12 jugadores, las almas por minuto y el mapa de muertes."));
-    app.append(recentSummary(x.rc),h("div",{class:"mlist"},x.rc.map(m=>matchCard(x,m))));
+  {const n=patchSection(x);if(n)app.append(n);}
+  app.append(h("div",{class:"hnext"},h("a",{class:"btn primary",href:"#"+heroRoute(x.id,"builds")},"Ver builds y ruta de compra →"),h("a",{class:"btn",href:"#"+heroRoute(x.id,"jugadores")},"Mejores jugadores con "+x.n)));
+  if(HV_SCROLL){const id=HV_SCROLL;HV_SCROLL=null;setTimeout(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);}
+}
+/* --- Builds --- */
+const AP_COST=[0,1,2,5];
+function buildItemsOrdered(x,b){
+  const HIT=new Map((x.it||[]).map(r=>[r.i,r]));const seen=new Set();const L=[];
+  b.c.forEach(c=>c.i.forEach(i=>{if(!seen.has(i)&&ITEMS.has(i)){seen.add(i);const r=HIT.get(i);const it=ITEMS.get(i);L.push({i,it,t:(r&&r.t)||it.bt||0,w:r?r.w:null,l:r?r.l:null});}}));
+  return L.sort((a,b2)=>a.t-b2.t);
+}
+function buildPath(x,b){
+  const L=buildItemsOrdered(x,b);const hw=wr(x.w,x.l);
+  const PH=[["Línea","0 – 10 min",0,600],["Mitad","10 – 22 min",600,1320],["Final","22+ min",1320,1e9]];
+  let n=0;
+  return h("div",{class:"bpath"},PH.map(([t,rng,a,z],pi)=>{const R=L.filter(r=>r.t>=a&&r.t<z);
+    return h("div",{class:"bp-col p"+pi},h("div",{class:"bp-h"},h("b",null,t),h("span",null,rng)),
+      R.length?h("ol",{class:"bp-list"},R.map(r=>{n++;const w2=r.w!=null?wr(r.w,r.l):null;
+        return h("li",null,h("span",{class:"bp-n num"},String(n)),h("button",{class:"ico "+r.it.slot,"data-item":r.i,"aria-label":r.it.n,onclick:()=>openItem(r.i)},r.it.img?h("img",{src:r.it.img,alt:""}):""),
+          h("span",{class:"bp-nm"},r.it.n),h("span",{class:"bp-st num"},h("b",null,r.t?"~"+Math.max(1,Math.round(r.t/60))+" min":"—"),w2!=null?h("small",{style:`color:var(${w2>=hw?"--win":"--loss"})`},pct(w2)):null));})):h("div",{class:"empty",style:"padding:14px"},"Sin items en esta etapa."));}));
+}
+function skillGrid(x,ao){
+  if(!ao||!ao.length)return h("div",{class:"empty"},"Esta build no indica orden de habilidades.");
+  const N=ao.length;const lvl=[0,0,0,0];
+  const grid=h("div",{class:"sgrid",style:`--n:${N}`});
+  grid.append(h("span",{class:"sg-corner"}),...ao.map((_,j)=>h("span",{class:"sg-col num"+((j+1)%4===0?" hl":"")},String(j+1))));
+  [0,1,2,3].forEach(k=>{const a=x.ab[k];
+    grid.append(h("span",{class:"sg-ab"},abilImg(a,"sm"),h("span",null,a?a.n:"Habilidad "+(k+1))));
+    ao.forEach(([kk,l],j)=>{grid.append(kk===k?h("span",{class:"sg-cell "+(l?"up":"un"),title:(l?"Mejora "+l+" · cuesta "+AP_COST[l]+" punto"+(AP_COST[l]>1?"s":""):"Desbloquear")},l?"◆"+AP_COST[l]:"◆"):h("span",{class:"sg-cell"}));});
+  });
+  return h("div",{class:"sgwrap"},grid,h("div",{class:"sg-leg"},h("span",null,h("i",{class:"sg-cell un"},"◆")," Desbloqueo"),h("span",null,h("i",{class:"sg-cell up"},"◆1")," Mejora (costo en puntos)")));
+}
+function tabBuilds(x,app){
+  if(!x.b||!x.b.length){app.append(h("div",{class:"empty"},"No hay builds con suficientes partidas registradas para este héroe."));}
+  else{
+    const B=x.b.slice().sort((a,b)=>b.m-a.m);
+    let cur=B.find(b=>b.id===st.hb[x.id])||B[0];
+    const chips=h("div",{class:"bchips",role:"group","aria-label":"Elige una build"});
+    const holder=h("div");
+    const draw=()=>{
+      chips.querySelectorAll("button").forEach(bt=>bt.setAttribute("aria-pressed",String(+bt.dataset.b===cur.id)));
+      const w2=wr(cur.w,cur.l);
+      holder.replaceChildren(
+        h("div",{class:"bp-meta"},h("div",null,h("div",{class:"cap2"},"Build seleccionada"),h("h3",{class:"bp-title"},cur.n),
+          h("div",{class:"when num"},fmtK(cur.m)+" partidas · ",h("b",{style:`color:var(${w2>=wr(x.w,x.l)?"--win":"--loss"})`},pct(w2))," de victorias · versión "+cur.v+" · actualizada "+date(cur.u)+" · ID en el juego "+cur.id)),
+          buildActions(x,cur)),
+        h("h3",{class:"sec-h"},"Ruta de compra"),
+        h("p",{class:"sec-p"},"Los items de esta build en el orden en que los jugadores de "+x.n+" suelen comprarlos: minuto promedio de compra y winrate de quienes lo compran (verde si supera el "+pct(wr(x.w,x.l))+" del héroe)."),
+        buildPath(x,cur),
+        h("h3",{class:"sec-h"},"Orden de habilidades"),
+        h("p",{class:"sec-p"},"Cada columna es un punto que gastas, en orden. Desbloquear no cuesta puntos; las mejoras cuestan 1, 2 y 5."),
+        skillGrid(x,cur.ao));
+    };
+    B.slice(0,6).forEach(b=>chips.append(h("button",{class:"bchip","data-b":b.id,title:b.n,onclick:()=>{cur=b;st.hb[x.id]=b.id;save();draw();}},h("span",null,b.n),h("small",{class:"num"},fmtK(b.m)))));
+    app.append(h("h3",{class:"sec-h"},"Builds de "+x.n),h("p",{class:"sec-p"},"Las builds de la comunidad más jugadas con "+x.n+" en los últimos 30 días. Elige una para ver su ruta de compra y su orden de habilidades."),chips,holder);
+    draw();
+    app.append(h("h3",{class:"sec-h"},"Todas las builds"));
+    const bs=h("select",{id:"bsort"},...[["m","Más jugadas"],["wr","Mejor winrate"],["u","Actualizadas hace poco"]].map(([v,t])=>h("option",{value:v,selected:st.bsort===v},t)));
+    const blist=h("div",{class:"blist"});
+    bs.onchange=()=>{st.bsort=bs.value;save();renderBuilds(x,blist);};
+    app.append(h("div",{class:"bhead"},h("label",{class:"sel",for:"bsort"},"Ordenar builds",bs),h("span",{class:"src num"},"Total en estas builds: "+fmtK(x.b.reduce((s,b)=>s+b.m,0))+" partidas")),blist);
+    renderBuilds(x,blist);
   }
-  // items for hero
+  {const n=itemStageSection(x);if(n)app.append(n);}
   if(x.it.length){
     app.append(h("h3",{class:"sec-h"},"Items en "+x.n));
     app.append(h("p",{class:"sec-p"},"Winrate de los jugadores de "+x.n+" que compraron cada item, comparado con el winrate general del héroe ("+pct(wr(x.w,x.l))+"). Los items que se compran tarde suelen salir más altos porque aparecen en partidas largas que ya iban ganadas."));
@@ -200,10 +295,66 @@ function viewHero(id){
     app.append(h("div",{class:"bhead"},h("label",{class:"sel",for:"hisort"},"Ordenar",is)),tw);
     renderHeroItems(x,tw);
   }
-  {const n=patchSection(x);if(n)app.append(n);}
-  jumpBar(app);
-  window.scrollTo(0,0);
 }
+/* --- Mejores jugadores --- */
+async function heroLeaders(hid,reg){
+  const lb=await api("/leaderboard/"+reg+"/"+hid,900000);const E=((lb&&lb.entries)||[]).slice(0,20);
+  if(!E.length)return [];
+  const cand=[...new Set(E.flatMap(e=>(e.possible_account_ids||[]).slice(0,30)))];
+  const since=Math.floor(Date.now()/1000)-30*86400;
+  let hs=[];try{hs=await api("/players/hero-stats?account_ids="+cand.join(",")+"&hero_ids="+hid+"&min_unix_timestamp="+since,900000)||[];}catch(e){}
+  const by=new Map((Array.isArray(hs)?hs:[]).map(r=>[r.account_id,r]));
+  const rows=E.map(e=>{const c=(e.possible_account_ids||[]);const best=c.map(a=>by.get(a)).filter(Boolean).sort((a,b)=>b.matches_played-a.matches_played)[0];
+    return {rank:e.rank,name:e.account_name,id:best?best.account_id:(c.length===1?c[0]:null),m:best?best.matches_played:null,w:best?best.wins:null};});
+  const ids=rows.map(r=>r.id).filter(Boolean);
+  const [pf,rk]=await Promise.allSettled([api("/players/steam?account_ids="+ids.join(","),900000),api("/players/rank?account_ids="+ids.join(","),900000)]);
+  const P=new Map(((pf.status==="fulfilled"&&pf.value)||[]).map(p=>[p.account_id,p]));const K=new Map(((rk.status==="fulfilled"&&rk.value)||[]).map(p=>[p.account_id,p]));
+  rows.forEach(r=>{const p=P.get(r.id);if(p){r.av=p.avatarmedium||p.avatar;}const k=K.get(r.id);if(k)r.badge=k.badge;});
+  return rows;
+}
+function tabPlayers(x,app){
+  const regs=Object.keys(REGN);
+  const seg=h("div",{class:"seg",role:"group","aria-label":"Región"},regs.map(r=>h("button",{"aria-pressed":String(st.hreg===r),onclick:e=>{st.hreg=r;save();seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));load();}},REGN[r])));
+  const box=h("div");
+  app.append(h("h3",{class:"sec-h"},"Mejores jugadores de "+x.n),h("p",{class:"sec-p"},"La tabla oficial de los mejores con "+x.n+" en cada región, con su rango actual y sus partidas con el héroe en los últimos 30 días. Toca a un jugador para ver su perfil."),seg,box);
+  let tok=0;
+  function load(){const my=++tok;box.replaceChildren(h("div",{class:"loading",style:"padding:30px 0"},"Cargando la tabla de "+REGN[st.hreg]+"…"));
+    Promise.all([heroLeaders(x.id,st.hreg),loadHidden()]).then(([R,hid])=>{if(my!==tok)return;R=R.filter(r=>!(r.id&&hid.has(r.id)));
+      if(!R.length){box.replaceChildren(h("div",{class:"empty"},"Todavía no hay tabla de "+x.n+" en "+REGN[st.hreg]+"."));return;}
+      const link=(r,kids)=>r.id?h("a",{class:"lp",href:"#p-"+r.id},kids):h("span",{class:"lp"},kids);
+      const av=r=>h("span",{class:"lp-av"},r.av?h("img",{src:r.av,alt:"",loading:"lazy"}):h("span",null,(r.name||"?").slice(0,1).toUpperCase()));
+      const stat=r=>r.m?[h("b",{style:`color:var(${r.w/r.m>=.5?"--win":"--loss"})`},pct(r.w/r.m)),h("span",null,fmtN(r.m)+" partidas")]:[h("span",{class:"when"},"Sin partidas recientes")];
+      box.replaceChildren(
+        h("div",{class:"lp-top"},R.slice(0,3).map(r=>link(r,[h("span",{class:"lp-pos"},"#"+r.rank),av(r),h("span",{class:"lp-nm"},r.name||"Jugador"),r.badge?rankBadge(r.badge):null,h("span",{class:"lp-st num"},...stat(r))]))),
+        R.length>3?h("div",{class:"lp-list"},R.slice(3).map(r=>{const p=r.m?r.w/r.m:0;return link(r,[h("span",{class:"lp-pos num"},String(r.rank)),av(r),h("span",{class:"lp-nm"},r.name||"Jugador"),r.badge?rankBadge(r.badge):h("span"),
+          h("span",{class:"lp-wr num"},r.m?h("b",{style:`color:var(${p>=.5?"--win":"--loss"})`},pct(p)):h("span",{class:"when"},"—"),h("i",{class:"hs-bar"},h("i",{style:`width:${Math.round(Math.min(1,(r.m||0)/Math.max(...R.map(z=>z.m||0),1))*100)}%`}))),
+          h("span",{class:"lp-m num"},r.m?fmtN(r.m)+" partidas":"")]);})):null,
+        h("p",{class:"note"},"Tabla oficial de "+REGN[st.hreg]+" vía deadlock-api.com, en vivo. Las partidas y el winrate son de los últimos 30 días con "+x.n+"."));})
+      .catch(e=>{if(my===tok)box.replaceChildren(h("div",{class:"empty"},"No se pudo cargar la tabla ("+e.message+"). Intenta de nuevo en un momento."));});}
+  load();
+  if(x.rc&&x.rc.length){
+    app.append(h("h3",{class:"sec-h"},"Últimas "+x.rc.length+" partidas ranked con "+x.n));
+    app.append(h("p",{class:"sec-p"},"Las partidas ranked más recientes de cualquier jugador con "+x.n+" registradas al "+date(META.gen)+", con la build en el orden en que se compró y el orden de habilidades."));
+    app.append(recentSummary(x.rc),h("div",{class:"mlist"},x.rc.map(m=>matchCard(x,m))));
+  }
+}
+/* --- Historia --- */
+function tabLore(x,app){
+  const holder=h("div",null,h("div",{class:"loading"},"Cargando…"));app.append(holder);
+  loadLore().then(L=>{const t=L[x.id]||L[String(x.id)];
+    holder.replaceChildren(h("article",{class:"lore frame"},
+      h("div",{class:"lore-txt"},h("div",{class:"cap2"},"Expediente · "+x.n),h("h2",null,x.n),
+        t?h("div",{class:"lore-p"},t.replace(/([.!?…])\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"])/g,"$1\n").split("\n").reduce((acc,s)=>{const last=acc[acc.length-1];if(last&&last.length<260)acc[acc.length-1]=last+" "+s;else acc.push(s);return acc;},[]).map(p=>h("p",null,p))):h("p",{class:"when"},"El juego todavía no trae la historia de este héroe."),
+        h("dl",{class:"lore-dl"},
+          h("div",null,h("dt",null,"Etiquetas"),h("dd",null,h("span",{class:"tags"},x.tags.map(z=>h("span",null,z))))),
+          x.type?h("div",null,h("dt",null,"Tipo"),h("dd",null,x.type)):null,
+          x.cx?h("div",null,h("dt",null,"Complejidad"),h("dd",null,"◆".repeat(x.cx)+"◇".repeat(Math.max(0,3-x.cx))+" "+(["","Fácil","Media","Difícil"][x.cx]||""))):null,
+          x.gun?h("div",null,h("dt",null,"Arma"),h("dd",null,x.gun)):null),
+        x.play?h("p",{class:"lore-play"},rich(x.play)):null,
+        h("p",{class:"note"},"Historia oficial del juego en español latino.")),
+      h("div",{class:"lore-art"},h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}}))));});
+}
+
 const SCALE={spirit:"Poder espiritual",weapon:"Daño de arma",melee:"Cuerpo a cuerpo",boons:"Nivel del héroe"};
 const DMG={spirit:"Daño espiritual",weapon:"Daño de arma",melee:"Daño cuerpo a cuerpo"};
 function abilCard(a,i){
@@ -1543,10 +1694,10 @@ function buildSlugs(){
   const usedI=new Set();
   for(const i of [...ITEMS.values()].sort((a,b)=>a.id-b.id)){let k=slugify(i.n)||String(i.id);if(usedI.has(k))k+="-"+i.id;usedI.add(k);ISLUG.set(i.id,k);SLUGI.set(k,i.id);}
 }
-function isRoute(r){return /^(inicio|wiki|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad)$|^[hip]-\d+$|^m-\d+(-\d+)?$|^crear-.|^w-[a-z0-9-]+$/.test(r);}
+function isRoute(r){return /^(inicio|wiki|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad)$|^[hip]-\d+$|^h-\d+-(builds|jugadores|historia)$|^m-\d+(-\d+)?$|^crear-.|^w-[a-z0-9-]+$/.test(r);}
 function pathOf(r){
   if(SECP[r])return SECP[r];
-  if(/^h-\d+$/.test(r)){const k=HSLUG.get(+r.slice(2));return k?"/heroes/"+k+"/":null;}
+  {const mm=r.match(/^h-(\d+)(?:-(builds|jugadores|historia))?$/);if(mm){const k=HSLUG.get(+mm[1]);return k?"/heroes/"+k+"/"+(mm[2]?mm[2]+"/":""):null;}}
   if(/^i-\d+$/.test(r)){const k=ISLUG.get(+r.slice(2));return k?"/items/"+k+"/":null;}
   if(/^m-\d+(-\d+)?$/.test(r))return "/partida/"+r.slice(2)+"/";
   if(/^p-\d+$/.test(r))return "/jugador/"+r.slice(2)+"/";
@@ -1559,7 +1710,7 @@ function routeOfURL(u){
   if(p==="/index.html/")p="/";
   if(p==="/crear-build/"){const b=new URLSearchParams(u.search).get("b");if(b)return "crear-"+encodeURIComponent(b);}
   if(PSEC[p])return PSEC[p];
-  let m=p.match(/^\/heroes\/([^/]+)\/$/);if(m){const id=SLUGH.get(m[1]);return id?"h-"+id:"h-0";}
+  let m=p.match(/^\/heroes\/([^/]+)\/(?:(builds|jugadores|historia)\/)?$/);if(m){const id=SLUGH.get(m[1]);return id?"h-"+id+(m[2]?"-"+m[2]:""):"h-0";}
   m=p.match(/^\/items\/([^/]+)\/$/);if(m){const id=SLUGI.get(m[1]);return id?"i-"+id:"items";}
   m=p.match(/^\/partida\/(\d+(?:-\d+)?)\/$/);if(m)return "m-"+m[1];
   m=p.match(/^\/jugador\/(\d+)\/$/);if(m)return "p-"+m[1];
@@ -1587,7 +1738,7 @@ function setMeta(r){
   let t,d,c=pathOf(r);
   // la primera vez se queda el título que trae la página (incluye el nombre en inglés)
   if(firstMeta){firstMeta=false;const cl0=$('link[rel="canonical"]');if(cl0&&c&&new URL(cl0.href).pathname===c.split("?")[0]){firstMetaKept=true;INIT_ROUTE=r;return;}}
-  if(r.startsWith("h-")){const x=HMAP.get(+r.slice(2));if(x){t=x.n+": builds, counters y winrate en Deadlock | DLK.GG";d="Las mejores builds de "+x.n+" en Deadlock, su winrate ("+pct(wr(x.w,x.l))+"), counters, sinergias y una guía rápida del parche actual. En español.";}}
+  if(r.startsWith("h-")){const mm=r.match(/^h-(\d+)(?:-(\w+))?$/)||[];const x=HMAP.get(+mm[1]);if(x&&mm[2]){t={builds:"Builds de "+x.n+": ruta de compra y orden de habilidades",jugadores:"Mejores jugadores de "+x.n,historia:"Historia de "+x.n}[mm[2]]+" · Deadlock | DLK.GG";d={builds:"Las builds más jugadas de "+x.n+" en Deadlock con su ruta de compra por etapa, minuto de compra, winrate de cada item y orden de habilidades.",jugadores:"Los mejores jugadores de "+x.n+" en cada región de Deadlock, con su rango, winrate y partidas.",historia:"La historia oficial de "+x.n+" en Deadlock, en español."}[mm[2]];}else if(x){t=x.n+": builds, counters y winrate en Deadlock | DLK.GG";d="Las mejores builds de "+x.n+" en Deadlock, su winrate ("+pct(wr(x.w,x.l))+"), counters, sinergias y una guía rápida del parche actual. En español.";}}
   else if(r.startsWith("i-")){const i=ITEMS.get(+r.slice(2));if(i){t=i.n+": qué hace y su winrate en Deadlock | DLK.GG";d=i.n+" ("+SLOT[i.slot]+", nivel "+i.tier+", "+fmtN(i.cost)+" almas): qué hace, cuándo se compra y su winrate en el parche actual de Deadlock.";}}
   else if(r.startsWith("w-")){t="Wiki de Deadlock | DLK.GG";d=SEC_META.wiki[1];}
   else if(r.startsWith("p-")){t="Perfil de jugador · Tracker de Deadlock | DLK.GG";d="Rango, héroes más jugados y últimas partidas de este jugador de Deadlock.";}
@@ -1615,7 +1766,7 @@ function route(){
   setMeta(hs);
   if(hs.startsWith("m-")){const [mid,hid]=hs.slice(2).split("-");viewMatch(+mid,+hid||0);}else if(hs.startsWith("crear")){const c=hs.slice(6);if(c){const p=parseCode(decodeURIComponent(c));if(p){st.plan=p;save();}}viewPlanner();window.scrollTo(0,0);}else if(hs==="favoritos")viewFavs();else if(hs==="wiki")viewWiki();else if(hs.startsWith("w-"))viewWikiArt(hs.slice(2));else if(hs==="privacidad")viewPrivacy();
   else if(hs.startsWith("i-")){viewItems();const id=+hs.slice(2);if(ITEMS.has(id))openItem(id);}
-  else if(hs.startsWith("h-"))viewHero(+hs.slice(2));else if(hs==="heroes")viewHeroes();else if(hs==="tier")viewTier();else if(hs==="ranked")viewRanked();else if(hs==="mapa")viewMap();else if(hs==="tracker"){st.tp=null;viewTracker();}else if(hs.startsWith("p-")){st.tp=+hs.slice(2);viewTracker();}else if(hs==="items")viewItems();else viewHome();
+  else if(hs.startsWith("h-")){const mm=hs.match(/^h-(\d+)(?:-(\w+))?$/)||[];viewHero(+mm[1],mm[2]||"");}else if(hs==="heroes")viewHeroes();else if(hs==="tier")viewTier();else if(hs==="ranked")viewRanked();else if(hs==="mapa")viewMap();else if(hs==="tracker"){st.tp=null;viewTracker();}else if(hs.startsWith("p-")){st.tp=+hs.slice(2);viewTracker();}else if(hs==="items")viewItems();else viewHome();
 }
 window.addEventListener("hashchange",()=>{if(isRoute(location.hash.slice(1)))route();});
 window.addEventListener("popstate",route);

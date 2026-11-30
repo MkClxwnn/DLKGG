@@ -244,12 +244,19 @@ def main():
     links_heroes = ' · '.join(f'<a href="/heroes/{hslug[x["id"]]}/">{e(x["n"])}</a>' for x in por_wr)
 
     # ---------- héroes ----------
+    try:
+        lore = json.loads((ROOT / 'lore.json').read_text(encoding='utf8'))
+    except (OSError, ValueError):
+        lore = {}
+    imap = {i['id']: i for i in items}
     for x in heroes:
         k = hslug[x['id']]
         ruta = f'/heroes/{k}/'
         n_en = en['heroes'].get(str(x['id']))
         nombre = x['n'] + (f' ({n_en})' if n_en and n_en.lower() != x['n'].lower() else '')
         img = guardar_imagen(x.get('img'), ROOT / 'og' / 'heroes' / k) or og_default
+        if (ROOT / 'assets' / 'heroes' / f'{x["id"]}-carta.webp').exists():
+            img = f'/assets/heroes/{x["id"]}-carta.webp'
         w, l, m = x.get('w', 0), x.get('l', 0), x.get('m', 0)
         t = tier_de.get(x['id'])
         titulo = f'{nombre}: builds, counters y winrate en Deadlock | DLK.GG'
@@ -284,8 +291,40 @@ def main():
         if dificiles:
             pre.append(f'<h2>Counters de {e(x["n"])}</h2><p>Le cuesta contra: {hl(dificiles)}.</p><p>Le gana a: {hl(faciles)}.</p>')
         pre.append(f'<h2>Otros héroes</h2><p>{links_heroes}</p>')
+        tabs = '<p>' + ' · '.join(f'<a href="{ruta}{t}">{n}</a>' for t, n in (('', 'Resumen'), ('builds/', 'Builds'), ('jugadores/', 'Mejores jugadores'), ('historia/', 'Historia'))) + '</p>'
         seo = bloque_seo(titulo, desc, ruta, img, jsonld=migas(('Inicio', '/'), ('Héroes', '/heroes/'), (x['n'], ruta)))
-        escribir(ruta, pagina(plantilla, seo, ''.join(pre)), escritas)
+        escribir(ruta, pagina(plantilla, seo, tabs + ''.join(pre)), escritas)
+        # pestañas
+        hit = {r['i']: r for r in (x.get('it') or [])}
+        bp = []
+        if builds:
+            b = builds[0]
+            ids = []
+            for c in b.get('c') or []:
+                for i in c.get('i') or []:
+                    if i in imap and i not in ids:
+                        ids.append(i)
+            ids.sort(key=lambda i: (hit.get(i) or {}).get('t') or imap[i].get('bt') or 0)
+            for nom, a_, z in (('Línea (0 a 10 min)', 0, 600), ('Mitad (10 a 22 min)', 600, 1320), ('Final (22+ min)', 1320, 10 ** 9)):
+                L = [i for i in ids if a_ <= ((hit.get(i) or {}).get('t') or imap[i].get('bt') or 0) < z]
+                if L:
+                    bp.append(f'<h3>{nom}</h3><ol>' + ''.join(f'<li><a href="/items/{islug[i]}/">{e(imap[i]["n"])}</a> (~{max(1, round(((hit.get(i) or {}).get("t") or imap[i].get("bt") or 0) / 60))} min)</li>' for i in L) + '</ol>')
+        sub = [
+            ('builds', f'Builds de {nombre}: ruta de compra y orden de habilidades · Deadlock | DLK.GG',
+             f'Las builds más jugadas de {x["n"]} en Deadlock con su ruta de compra por etapa, el minuto de compra y winrate de cada item, y el orden de habilidades.',
+             [f'<h1>Builds de {e(nombre)}</h1>'] + ([f'<h2>Ruta de compra: {e(builds[0].get("n", ""))}</h2>'] + bp if builds else []) +
+             (['<h2>Builds más jugadas</h2><ol>' + ''.join(f'<li>{e(b.get("n", ""))} — {pct(b.get("w", 0), b.get("l", 0))} en {fmt_k(b.get("m", 0))} partidas</li>' for b in builds) + '</ol>'] if builds else [])),
+            ('jugadores', f'Mejores jugadores de {nombre} en Deadlock | DLK.GG',
+             f'Los mejores jugadores de {x["n"]} en cada región de Deadlock (Norteamérica, Sudamérica, Europa, Asia y Oceanía), con su rango, winrate y partidas.',
+             [f'<h1>Mejores jugadores de {e(nombre)}</h1>', f'<p>La tabla oficial de los mejores con {e(x["n"])} en cada región, con su rango actual y sus partidas con el héroe en los últimos 30 días.</p>']),
+            ('historia', f'Historia de {nombre} en Deadlock | DLK.GG',
+             (f'La historia oficial de {x["n"]} en Deadlock, en español: ' + (lore.get(str(x['id'])) or '')[:110].rsplit(' ', 1)[0] + '…') if lore.get(str(x['id'])) else f'La historia oficial de {x["n"]} en Deadlock, en español.',
+             [f'<h1>Historia de {e(nombre)}</h1>', f'<p>{e(lore.get(str(x["id"])) or "")}</p>']),
+        ]
+        for slug_t, tt, dd, pp in sub:
+            r2 = f'{ruta}{slug_t}/'
+            seo = bloque_seo(tt, dd, r2, img, jsonld=migas(('Inicio', '/'), ('Héroes', '/heroes/'), (x['n'], ruta), (tt.split(' · ')[0].split(' | ')[0], r2)))
+            escribir(r2, pagina(plantilla, seo, f'<p><a href="{ruta}">← {e(x["n"])}</a></p>' + tabs + ''.join(pp)), escritas)
 
     # ---------- items ----------
     for i in items:

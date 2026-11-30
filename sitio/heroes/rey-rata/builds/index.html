@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DLK.GG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--seo-->
+<title>Builds de Rey Rata (Rat King): ruta de compra y orden de habilidades · Deadlock | DLK.GG</title>
+<meta name="description" content="Las builds más jugadas de Rey Rata en Deadlock con su ruta de compra por etapa, el minuto de compra y winrate de cada item, y el orden de habilidades.">
+<link rel="canonical" href="https://dlk-gg.pages.dev/heroes/rey-rata/builds/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DLK.GG">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Builds de Rey Rata (Rat King): ruta de compra y orden de habilidades · Deadlock | DLK.GG">
+<meta property="og:description" content="Las builds más jugadas de Rey Rata en Deadlock con su ruta de compra por etapa, el minuto de compra y winrate de cada item, y el orden de habilidades.">
+<meta property="og:url" content="https://dlk-gg.pages.dev/heroes/rey-rata/builds/">
+<meta property="og:image" content="https://dlk-gg.pages.dev/assets/heroes/84-carta.webp">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0a0d0c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://dlk-gg.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Héroes", "item": "https://dlk-gg.pages.dev/heroes/"}, {"@type": "ListItem", "position": 3, "name": "Rey Rata", "item": "https://dlk-gg.pages.dev/heroes/rey-rata/"}, {"@type": "ListItem", "position": 4, "name": "Builds de Rey Rata (Rat King): ruta de compra y orden de habilidades", "item": "https://dlk-gg.pages.dev/heroes/rey-rata/builds/"}]}</script>
+<!--/seo-->
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 3L61 32L32 61L3 32Z%22 fill=%22%230d1211%22 stroke=%22%23c9a25b%22 stroke-width=%223%22/%3E%3Cpath d=%22M32 19L37 32L32 45L27 32Z%22 fill=%22%23c9a25b%22/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/app.css">
+
+<button class="skip" id="skip">Saltar al contenido</button>
+<div class="wrap">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#inicio" aria-label="DLK.GG, inicio"><span id="logo-h"></span><span class="wm"><span class="wmt">DLK<span>.GG</span></span><small id="stamp" class="live">Cargando datos…</small></span></a>
+      <nav class="tabs" aria-label="Secciones">
+        <a href="#items" data-tab="items">Items</a>
+        <a href="#heroes" data-tab="heroes">Héroes y builds</a>
+        <a href="#tier" data-tab="tier">Tier List</a>
+        <a href="#ranked" data-tab="ranked">Ranked</a>
+        <a href="#tracker" data-tab="tracker">Tracker</a>
+        <a href="#mapa" data-tab="mapa">Mapa</a>
+        <a href="#wiki" data-tab="wiki">Wiki</a>
+        <a href="#crear" data-tab="crear">Crear build</a>
+        <a href="#favoritos" data-tab="favoritos" class="favlink" aria-label="Favoritos" title="Favoritos">★</a>
+      </nav>
+    </div>
+  </header>
+  <nav class="bnav" aria-label="Secciones">
+    <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</a>
+    <a href="#heroes" data-tab="heroes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Héroes</a>
+    <a href="#tier" data-tab="tier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg>Tier</a>
+    <a href="#tracker" data-tab="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>Tracker</a>
+    <a href="#crear" data-tab="crear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8v8M8 12h8"/></svg>Crear</a>
+    <button type="button" id="bmore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
+  </nav>
+  <main id="app" tabindex="-1"><div class="loading">Cargando DLK.GG…</div><!--pre--><div class="pre"><p><a href="/heroes/rey-rata/">← Rey Rata</a></p><p><a href="/heroes/rey-rata/">Resumen</a> · <a href="/heroes/rey-rata/builds/">Builds</a> · <a href="/heroes/rey-rata/jugadores/">Mejores jugadores</a> · <a href="/heroes/rey-rata/historia/">Historia</a></p><h1>Builds de Rey Rata (Rat King)</h1><h2>Ruta de compra: SN|P3R : Rat-a-Tat ( Rat King Gun )</h2><h3>Línea (0 a 10 min)</h3><ol><li><a href="/items/balas-de-alta-velocidad/">Balas de alta velocidad</a> (~4 min)</li><li><a href="/items/balas-mata-monstruos/">Balas mata monstruos</a> (~5 min)</li><li><a href="/items/regeneracion-adicional/">Regeneración adicional</a> (~6 min)</li><li><a href="/items/vida-adicional/">Vida adicional</a> (~7 min)</li><li><a href="/items/balas-perforadoras/">Balas perforadoras</a> (~8 min)</li></ol><h3>Mitad (10 a 22 min)</h3><ol><li><a href="/items/artilleria-veloz/">Artillería veloz</a> (~12 min)</li><li><a href="/items/sacrificio-sectario/">Sacrificio sectario</a> (~13 min)</li><li><a href="/items/chaleco-de-batalla/">Chaleco de batalla</a> (~13 min)</li><li><a href="/items/cargador-titanico/">Cargador titánico</a> (~13 min)</li><li><a href="/items/velocidad-persistente/">Velocidad persistente</a> (~15 min)</li><li><a href="/items/fortificacion/">Fortificación</a> (~16 min)</li><li><a href="/items/botas-rapidas/">Botas rápidas</a> (~17 min)</li><li><a href="/items/devolver-fuego/">Devolver fuego</a> (~19 min)</li><li><a href="/items/encantamiento-balistico/">Encantamiento balístico</a> (~21 min)</li><li><a href="/items/fortificacion-creciente/">Fortificación creciente</a> (~22 min)</li></ol><h3>Final (22+ min)</h3><ol><li><a href="/items/trance-furioso/">Trance furioso</a> (~23 min)</li><li><a href="/items/frenetico/">Frenético</a> (~23 min)</li><li><a href="/items/expansion-superior/">Expansión superior</a> (~23 min)</li><li><a href="/items/tiempo-de-recarga-superior/">Tiempo de recarga superior</a> (~25 min)</li><li><a href="/items/aura-heroica/">Aura heroica</a> (~25 min)</li><li><a href="/items/duracion-superior/">Duración superior</a> (~26 min)</li><li><a href="/items/contrahechizo/">Contrahechizo</a> (~26 min)</li><li><a href="/items/resiliencia-espiritual/">Resiliencia espiritual</a> (~26 min)</li><li><a href="/items/disipador-de-magia/">Disipador de magia</a> (~28 min)</li><li><a href="/items/resiliencia-balistica/">Resiliencia balística</a> (~28 min)</li><li><a href="/items/piel-de-metal/">Piel de metal</a> (~30 min)</li><li><a href="/items/barrera-divina/">Barrera divina</a> (~31 min)</li><li><a href="/items/gigante/">Gigante</a> (~31 min)</li><li><a href="/items/balas-absorbentes/">Balas absorbentes</a> (~31 min)</li><li><a href="/items/chaleco-del-vidente/">Chaleco del vidente</a> (~32 min)</li><li><a href="/items/explosion-vampirica/">Explosión vampírica</a> (~33 min)</li><li><a href="/items/tiempo-de-recarga-trascendente/">Tiempo de recarga trascendente</a> (~33 min)</li><li><a href="/items/lanzahechizos/">Lanzahechizos</a> (~34 min)</li><li><a href="/items/armadura-plateada/">Armadura plateada</a> (~34 min)</li><li><a href="/items/silenciador/">Silenciador</a> (~34 min)</li><li><a href="/items/coloso/">Coloso</a> (~35 min)</li><li><a href="/items/cota-de-bruja/">Cota de bruja</a> (~35 min)</li><li><a href="/items/imparable/">Imparable</a> (~35 min)</li><li><a href="/items/indomable/">Indomable</a> (~36 min)</li><li><a href="/items/burlar-a-la-muerte/">Burlar a la muerte</a> (~36 min)</li><li><a href="/items/rompehechizos/">Rompehechizos</a> (~36 min)</li><li><a href="/items/inhibidor/">Inhibidor</a> (~36 min)</li><li><a href="/items/frenesi/">Frenesí</a> (~37 min)</li><li><a href="/items/perforador-de-armadura-pa-armor-piercer/">Perforador de armadura PA Armor Piercer</a> (~38 min)</li></ol><h2>Builds más jugadas</h2><ol><li>SN|P3R : Rat-a-Tat ( Rat King Gun ) — 56.2 % en 195 k partidas</li><li>RAT KING DEFINITIVE BUILD - deadlocked.gg — 54.4 % en 189 k partidas</li><li>RAT KING BANNER TANK [60% WR] [deadlocklabs.gg] — 53.6 % en 126 k partidas</li><li>NA #1 RAT KING - Shmuck — 55.7 % en 116 k partidas</li><li>ANGADXO RANK 50 ETERNUS RAT GOAT [Annotated] — 54.6 % en 88 k partidas</li></ol></div><!--/pre--></main>
+  <footer class="site-foot"><span>DLK.GG es un sitio de fans en español. No está afiliado con Valve ni con Deadlock.</span><span class="foot-links"><a href="#privacidad">Privacidad y aviso legal</a><span>Datos: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a></span></span></footer>
+</div>
+<div class="overlay" id="overlay" hidden><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle"></aside></div>
+
+<script src="/app.js"></script>

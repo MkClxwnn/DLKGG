@@ -84,7 +84,7 @@ def tiers(rows, K, bans=None):
         b = (bans or {}).get(r['hero_id'])
         out.append({'h': r['hero_id'], 'w': w, 'l': l, 'm': m, 'pr': m / total if total else 0, 'adj': (w + .5 * K) / (m + K) if m else .5,
                     'ban': (b['bans'] / b['matches']) if b and b.get('matches') else None,
-                    'k': r.get('total_kills', 0), 'de': r.get('total_deaths', 0), 'as': r.get('total_assists', 0)})
+                    'k': r.get('total_kills', 0), 'de': r.get('total_deaths', 0), 'as': r.get('total_assists', 0), 'dmg': r.get('total_player_damage', 0)})
     out.sort(key=lambda x: -x['adj'])
     cuts = [('S', .12), ('A', .34), ('B', .66), ('C', .88), ('D', 1.01)]
     for i, x in enumerate(out): x['t'] = next(t for t, c in cuts if (i + .5) / len(out) < c)
@@ -142,7 +142,7 @@ def heroes_tier():
     bans = {r['hero_id']: r for r in get('/analytics/hero-ban-stats', {'min_unix_timestamp': P})}
     for r in rows:
         h = HEROES.get(r['hero_id'])
-        if h: h.update(w=r['wins'], l=r['losses'], m=r['matches'], k=r.get('total_kills', 0), de=r.get('total_deaths', 0), **{'as': r.get('total_assists', 0)}, nw=r.get('total_net_worth', 0))
+        if h: h.update(w=r['wins'], l=r['losses'], m=r['matches'], k=r.get('total_kills', 0), de=r.get('total_deaths', 0), **{'as': r.get('total_assists', 0)}, nw=r.get('total_net_worth', 0), dmg=r.get('total_player_damage', 0))
     set_tier('all', tiers(rows, 3000, bans))
 
 
@@ -153,8 +153,8 @@ def por_rango():
         t = r['bucket'] // 10
         for k, _, lo, hi in BR:
             if lo <= t <= hi:
-                a = agg.setdefault(k, {}).setdefault(r['hero_id'], {'hero_id': r['hero_id'], 'wins': 0, 'losses': 0, 'matches': 0, 'total_kills': 0, 'total_deaths': 0, 'total_assists': 0})
-                for f in ('wins', 'losses', 'matches', 'total_kills', 'total_deaths', 'total_assists'): a[f] += r.get(f, 0)
+                a = agg.setdefault(k, {}).setdefault(r['hero_id'], {'hero_id': r['hero_id'], 'wins': 0, 'losses': 0, 'matches': 0, 'total_kills': 0, 'total_deaths': 0, 'total_assists': 0, 'total_player_damage': 0})
+                for f in ('wins', 'losses', 'matches', 'total_kills', 'total_deaths', 'total_assists', 'total_player_damage'): a[f] += r.get(f, 0) or 0
     for k, name, lo, hi in BR:
         if agg.get(k): set_tier(k, tiers(list(agg[k].values()), 1500), name=name, lo=lo, hi=hi)
     for hid, h in HEROES.items():
@@ -199,7 +199,7 @@ def items():
 def items_heroe():
     by = {}
     for r in get('/analytics/item-stats', {'bucket': 'hero', 'min_matches': 200, 'min_unix_timestamp': P}, timeout=180):
-        if r['item_id'] in ITEMS: by.setdefault(r['bucket'], []).append({'i': r['item_id'], 'w': r['wins'], 'l': r['losses'], 'm': r['matches']})
+        if r['item_id'] in ITEMS: by.setdefault(r['bucket'], []).append({'i': r['item_id'], 'w': r['wins'], 'l': r['losses'], 'm': r['matches'], 't': round(r.get('avg_buy_time_s') or 0)})
     for hid, h in HEROES.items():
         if hid in by:
             L = sorted(by[hid], key=lambda r: -r['m'])[:60]
