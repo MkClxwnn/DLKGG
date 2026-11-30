@@ -104,10 +104,14 @@ function openItem(id){
   const rows=[];for(const hr of HEROES){const r=hr.it.find(x=>x.i===id);if(r)rows.push({hr,...r});}
   const minM=Math.max(500,Math.min(5000,(i.m||0)/200));
   const best=rows.filter(r=>r.m>=minM).sort((a,b)=>wr(b.w,b.l)-wr(a.w,a.l)).slice(0,5);
-  const pop=rows.slice().sort((a,b)=>b.m-a.m).slice(0,5);
+  const pr=rows.filter(r=>r.hr.m>=1000).map(r=>({...r,pr:r.m/r.hr.m})).sort((a,b)=>b.pr-a.pr);
   const hl=(L,f)=>h("div",{class:"hlist"},L.map(r=>h("a",{href:"#h-"+r.hr.id,onclick:closeItem},h("span",null,r.hr.n),f(r))));
   if(best.length)d.append(h("div",{class:"dsec"},h("div",{class:"t"},"Mejor winrate con"),hl(best,r=>wrSpan(r.w,r.l))));
-  if(pop.length)d.append(h("div",{class:"dsec"},h("div",{class:"t"},"Más comprado por"),hl(pop,r=>h("span",{class:"num"},fmtK(r.m)+" compras"))));
+  if(pr.length){const box=h("div",{class:"prl"});let all=false;const mx=pr[0].pr;
+    const draw=()=>{box.replaceChildren(...pr.slice(0,all?pr.length:8).map(r=>h("a",{class:"pr-row",href:"#h-"+r.hr.id,onclick:closeItem},heroAv(r.hr,true),h("span",{class:"pr-n"},r.hr.n),
+      h("i",{class:"pr-bar"},h("i",{style:"width:"+Math.max(3,r.pr/mx*100)+"%"})),h("b",{class:"num"},pct(r.pr)),h("small",{class:"num"},wrSpan(r.w,r.l)))),
+      pr.length>8?h("button",{class:"btn sm",onclick:()=>{all=!all;draw();}},all?"Ver menos":"Ver los "+pr.length+" héroes"):"");};draw();
+    d.append(h("div",{class:"dsec"},h("div",{class:"t"},"Pick rate por héroe"),h("p",{class:"when",style:"margin:0 0 8px"},"% de las partidas de cada héroe en las que lo compran, con su winrate."),box));}
   $("#overlay").hidden=false;$(".x",d).focus();
 }
 function closeItem(why){$("#overlay").hidden=true;if(why!=="route"&&CUR.startsWith("i-")){CUR="items";history.replaceState(null,"","/items/");setMeta("items");}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();}

@@ -265,7 +265,7 @@ function tabBuilds(x,app){
   if(x.it.length){
     app.append(h("h3",{class:"sec-h"},"Items en "+x.n));
     app.append(h("p",{class:"sec-p"},"Winrate de los jugadores de "+x.n+" que compraron cada item, comparado con el winrate general del héroe ("+pct(wr(x.w,x.l))+"). Los items que se compran tarde suelen salir más altos porque aparecen en partidas largas que ya iban ganadas."));
-    const is=h("select",{id:"hisort"},...[["wr","Mejor winrate"],["m","Más comprados"]].map(([v,t])=>h("option",{value:v,selected:st.isort===v},t)));
+    const is=h("select",{id:"hisort"},...[["wr","Mejor winrate"],["m","Pick rate"]].map(([v,t])=>h("option",{value:v,selected:st.isort===v},t)));
     const tw=h("div",{class:"tablewrap"});
     is.onchange=()=>{st.isort=is.value;save();renderHeroItems(x,tw);};
     app.append(h("div",{class:"bhead"},h("label",{class:"sel",for:"hisort"},"Ordenar",is)),tw);
@@ -381,9 +381,9 @@ function renderHeroItems(x,tw){
   const minM=Math.max(300,x.m*0.01);
   let L=x.it.filter(r=>ITEMS.has(r.i)&&r.m>=minM);
   L.sort(st.isort==="m"?(a,b)=>b.m-a.m:(a,b)=>wr(b.w,b.l)-wr(a.w,a.l));L=L.slice(0,20);
-  tw.append(h("table",null,h("thead",null,h("tr",null,h("th",null,"Item"),h("th",null,"Tipo"),h("th",{class:"r"},"Compras"),h("th",{class:"r"},"Winrate"),h("th",{class:"r"},"vs. héroe"))),
+  tw.append(h("table",null,h("thead",null,h("tr",null,h("th",null,"Item"),h("th",null,"Tipo"),h("th",{class:"r",title:"% de las partidas de este héroe en las que se compra"},"Pick rate"),h("th",{class:"r"},"Winrate"),h("th",{class:"r"},"vs. héroe"))),
     h("tbody",null,L.map(r=>{const it=ITEMS.get(r.i);const d=wr(r.w,r.l)-hw;
       return h("tr",null,h("td",null,h("button",{class:"it-cell",onclick:()=>openItem(r.i)},icon(it),h("span",null,it.n))),
-        h("td",null,SLOT[it.slot]+" · Nv "+it.tier),h("td",{class:"r num"},fmtK(r.m)),h("td",{class:"r"},wrSpan(r.w,r.l)),
+        h("td",null,SLOT[it.slot]+" · Nv "+it.tier),h("td",{class:"r num"},pct(r.m/x.m),h("small",{class:"when",style:"display:block"},fmtK(r.m))),h("td",{class:"r"},wrSpan(r.w,r.l)),
         h("td",{class:"r num delta "+(d>=0?"up":"dn")},(d>=0?"+":"")+(d*100).toFixed(1)+" pts"));}))));
 }

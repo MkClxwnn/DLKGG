@@ -169,7 +169,7 @@ function guideBox(x){
   const mu=matchups(x.co,hw);
   if(mu.worst.length)pts.push(["Le cuesta contra",[joinNodes(mu.worst.slice(0,2).map(r=>heroLink(r.id))," y "),". Evita pelear de frente contra ellos."]]);
   if(mu.best.length)pts.push(["Le gana a",[joinNodes(mu.best.slice(0,2).map(r=>heroLink(r.id))," y "),"."]]);
-  const sy=matchups(x.sy,hw);if(sy.best.length)pts.push(["Mejor compañero",[heroLink(sy.best[0].id)," (ganan juntos el "+pct(sy.best[0].r)+")."]]);
+  const sy=synergies(x);if(sy.best.length&&sy.best[0].d>0)pts.push(["Mejor compañero",[heroLink(sy.best[0].id)," (ganan juntos el "+pct(sy.best[0].r)+", "+sgn(sy.best[0].d)+" por encima de lo esperado)."]]);
   if(x.rk&&META.br){const rs=x.rk.map(([w,l])=>wr(w,l));const bi=rs.indexOf(Math.max(...rs));pts.push(["Donde mejor rinde",["En "+META.br[bi][1]+" ("+pct(rs[bi])+")."]]);}
   if(!pts.length)return null;
   return h("section",{class:"guide frame"},
@@ -184,15 +184,20 @@ function perfSection(x){
         h("p",{class:"note"},"Las líneas punteadas marcan parches grandes. Pasa el mouse o toca la gráfica para ver cada semana.")),
       h("div",{class:"card"},h("div",{class:"cap2"},"Winrate por rango · parche actual"),rankBars(x))));
 }
+// sinergia: cuánto ganan juntos por encima de lo esperado por el winrate de cada uno (modelo aditivo)
+function synergies(x){const hw=wr(x.w,x.l);
+  const rows=(x.sy||[]).filter(r=>r[2]>=1500&&HMAP.has(r[0])).map(r=>{const p=HMAP.get(r[0]);const exp=Math.min(.95,Math.max(.05,hw+wr(p.w,p.l)-.5));
+    const a=adjWR(r[1],r[2],exp,1500);return {id:r[0],w:r[1],m:r[2],r:r[1]/r[2],exp,d:a-exp,x:r};});
+  rows.sort((a,b)=>b.d-a.d);return {best:rows.slice(0,5),worst:rows.slice(-5).reverse(),all:rows};}
 function muList(L,hw,title,cls){
   return h("div",{class:"mul "+cls},h("div",{class:"cap2"},title),
-    L.length?h("ol",null,L.map(r=>h("li",null,heroLink(r.id),h("span",{class:"mu-v"},wrSpan(r.w,r.m-r.w),h("small",{class:"num"},sgn(r.r-hw))),h("span",{class:"mu-m num when"},fmtK(r.m))))):h("div",{class:"when"},"Sin datos suficientes."));
+    L.length?h("ol",null,L.map(r=>h("li",null,heroLink(r.id),h("span",{class:"mu-v"},wrSpan(r.w,r.m-r.w),h("small",{class:"num",title:r.exp!=null?"Esperado juntos: "+pct(r.exp):null},sgn(r.d!=null?r.d:r.r-hw))),h("span",{class:"mu-m num when"},fmtK(r.m))))):h("div",{class:"when"},"Sin datos suficientes."));
 }
 function matchupSection(x){
-  const hw=wr(x.w,x.l);const co=matchups(x.co,hw),sy=matchups(x.sy,hw);
+  const hw=wr(x.w,x.l);const co=matchups(x.co,hw),sy=synergies(x);
   if(!co.all.length&&!sy.all.length)return null;
   return h("section",null,h("h3",{class:"sec-h"},"Counters y sinergias"),
-    h("p",{class:"sec-p"},"Winrate de "+x.n+" según quién juega en el otro equipo y en el suyo, desde el parche actual. Los puntos comparan contra su winrate general ("+pct(hw)+")."),
+    h("p",{class:"sec-p"},"Winrate de "+x.n+" según quién juega en el otro equipo y en el suyo, desde el parche actual. En rivales, los puntos comparan contra su winrate general ("+pct(hw)+"). En compañeros miden la sinergia: cuánto ganan juntos por encima de lo esperado por el winrate de cada uno, así un héroe fuerte no sale arriba solo por ser fuerte."),
     h("div",{class:"mugrid"},
       h("div",{class:"card"},h("h4",{class:"c4"},"Contra quién"),h("div",{class:"mu2"},muList(co.best,hw,"Le gana a","up"),muList(co.worst,hw,"Le cuesta contra","dn"))),
       h("div",{class:"card"},h("h4",{class:"c4"},"Con quién"),h("div",{class:"mu2"},muList(sy.best,hw,"Combina mejor con","up"),muList(sy.worst,hw,"Combina peor con","dn")))));
