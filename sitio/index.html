@@ -1297,12 +1297,10 @@ function buildMap(holder){
   function drawLanes(lines){
     const NS="http://www.w3.org/2000/svg";
     const pts=ln=>ln.p.map(p=>(p[0]*1000).toFixed(1)+","+(p[1]*1000).toFixed(1)).join(" ");
-    for(const ln of lines){const nm=LANE_N[(ln.c||"").toLowerCase()]||"";
+    for(const ln of lines){
       for(const [w,o] of [[18,".22"],[5,".95"]]){const pl=document.createElementNS(NS,"polyline");pl.setAttribute("points",pts(ln));pl.setAttribute("fill","none");pl.setAttribute("stroke",ln.c);
         pl.setAttribute("stroke-width",String(w));pl.setAttribute("stroke-linecap","round");pl.setAttribute("stroke-linejoin","round");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("opacity",o);svg.appendChild(pl);}
-      if(!nm)continue;
-      for(const f of [0.2,0.8]){const q=ln.p[Math.round(f*(ln.p.length-1))];
-        marks.append(h("span",{class:"lanelab",style:`left:${q[0]*100}%;top:${q[1]*100}%;--lc:${ln.c}`,"aria-hidden":"true"},"Línea "+nm));}}
+    }
   }
   // layers panel
   const groups=[...new Set(L.map(x=>x.g))];
