@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- ROUTER ---------- */
 // Real paths for every view; old #hash links keep working and are rewritten to the path.
-const SECP={inicio:"/",wiki:"/wiki/",items:"/items/",heroes:"/heroes/",tier:"/tier-list/",ranked:"/ranked/",tracker:"/tracker/",mapa:"/mapa/",crear:"/crear-build/",builds:"/builds/",draft:"/draft/",crosshair:"/crosshair/",favoritos:"/favoritos/",privacidad:"/privacidad/"};
+const SECP={inicio:"/",wiki:"/wiki/",items:"/items/",heroes:"/heroes/",tier:"/tier-list/",ranked:"/ranked/",tracker:"/tracker/",mapa:"/mapa/",crear:"/crear-build/",builds:"/builds/",draft:"/draft/",favoritos:"/favoritos/",privacidad:"/privacidad/"};
 const PSEC=Object.fromEntries(Object.entries(SECP).map(([k,v])=>[v,k]));
 function slugify(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 function buildSlugs(){
@@ -10,7 +10,7 @@ function buildSlugs(){
   const usedI=new Set();
   for(const i of [...ITEMS.values()].sort((a,b)=>a.id-b.id)){let k=slugify(i.n)||String(i.id);if(usedI.has(k))k+="-"+i.id;usedI.add(k);ISLUG.set(i.id,k);SLUGI.set(k,i.id);}
 }
-function isRoute(r){return /^(inicio|wiki|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad|builds|draft|crosshair)$|^[hip]-\d+$|^h-\d+-(builds|jugadores|historia)$|^m-\d+(-\d+)?$|^crear-.|^w-[a-z0-9-]+$/.test(r);}
+function isRoute(r){return /^(inicio|wiki|items|heroes|tier|ranked|tracker|mapa|crear|favoritos|privacidad|builds|draft)$|^[hip]-\d+$|^h-\d+-(builds|jugadores|historia)$|^m-\d+(-\d+)?$|^crear-.|^w-[a-z0-9-]+$/.test(r);}
 function pathOf(r){
   if(SECP[r])return SECP[r];
   {const mm=r.match(/^h-(\d+)(?:-(builds|jugadores|historia))?$/);if(mm){const k=HSLUG.get(+mm[1]);return k?"/heroes/"+k+"/"+(mm[2]?mm[2]+"/":""):null;}}
@@ -47,7 +47,6 @@ const SEC_META={
   crear:["Crear build de Deadlock: arma y comparte la tuya | DLK.GG","Arma tu build de Deadlock con la tienda completa, mira su costo y su winrate, y compártela con un link."],
   builds:["Builds de Deadlock: comunidad, pros y las tuyas | DLK.GG","Biblioteca de builds de Deadlock en español: las más populares de la comunidad, lo que compran los mejores jugadores de cada región y tus builds guardadas."],
   draft:["Draft de Deadlock: arma los equipos y mira la ventaja | DLK.GG","Herramienta de draft para Deadlock: elige los 12 héroes y mira qué equipo tiene ventaja por fuerza, sinergia y counters, con sugerencias de a quién elegir."],
-  crosshair:["Crosshair de Deadlock: generador con comandos de consola | DLK.GG","Diseña tu mira de Deadlock con vista previa y copia los comandos de consola para pegarlos en el juego."],
   favoritos:["Tus favoritos | DLK.GG",SITE_D],
   privacidad:["Privacidad y aviso legal | DLK.GG",SITE_D],
   wiki:["Wiki de Deadlock en español: guías y mecánicas | DLK.GG","Guías de Deadlock en español: almas, niveles, tienda, líneas, campamentos, jefe central, objetivos y glosario, con datos del parche actual."]};
@@ -79,12 +78,12 @@ function route(){
   CUR=hs;
   $("#app").style.removeProperty("--hc");
   closeSheet();itip.hidden=true;
-  const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":hs.startsWith("w-")?"wiki":["tier","ranked","mapa","items","tracker","favoritos","privacidad","wiki","builds","draft","crosshair"].includes(hs)?hs:"inicio";
+  const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":hs.startsWith("w-")?"wiki":["tier","ranked","mapa","items","tracker","favoritos","privacidad","wiki","builds","draft"].includes(hs)?hs:"inicio";
   document.querySelectorAll("nav.tabs a,nav.bnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   if(!DATA)return;
   {const ap=$("#app");ap.classList.remove("pg-in");void ap.offsetWidth;ap.classList.add("pg-in");}
   setMeta(hs);
-  if(hs.startsWith("m-")){const [mid,hid]=hs.slice(2).split("-");viewMatch(+mid,+hid||0);}else if(hs.startsWith("crear")){const c=hs.slice(6);if(c){const p=parseCode(decodeURIComponent(c));if(p){st.plan=p;save();}}viewPlanner();window.scrollTo(0,0);}else if(hs==="favoritos")viewFavs();else if(hs==="wiki")viewWiki();else if(hs.startsWith("w-"))viewWikiArt(hs.slice(2));else if(hs==="privacidad")viewPrivacy();else if(hs==="builds")viewBuilds();else if(hs==="draft")viewDraft();else if(hs==="crosshair")viewCrosshair();
+  if(hs.startsWith("m-")){const [mid,hid]=hs.slice(2).split("-");viewMatch(+mid,+hid||0);}else if(hs.startsWith("crear")){const c=hs.slice(6);if(c){const p=parseCode(decodeURIComponent(c));if(p){st.plan=p;save();}}viewPlanner();window.scrollTo(0,0);}else if(hs==="favoritos")viewFavs();else if(hs==="wiki")viewWiki();else if(hs.startsWith("w-"))viewWikiArt(hs.slice(2));else if(hs==="privacidad")viewPrivacy();else if(hs==="builds")viewBuilds();else if(hs==="draft")viewDraft();
   else if(hs.startsWith("i-")){viewItems();const id=+hs.slice(2);if(ITEMS.has(id))openItem(id);}
   else if(hs.startsWith("h-")){const mm=hs.match(/^h-(\d+)(?:-(\w+))?$/)||[];viewHero(+mm[1],mm[2]||"");}else if(hs==="heroes")viewHeroes();else if(hs==="tier")viewTier();else if(hs==="ranked")viewRanked();else if(hs==="mapa")viewMap();else if(hs==="tracker"){st.tp=null;viewTracker();}else if(hs.startsWith("p-")){st.tp=+hs.slice(2);viewTracker();}else if(hs==="items")viewItems();else viewHome();
 }

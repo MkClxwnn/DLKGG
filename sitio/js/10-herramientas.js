@@ -27,14 +27,25 @@ function libCard(b,idx){const x=HMAP.get(b.h);if(!x)return null;
     h("span",{class:"chev","aria-hidden":"true"},"▸"));
   card.append(btn,det);return card;}
 
-function heroSelect(val,withAll,on){const L=HEROES.slice().sort((a,b)=>a.n.localeCompare(b.n,"es"));
-  const s=h("select",{"aria-label":"Héroe"},withAll?h("option",{value:"0",selected:!val},"Todos los héroes"):null,L.map(x=>h("option",{value:x.id,selected:x.id===val},x.n)));
-  s.onchange=()=>on(+s.value);return s;}
+// selector de héroe con retratos y buscador
+function heroPicker(val,withAll,on){
+  const L=HEROES.slice().sort((a,b)=>a.n.localeCompare(b.n,"es"));let cur=val;
+  const set=id=>{cur=id;box.querySelectorAll("[data-h]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===cur)));lab.textContent=cur?HMAP.get(cur).n:"Todos los héroes";on(id);};
+  const q=h("input",{type:"search",class:"hp-q",placeholder:"Buscar héroe…","aria-label":"Buscar héroe"});
+  const all=withAll?h("button",{class:"hp-all","data-h":"0","aria-pressed":String(!cur),onclick:()=>set(0)},"Todos"):null;
+  const grid=h("div",{class:"hp-grid",role:"group","aria-label":"Héroes"},L.map(x=>h("button",{class:"hp-h","data-h":x.id,"aria-pressed":String(x.id===cur),title:x.n,"aria-label":x.n,
+    style:x.col?"--hc:"+x.col:null,onclick:()=>set(x.id)},x.img?h("img",{src:x.img,alt:"",loading:"lazy"}):x.n.slice(0,2))));
+  q.oninput=()=>{const t=norm(q.value);grid.querySelectorAll(".hp-h").forEach(b=>{b.hidden=!!t&&!HMAP.get(+b.dataset.h)._n.includes(t);});};
+  q.onkeydown=e=>{if(e.key==="Enter"){const b=grid.querySelector(".hp-h:not([hidden])");if(b)b.click();}};
+  const lab=h("span",{class:"hp-lab"},cur?HMAP.get(cur).n:"Todos los héroes");
+  const box=h("div",{class:"hpick"},h("div",{class:"hp-top"},q,all,h("span",{class:"hp-sel"},"Mostrando: ",lab)),grid);
+  return box;}
 
 function viewBuilds(){
   const app=$("#app");app.replaceChildren();
-  app.append(h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":"Biblioteca"},"Builds de Deadlock"),
-    h("p",null,"Las builds publicadas en el juego por la comunidad, lo que compran ahorita los mejores jugadores de cada región y las builds que tú armaste o guardaste."))));
+  app.append(h("div",{class:"intro bl-intro"},h("div",null,h("h1",{"data-eyebrow":"Biblioteca"},"Builds de Deadlock"),
+    h("p",null,"Las builds publicadas en el juego por la comunidad, lo que compran ahorita los mejores jugadores de cada región y las builds que tú armaste o guardaste. Elige un héroe o búscalo por nombre.")),
+    st.bt!=="pro"?h("button",{class:"bl-pro",onclick:()=>{st.bt="pro";save();viewBuilds();}},h("span",{class:"bl-pro-i","aria-hidden":"true"},h("i",null,"★")),h("span",null,h("b",null,"Builds de pros"),h("small",null,"Lo que compran los mejores"))):null));
   const T=[["com","Comunidad"],["pro","Pros"],["mis","Mis builds"]];
   const tabs=h("div",{class:"seg",role:"group","aria-label":"Tipo de builds"},T.map(([k,t])=>h("button",{"aria-pressed":String(st.bt===k),onclick:()=>{st.bt=k;save();viewBuilds();}},t)));
   const body=h("div",{class:"blib"});app.append(tabs,body);
@@ -48,7 +59,7 @@ function libCommunity(body){
   const srch=h("input",{type:"search",placeholder:"Buscar por nombre de la build…","aria-label":"Buscar build"});
   sort.onchange=()=>{st.bsc=sort.value;save();load(true);};lang.onchange=()=>{st.blang=lang.value;save();load(true);};
   let tm;srch.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{q=srch.value.trim();load(true);},450);};
-  body.append(h("div",{class:"filters"},h("label",{class:"sel"},"Héroe",heroSelect(st.bh,true,v=>{st.bh=v;save();load(true);})),h("label",{class:"sel"},"Ordenar",sort),h("label",{class:"sel"},"Idioma",lang),srch),list,more,
+  body.append(heroPicker(st.bh,true,v=>{st.bh=v;save();load(true);}),h("div",{class:"filters"},h("label",{class:"sel"},"Ordenar",sort),h("label",{class:"sel"},"Idioma",lang),srch),list,more,
     h("p",{class:"note"},"En vivo desde las builds publicadas en el juego (vía deadlock-api.com). Copia el ID de la build y búscalo en la pestaña de builds del juego."));
   async function load(reset){const my=++tok;if(reset){start=0;list.replaceChildren(h("div",{class:"loading",style:"padding:30px 0"},"Cargando builds…"));}
     more.replaceChildren();
@@ -80,7 +91,7 @@ function libPros(body){
   if(!HMAP.has(st.bh))st.bh=(TIER.all&&TIER.all.rows&&TIER.all.rows[0]&&TIER.all.rows[0].h)||HEROES[0].id;
   const box=h("div");let tok=0;
   const regs=h("div",{class:"seg",role:"group","aria-label":"Región"},Object.keys(REGN).map(r=>h("button",{"aria-pressed":String(st.bpreg===r),onclick:e=>{st.bpreg=r;save();regs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));load();}},REGN[r])));
-  body.append(h("div",{class:"filters"},h("label",{class:"sel"},"Héroe",heroSelect(st.bh,false,v=>{st.bh=v;save();load();})),regs),box,
+  body.append(heroPicker(st.bh,false,v=>{st.bh=v;save();load();}),h("div",{class:"filters"},regs),box,
     h("p",{class:"note"},"Los jugadores del top 20 de cada héroe en la tabla oficial de la región y sus partidas de las últimas 3 semanas con ese héroe. Items finales en el orden en que los compraron (sin los que vendieron)."));
   async function load(){const my=++tok;const x=HMAP.get(st.bh);
     box.replaceChildren(h("div",{class:"loading",style:"padding:30px 0"},"Buscando las partidas de los mejores "+x.n+" de "+REGN[st.bpreg]+"…"));
@@ -185,49 +196,4 @@ function draftPick(k){
   const draw=()=>{const t=norm(q.value);grid.replaceChildren(...HEROES.slice().sort((a,b)=>a.n.localeCompare(b.n,"es")).filter(x=>!t||x._n.includes(t)).map(x=>
     h("button",{class:"dr-ph",disabled:taken.has(x.id),onclick:()=>{st.dr[k].push(x.id);save();closeSheet();viewDraft();}},heroAv(x),h("span",null,x.n))));};
   q.oninput=draw;draw();openSheet("Elegir héroe · "+(k==="a"?"La Mano Ámbar":"La Llama Zafiro"),h("div",null,q,grid));setTimeout(()=>q.focus(),50);
-}
-
-/* ---------- CROSSHAIR: generador con vista previa y comandos de consola ---------- */
-const CX_DEF={r:255,g:255,b:255,gap:4,h:10,w:2,po:1,bo:true,dop:1,doo:1};
-const CX_PRE=[["Clásico",{r:255,g:255,b:255,gap:4,h:10,w:2,po:1,bo:true,dop:1,doo:1}],["Cruz fina verde",{r:0,g:255,b:120,gap:3,h:8,w:2,po:1,bo:true,dop:0,doo:0}],
-  ["Solo punto",{r:255,g:255,b:0,gap:0,h:0,w:0,po:0,bo:true,dop:1,doo:1}],["Grande cian",{r:0,g:230,b:255,gap:8,h:16,w:4,po:.9,bo:true,dop:1,doo:.6}],["Rosa sin contorno",{r:255,g:80,b:200,gap:5,h:12,w:2,po:1,bo:false,dop:1,doo:0}]];
-if(!st.cx||typeof st.cx!=="object")st.cx={...CX_DEF};
-const n2=v=>String(Math.round(v*100)/100);
-function cxLines(c){return ["citadel_crosshair_color_r "+c.r,"citadel_crosshair_color_g "+c.g,"citadel_crosshair_color_b "+c.b,"citadel_crosshair_pip_gap "+c.gap,"citadel_crosshair_pip_height "+c.h,
-  "citadel_crosshair_pip_width "+c.w,"citadel_crosshair_pip_opacity "+n2(c.po),"citadel_crosshair_pip_border "+(c.bo?"true":"false"),"citadel_crosshair_dot_opacity "+n2(c.dop),"citadel_crosshair_dot_outline_opacity "+n2(c.doo)];}
-function cxDraw(cv,c,bg){const S=4,W=cv.width,H=cv.height,cx=W/2,cy=H/2,x=cv.getContext("2d");
-  const BG={oscuro:["#1d2321","#0d1110"],claro:["#c9d3cf","#8f9c96"],cielo:["#7fb4d8","#d9c08a"]}[bg]||["#1d2321","#0d1110"];
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,BG[0]);g.addColorStop(1,BG[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-  const col=`rgb(${c.r},${c.g},${c.b})`;const rect=(rx,ry,rw,rh,al)=>{if(rw<=0||rh<=0||al<=0)return;x.globalAlpha=al;
-    if(c.bo){x.fillStyle="#000";x.fillRect(rx-S,ry-S,rw+2*S,rh+2*S);}x.fillStyle=col;x.fillRect(rx,ry,rw,rh);x.globalAlpha=1;};
-  const w=c.w*S,len=c.h*S,gp=c.gap*S;
-  rect(cx-w/2,cy-gp-len,w,len,c.po);rect(cx-w/2,cy+gp,w,len,c.po);rect(cx-gp-len,cy-w/2,len,w,c.po);rect(cx+gp,cy-w/2,len,w,c.po);
-  const d=2*S;if(c.doo>0){x.globalAlpha=c.doo;x.fillStyle="#000";x.fillRect(cx-d/2-S,cy-d/2-S,d+2*S,d+2*S);x.globalAlpha=1;}
-  if(c.dop>0){x.globalAlpha=c.dop;x.fillStyle=col;x.fillRect(cx-d/2,cy-d/2,d,d);x.globalAlpha=1;}}
-function viewCrosshair(){
-  const app=$("#app");app.replaceChildren();const c=st.cx;let bg=st.cxbg||"oscuro";
-  app.append(h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":"Herramienta"},"Crosshair"),
-    h("p",null,"Diseña tu mira de Deadlock, mira cómo se ve y copia los comandos para pegarlos en la consola del juego."))));
-  const cv=h("canvas",{width:360,height:360,class:"cx-cv","aria-label":"Vista previa de la mira"});
-  const out=h("pre",{class:"cx-out"});
-  const upd=()=>{cxDraw(cv,c,bg);out.textContent=cxLines(c).join("\n");save();};
-  const sl=(k,l,min,max,step,hint)=>{const val=h("b",{class:"num"},n2(c[k]));const i=h("input",{type:"range",min,max,step,value:c[k],"aria-label":l});
-    i.oninput=()=>{c[k]=+i.value;val.textContent=n2(c[k]);upd();};return h("label",{class:"cx-sl"},h("span",null,l,hint?h("small",{class:"when"}," "+hint):null),i,val);};
-  const hex="#"+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,"0")).join("");
-  const colI=h("input",{type:"color",value:hex,"aria-label":"Color"});colI.oninput=()=>{const v=colI.value;c.r=parseInt(v.slice(1,3),16);c.g=parseInt(v.slice(3,5),16);c.b=parseInt(v.slice(5,7),16);upd();};
-  const bord=h("input",{type:"checkbox",checked:c.bo});bord.onchange=()=>{c.bo=bord.checked;upd();};
-  const bgs=h("div",{class:"seg",role:"group","aria-label":"Fondo"},[["oscuro","Oscuro"],["claro","Claro"],["cielo","Cielo"]].map(([k,t])=>h("button",{"aria-pressed":String(bg===k),onclick:e=>{bg=k;st.cxbg=k;bgs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));upd();}},t)));
-  const pre=h("div",{class:"cx-pre"},CX_PRE.map(([t,v])=>h("button",{class:"btn sm",onclick:()=>{Object.assign(c,v);save();viewCrosshair();}},t)));
-  app.append(h("div",{class:"cx"},
-    h("div",{class:"card cx-left"},cv,bgs,h("p",{class:"note"},"Vista aproximada: en el juego el tamaño exacto depende de tu resolución.")),
-    h("div",{class:"card cx-right"},h("h3",{class:"sec-h",style:"margin-top:0"},"Ajustes"),pre,
-      h("label",{class:"cx-sl"},h("span",null,"Color"),colI,h("b",null,"")),
-      sl("gap","Separación del centro",-10,30,1,"(negativo la cierra)"),sl("h","Largo de las líneas",0,40,1),sl("w","Grosor de las líneas",0,12,1,"(mejor en par)"),
-      sl("po","Opacidad de las líneas",0,1,.05),h("label",{class:"chk"},bord,"Contorno negro en las líneas"),sl("dop","Opacidad del punto",0,1,.05),sl("doo","Opacidad del contorno del punto",0,1,.05))),
-    h("section",{class:"card"},h("h3",{class:"sec-h",style:"margin-top:0"},"Comandos para la consola"),out,
-      h("div",{class:"bact"},h("button",{class:"btn primary",onclick:()=>copyText(cxLines(c).join("; "),"Comandos copiados. Pégalos en la consola del juego")},"Copiar en una línea"),
-        h("button",{class:"btn",onclick:()=>copyText(cxLines(c).join("\n"),"Comandos copiados")},"Copiar línea por línea"),
-        h("button",{class:"btn ghost",onclick:()=>{Object.assign(c,CX_DEF);save();viewCrosshair();}},"Restablecer")),
-      h("ol",{class:"cx-how"},h("li",null,"En Deadlock, activa la consola de desarrollador en las opciones del juego."),h("li",null,"Ábrela con F7 dentro del juego."),h("li",null,"Pega la línea y presiona Enter. Si algo no cambia, pega los comandos uno por uno."))));
-  upd();
 }

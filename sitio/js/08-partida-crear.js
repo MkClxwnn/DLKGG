@@ -247,6 +247,6 @@ if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWo
 
 /* ---------- mobile "more" sheet ---------- */
 function moreSheet(){
-  const L=[["#items","Items"],["#builds","Builds"],["#draft","Draft"],["#crosshair","Crosshair"],["#ranked","Ranked"],["#mapa","Mapa"],["#wiki","Wiki"],["#favoritos","Favoritos"],["#privacidad","Privacidad"]];
+  const L=[["#items","Items"],["#builds","Builds"],["#draft","Draft"],["#ranked","Ranked"],["#mapa","Mapa"],["#wiki","Wiki"],["#favoritos","Favoritos"],["#privacidad","Privacidad"]];
   openSheet("Más secciones",h("div",{class:"morel"},L.map(([href,t])=>h("a",{href,onclick:closeSheet},t)),canInstall()?h("button",{class:"btn primary",style:"margin-top:10px",onclick:()=>{closeSheet();doInstall();}},"Instalar app"):null));
 }
