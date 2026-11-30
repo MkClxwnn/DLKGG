@@ -1,0 +1,60 @@
+name: Actualizar datos
+
+# Cada 3 horas baja los datos nuevos de deadlock-api.com y los guarda en sitio/.
+# Cloudflare Pages publica la página sola con cada cambio: unas 240 publicaciones al mes,
+# por debajo del límite gratuito de 500.
+# A las 09:xx UTC (02:xx en Sonora) corre el modo "diario", que además baja builds,
+# partidas recientes, partidas completas e items según el minuto.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'ligero = rápido (1 min) · diario = completo (unos 10 min)'
+        type: choice
+        options: [ligero, diario]
+        default: ligero
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Elegir modo
+        id: modo
+        env:
+          MODO_MANUAL: ${{ inputs.modo }}
+        run: |
+          if [ -n "$MODO_MANUAL" ]; then m="$MODO_MANUAL"
+          elif [ "$(date -u +%H)" = "09" ] || [ "$(date -u +%H)" = "10" ]; then m=diario
+          else m=ligero; fi
+          echo "modo=$m" >> "$GITHUB_OUTPUT"
+          echo "Modo: $m"
+
+      - name: Actualizar datos
+        run: python scripts/actualizar.py --modo "${{ steps.modo.outputs.modo }}"
+
+      - name: Guardar y publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add sitio
+          if git diff --cached --quiet; then echo "Sin cambios en los datos"; exit 0; fi
+          git commit -q -m "Datos actualizados $(date -u '+%Y-%m-%d %H:%M') UTC (${{ steps.modo.outputs.modo }})"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

@@ -1003,7 +1003,7 @@ function viewHero(id){
       h("div",{class:"tags"},x.tags.map(t=>h("span",null,t))),
       h("div",{class:"statrow"},
         h("div",null,h("div",{class:"k"},"Winrate"),h("div",{class:"v",style:`color:var(${wr(x.w,x.l)>=.5?"--win":"--loss"})`},pct(wr(x.w,x.l)))),
-        h("div",null,h("div",{class:"k"},"Partidas (30 días)"),h("div",{class:"v"},fmtK(x.m))),
+        h("div",null,h("div",{class:"k"},"Partidas en el parche"),h("div",{class:"v"},fmtK(x.m))),
         h("div",null,h("div",{class:"k"},"K / M / A por partida"),h("div",{class:"v"},x.m?[x.k,x.de,x.as].map(v=>(v/x.m).toFixed(1)).join(" / "):"—")),
         h("div",null,h("div",{class:"k"},"Almas promedio"),h("div",{class:"v"},x.m?fmtK(x.nw/x.m):"—"))))));
   {const g=guideBox(x);if(g)app.append(g);}
@@ -1521,7 +1521,7 @@ function viewRanked(){
       h("td",{class:"hhc"},h("div",{class:"hh"},e.h.map(id=>{const x=HMAP.get(id);return x?h("a",{href:"#h-"+id,title:x.n,"aria-label":x.n},heroAv(x,true)):null;}))))))));
     if(!box.querySelector("tr"))box.append(h("div",{class:"empty"},"Nadie del top 100 coincide con ese nombre."));};
   fq.oninput=()=>{st.lq=fq.value;draw();};
-  right.append(fq,box,h("p",{class:"note"},"Los íconos son los héroes que más juega cada jugador. Valve actualiza la tabla cada hora; esta es una foto del "+date(META.gen)+"."));
+  right.append(fq,box,h("p",{class:"note"},"Los íconos son los héroes que más juega cada jugador. Se actualiza cada 3 horas; última vez: "+dtm(META.gen)+"."));
   draw();
 }
 function renderPro(){
@@ -2005,7 +2005,7 @@ function homeNew(){
     ["Favoritos","#favoritos","Guarda tus héroes y builds con ★ para tenerlos siempre a la mano.","06"]];
   return h("section",{class:"home-sec"},h("h2",null,"Nuevo en esta versión"),
     h("div",{class:"newgrid"},N.map(([t,href,d,n])=>h("a",{class:"newc",href},h("span",{class:"nn num"},n),h("span",null,h("b",null,t),h("span",{class:"nd"},d))))),
-    h("p",{class:"note"},"Vista previa: los datos son una foto del "+date(META.gen)+". Con servidor propio se actualizarían solos cada hora y el Tracker buscaría a cualquier jugador al momento."));
+    h("p",{class:"note"},"Los datos se actualizan solos cada 3 horas desde deadlock-api.com (última vez: "+dtm(META.gen)+"). El Tracker por ahora incluye a los mejores jugadores de cada región."));
 }
 function homeFavs(){
   const fh=st.fav.h.map(id=>HMAP.get(id)).filter(Boolean);
@@ -2064,7 +2064,7 @@ fetch("core.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}
   DATA=rows;
   for(const r of rows){if(r.rt==="meta")META=r;else if(r.rt==="hero"){r._n=norm(r.n+" "+r.tags.join(" ")+" "+(r.type||""));HEROES.push(r);HMAP.set(r.id,r);}else if(r.rt==="item"){r._t=itemText(r);ITEMS.set(r.id,r);}
     else if(r.rt==="tier")TIER[r.mode]=r;else if(r.rt==="lb")LB[r.reg]=r.top;else if(r.rt==="hlb")HLB.set(r.reg+"-"+r.h,r);else if(r.rt==="rank")RANKS.set(r.tier,r);}
-  $("#stamp").textContent="Al día · "+date(META.gen);$("#stamp").title="Datos del "+date(META.gen)+". Con servidor propio se actualizarían solos cada hora.";
+  $("#stamp").textContent="Al día · "+dtm(META.gen);$("#stamp").title="Datos del "+dtm(META.gen)+". Se actualizan solos cada 3 horas.";
   route();
 }).catch(e=>{$("#app").replaceChildren(h("div",{class:"empty",style:"margin-top:40px"},"No se pudieron cargar los datos ("+e.message+"). Recarga la página para intentar de nuevo."));});
 })();
