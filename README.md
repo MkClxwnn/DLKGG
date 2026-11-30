@@ -45,6 +45,10 @@ Cada héroe, item y sección tiene su propia dirección, por ejemplo `/heroes/si
 
 Los links viejos con `#` (por ejemplo `/#h-6`) siguen funcionando y se cambian solos a la dirección nueva.
 
+## App instalable
+
+DLK.GG se puede instalar como app en el celular o la computadora (`sitio/manifest.webmanifest`, íconos en `sitio/icons/`). `sitio/sw.js` guarda una copia de lo que se visita para que abra sin internet; con internet siempre pide lo más nuevo. Las imágenes se guardan sin volver a pedirlas: si cambias una imagen que ya existía (por ejemplo el mapa), sube el número de `VERSION` en `sitio/sw.js` para que se renueve.
+
 ## Fuente
 
 Los datos son de deadlock-api.com. DLK.GG no está afiliado con Valve. Deadlock y sus imágenes son propiedad de Valve Corporation.

@@ -858,3 +858,5 @@ a.pname:hover{color:var(--accent)}
 .pro a.when{color:var(--accent);text-decoration:none;font-family:var(--f-label);font-size:13px;letter-spacing:.04em}
 .pro a.when:hover{text-decoration:underline}
 @media (max-width:899px){.tgrid2.pfirst #tprof{order:-1;margin-bottom:14px}}
+.iosteps{margin:0 0 10px;padding-left:20px;line-height:1.7}
+#instcard[hidden]{display:none}

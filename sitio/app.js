@@ -382,6 +382,7 @@ function viewHome(){
         h("span",null,h("span",{class:"eyebrow"},"Tier "+r.t),h("span",{class:"nm",style:"display:block;margin:4px 0"},x.n),
           h("span",{class:"sm num"},"Winrate ",wrSpan(r.w,r.l)," · pick "+pct(r.pr))));})),
     h("p",{class:"note"},"Según todas las partidas desde el inicio del parche. La tier list completa tiene a los "+HEROES.length+" héroes.")));
+  app.append(installCard());
   app.append(homeNew());
   app.append(homeCommunity());
   window.scrollTo(0,0);
@@ -1333,10 +1334,30 @@ function homeCommunity(){
     h("span",{class:"btn",role:"note"},"Próximamente")));
 }
 
+/* ---------- app instalable (PWA) ---------- */
+let INSTP=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function canInstall(){return !isStandalone()&&(!!INSTP||isIOS());}
+function doInstall(){
+  if(INSTP){const e=INSTP;e.prompt();e.userChoice.finally(()=>{INSTP=null;updInstall();});return;}
+  if(isIOS())openSheet("Instalar DLK.GG",h("div",null,h("ol",{class:"iosteps"},h("li",null,"Abre DLK.GG en Safari."),h("li",null,"Toca el botón Compartir (el cuadrito con la flecha hacia arriba)."),h("li",null,"Elige “Agregar a inicio” y luego “Agregar”.")),
+    h("p",{class:"note"},"Te queda el ícono de DLK.GG en tu pantalla de inicio y se abre como una app.")));
+}
+function fillInstall(box){box.replaceChildren();if(!canInstall()){box.hidden=true;return;}box.hidden=false;
+  box.append(h("div",{class:"community frame instc"},h("div",null,h("span",{class:"eyebrow"},"App"),h("h3",null,"Instala DLK.GG"),
+    h("p",null,"Tenla en tu celular o computadora como una app: se abre al instante desde su ícono y las secciones que ya visitaste funcionan sin internet.")),
+    h("button",{class:"btn primary",onclick:doInstall},!INSTP&&isIOS()?"Cómo instalarla":"Instalar app")));}
+function installCard(){const box=h("section",{class:"home-sec",id:"instcard"});fillInstall(box);return box;}
+function updInstall(){const b=$("#instcard");if(b)fillInstall(b);}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTP=e;updInstall();});
+addEventListener("appinstalled",()=>{INSTP=null;updInstall();toast("DLK.GG quedó instalada");});
+if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});
+
 /* ---------- mobile "more" sheet ---------- */
 function moreSheet(){
   const L=[["#items","Items"],["#ranked","Ranked"],["#mapa","Mapa"],["#favoritos","Favoritos"],["#privacidad","Privacidad"]];
-  openSheet("Más secciones",h("div",{class:"morel"},L.map(([href,t])=>h("a",{href,onclick:closeSheet},t))));
+  openSheet("Más secciones",h("div",{class:"morel"},L.map(([href,t])=>h("a",{href,onclick:closeSheet},t)),canInstall()?h("button",{class:"btn primary",style:"margin-top:10px",onclick:()=>{closeSheet();doInstall();}},"Instalar app"):null));
 }
 
 /* ---------- ROUTER ---------- */
