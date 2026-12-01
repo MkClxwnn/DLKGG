@@ -48,7 +48,7 @@ function shareBtn(title,getText,url){return h("button",{class:"btn sm sharebtn",
 if(!st.fav||typeof st.fav!=="object"||!Array.isArray(st.fav.h))st.fav={h:[],b:[]};
 if(!Array.isArray(st.fav.b))st.fav.b=[];
 if(!Array.isArray(st.myb))st.myb=[];
-function favBtn(on,toggle,label){const b=h("button",{class:"favb","aria-pressed":String(on),"aria-label":label,title:label,onclick:e=>{e.stopPropagation();e.preventDefault();const v=toggle();b.setAttribute("aria-pressed",String(v));toast(v?"Guardado en tus favoritos":"Quitado de tus favoritos");}},h("span",{"aria-hidden":"true"},"★"),h("span",{class:"fl"},on?"En favoritos":"Favorito"));
+function favBtn(on,toggle,label){const b=h("button",{class:"favb","aria-pressed":String(on),"aria-label":label,title:label,onclick:e=>{e.stopPropagation();e.preventDefault();const v=toggle();b.setAttribute("aria-pressed",String(v));toast(v?"Guardado en tus favoritos":"Quitado de tus favoritos");}},ico("star"),h("span",{class:"fl"},on?"En favoritos":"Favorito"));
   const obs=new MutationObserver(()=>{b.querySelector(".fl").textContent=b.getAttribute("aria-pressed")==="true"?"En favoritos":"Favorito";});obs.observe(b,{attributes:true,attributeFilter:["aria-pressed"]});return b;}
 function toggleFavH(id){const i=st.fav.h.indexOf(id);if(i>=0)st.fav.h.splice(i,1);else st.fav.h.push(id);save();return i<0;}
 function toggleFavB(x,b){const i=st.fav.b.findIndex(z=>z.id===b.id);if(i>=0)st.fav.b.splice(i,1);else st.fav.b.push({id:b.id,h:x.id,n:b.n});save();return i<0;}

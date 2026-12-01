@@ -52,9 +52,9 @@ function homeFeatured(){
     const bg=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>e.currentTarget.remove()});
     const pic=h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},
       h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}}));
-    const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>go(d)},d<0?"‹":"›");
+    const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>go(d)},ico(d<0?"chevL":"chevR"));
     const pz=h("button",{class:"ft-nav ft-pause",type:"button","aria-pressed":String(FEAT_PAUSE),"aria-label":FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático",
-      onclick:()=>{FEAT_PAUSE=!FEAT_PAUSE;box.classList.toggle("paused",FEAT_PAUSE);pz.setAttribute("aria-pressed",String(FEAT_PAUSE));pz.setAttribute("aria-label",FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático");pz.textContent=FEAT_PAUSE?"▶":"❚❚";}},FEAT_PAUSE?"▶":"❚❚");
+      onclick:()=>{FEAT_PAUSE=!FEAT_PAUSE;box.classList.toggle("paused",FEAT_PAUSE);pz.setAttribute("aria-pressed",String(FEAT_PAUSE));pz.setAttribute("aria-label",FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático");pz.replaceChildren(ico(FEAT_PAUSE?"play":"pause"));}},ico(FEAT_PAUSE?"play":"pause"));
     const prog=h("i");prog.addEventListener("animationend",()=>{if(box.isConnected)go(1);});
     box.replaceChildren(bg,h("div",{class:"ft-shade","aria-hidden":"true"}),pic,
       h("div",{class:"ft-in"+(dir?" sw":"")},
@@ -263,7 +263,7 @@ function abilityChip(x,k,num,sub){const a=x.ab[k];
 function abilityPlan(x,ao,compact){
   if(!ao||!ao.length)return h("span",{class:"when"},"Sin datos de habilidades");
   const {unlock,prio,lv}=abilityPlanData(ao);
-  const arrow=()=>h("span",{class:"aarrow","aria-hidden":"true"},"›");
+  const arrow=()=>h("span",{class:"aarrow","aria-hidden":"true"},ico("chevR"));
   const join=(arr,fn)=>arr.flatMap((k,i)=>i?[arrow(),fn(k,i)]:[fn(k,i)]);
   if(compact){
     return h("div",{class:"aplan compact"},

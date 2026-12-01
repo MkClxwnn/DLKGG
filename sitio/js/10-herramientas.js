@@ -24,7 +24,7 @@ function libCard(b,idx){const x=HMAP.get(b.h);if(!x)return null;
     h("span",{class:"bnw"},heroAv(x),h("span",{style:"min-width:0"},h("span",{class:"bn"},b.n),h("span",{class:"bm num",style:"display:block"},x.n+" · versión "+b.v+" · actualizada "+date(b.u)))),
     h("span",{class:"bl-its"},all.slice(0,7).map(i=>icon(ITEMS.get(i),"mini")),all.length>7?h("small",{class:"num"},"+"+(all.length-7)):null),
     h("span",{class:"cnt"},fav!=null?[h("b",null,fmtK(fav)),st.bsc==="weekly_favorites"?"favs. semana":"favoritos"]:[h("b",null,String(all.length)),"items"]),
-    h("span",{class:"chev","aria-hidden":"true"},"▸"));
+    h("span",{class:"chev","aria-hidden":"true"},ico("chevR")));
   card.append(btn,det);return card;}
 
 // selector de héroe con retratos y buscador
@@ -44,7 +44,7 @@ function heroPicker(val,withAll,on,compact){
     const top=HEROES.slice().sort((a,b)=>b.m-a.m).slice(0,7);if(cur&&!top.some(x=>x.id===cur))top.unshift(HMAP.get(cur));
     quick.replaceChildren(...top.slice(0,8).map(x=>btn(x)));}
   if(compact){quick=h("div",{class:"hp-quick",role:"group","aria-label":"Héroes más jugados"});
-    tog=h("button",{class:"hp-more",type:"button","aria-expanded":"false",onclick:()=>open(grid.hidden)},"Ver los "+L.length+" héroes",h("span",{"aria-hidden":"true"},"▾"));drawQuick();grid.hidden=true;}
+    tog=h("button",{class:"hp-more",type:"button","aria-expanded":"false",onclick:()=>open(grid.hidden)},"Ver los "+L.length+" héroes",ico("chevD"));drawQuick();grid.hidden=true;}
   q.oninput=()=>{const t=norm(q.value);if(compact&&t)open(true);grid.querySelectorAll(".hp-h").forEach(b=>{b.hidden=!!t&&!HMAP.get(+b.dataset.h)._n.includes(t);});};
   q.onkeydown=e=>{if(e.key==="Enter"){const b=grid.querySelector(".hp-h:not([hidden])");if(b)b.click();}};
   const box=h("div",{class:"hpick"+(compact?" compact":"")},h("div",{class:"hp-top"},q,all,quick,tog,h("span",{class:"hp-sel"},"Mostrando: ",lab)),grid);
@@ -54,7 +54,7 @@ function viewBuilds(){
   const app=$("#app");app.replaceChildren();
   app.append(h("div",{class:"intro bl-intro"},h("div",null,h("h1",{"data-eyebrow":"Biblioteca"},"Builds de Deadlock"),
     h("p",null,"Las builds publicadas en el juego por la comunidad, lo que compran ahorita los mejores jugadores de cada región y las builds que tú armaste o guardaste. Elige un héroe o búscalo por nombre.")),
-    st.bt!=="pro"?h("button",{class:"bl-pro",onclick:()=>{st.bt="pro";save();viewBuilds();}},h("span",{class:"bl-pro-i","aria-hidden":"true"},h("i",null,"★")),h("span",null,h("b",null,"Builds de pros"),h("small",null,"Lo que compran los mejores"))):null));
+    st.bt!=="pro"?h("button",{class:"bl-pro",onclick:()=>{st.bt="pro";save();viewBuilds();}},h("span",{class:"bl-pro-i","aria-hidden":"true"},ico("star")),h("span",null,h("b",null,"Builds de pros"),h("small",null,"Lo que compran los mejores"))):null));
   const T=[["com","Comunidad"],["pro","Pros"],["mis","Mis builds"]];
   const tabs=h("div",{class:"seg",role:"group","aria-label":"Tipo de builds"},T.map(([k,t])=>h("button",{"aria-pressed":String(st.bt===k),onclick:()=>{st.bt=k;save();viewBuilds();}},t)));
   const body=h("div",{class:"blib"});app.append(tabs,body);
@@ -172,7 +172,7 @@ function viewDraft(){
   TEAMS.forEach(([k,t])=>{const L=st.dr[k];
     teams.append(h("div",{class:"dr-team card "+k},h("div",{class:"dr-th"},h("b",null,t),h("span",{class:"when num"},L.length+" / 6")),
       h("div",{class:"dr-slots"},Array.from({length:6},(_,i)=>{const x=HMAP.get(L[i]);
-        return x?h("button",{class:"dr-slot on",title:"Quitar a "+x.n,onclick:()=>{L.splice(i,1);save();viewDraft();}},h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"",onerror:e=>{e.currentTarget.onerror=null;e.currentTarget.src=x.img||"";}}),h("span",null,x.n),h("i",{"aria-hidden":"true"},"×"))
+        return x?h("button",{class:"dr-slot on",title:"Quitar a "+x.n,onclick:()=>{L.splice(i,1);save();viewDraft();}},h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"",onerror:e=>{e.currentTarget.onerror=null;e.currentTarget.src=x.img||"";}}),h("span",null,x.n),h("i",{"aria-hidden":"true"},ico("x")))
           :h("button",{class:"dr-slot",onclick:()=>draftPick(k)},h("span",null,"+"),h("small",null,"Elegir"));}))));});
   const ids=[...st.dr.a,...st.dr.b];
   if(!ids.length){res.append(h("div",{class:"empty"},"Toca un espacio para elegir héroe."));return;}

@@ -41,6 +41,13 @@ function heroAccent(col){
   for(let i=0;i<30&&(lum(c)+.05)/(bg+.05)<6;i++)c=c.map(v=>Math.round(v+(255-v)*.08));
   return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
 }
+/* íconos SVG propios (se ven igual en todos los dispositivos) */
+const ICO={chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',chevD:'<path d="M5 9l7 7 7-7"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M8 5l11 7-11 7z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>'};
+function ico(n,cls){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
+  s.setAttribute("class","svi svi-"+n+(cls?" "+cls:""));s.innerHTML=ICO[n]||"";return s;}
 const date=u=>u?new Date(u*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):"—";
 
 function splitBar(w,l,sm){const r=wr(w,l);return h("div",{class:"split"+(sm?" sm":""),role:"img","aria-label":`Victorias ${pct(r)}, derrotas ${pct(1-r)}`},

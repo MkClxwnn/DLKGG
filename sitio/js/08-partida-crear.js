@@ -147,7 +147,7 @@ function viewPlanner(){
       return h("div",{class:"plst"+(P.stage===k?" on":""),role:"button",tabindex:"0","aria-pressed":String(P.stage===k),onclick:e=>{if(e.target.closest(".ico"))return;P.stage=k;save();drawItems();},
         onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();P.stage=k;save();drawItems();}}},
         h("div",{class:"stg-h"},h("span",{class:"eyebrow"},s),h("b",null,t),P.stage===k?h("span",{class:"pl-act"},"Agregando aquí"):null),
-        h("div",{class:"plits"},L.length?L.map(([i])=>{const it=ITEMS.get(i);return h("button",{class:"ico "+it.slot,"data-item":i,"aria-label":"Quitar "+it.n,onclick:()=>{P.it=P.it.filter(z=>z[0]!==i);save();drawItems();drawPal();}},it.img?h("img",{src:it.img,alt:""}):"",h("i",{class:"pl-x","aria-hidden":"true"},"×"));}):h("span",{class:"when"},P.stage===k?"Toca items de la tienda":"Vacío · toca para elegir")));})));
+        h("div",{class:"plits"},L.length?L.map(([i])=>{const it=ITEMS.get(i);return h("button",{class:"ico "+it.slot,"data-item":i,"aria-label":"Quitar "+it.n,onclick:()=>{P.it=P.it.filter(z=>z[0]!==i);save();drawItems();drawPal();}},it.img?h("img",{src:it.img,alt:""}):"",h("i",{class:"pl-x","aria-hidden":"true"},ico("x")));}):h("span",{class:"when"},P.stage===k?"Toca items de la tienda":"Vacío · toca para elegir")));})));
     const its=P.it.map(([i])=>ITEMS.get(i)).filter(Boolean);
     const cost=its.reduce((s,i)=>s+(i.cost<9999?i.cost:0),0);
     const bySlot=SLOT_ORDER.map(sl=>its.filter(i=>i.slot===sl).reduce((s,i)=>s+(i.cost<9999?i.cost:0),0));

@@ -1580,3 +1580,28 @@ nav.tabs .nm-menu a[aria-current="page"] b{color:var(--accent)}
 .morel a{display:flex;align-items:center;gap:16px;font-size:inherit;letter-spacing:0;text-transform:none}
 .morel svg{width:24px;height:24px}
 .morel .nm-tx b{font-size:17px}
+
+/* ===== íconos SVG propios ===== */
+.svi{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em}
+.svi-play{fill:currentColor;stroke-width:1.5}
+.svi-star{stroke-width:1.7}
+.favb[aria-pressed="true"] .svi-star,.bl-pro-i .svi-star,nav.tabs a.favlink[aria-current] .svi-star{fill:currentColor}
+.ft-nav .svi{width:18px;height:18px}
+.ft-pause .svi{width:16px;height:16px}
+nav.tabs a.favlink{display:inline-flex;align-items:center}
+nav.tabs a.favlink .svi{width:18px;height:18px}
+.hs-sub .svi{width:13px;height:13px;stroke-width:2.6}
+.hp-more .svi{width:14px;height:14px;color:var(--accent);transition:transform .2s}
+.hp-more[aria-expanded="true"] .svi{transform:rotate(180deg)}
+.chev .svi,.aarrow .svi{width:16px;height:16px}
+.pl-x .svi,.dr-slot i .svi{width:12px;height:12px;stroke-width:2.6}
+.bl-pro-i .svi{transform:rotate(-45deg);width:15px;height:15px}
+
+/* ===== cabecera fija del héroe (al hacer scroll) ===== */
+.htabs a.ht-mini{display:none;align-items:center;gap:10px;flex:none;margin-right:10px;padding:0 14px 0 0;border:0;border-right:1px solid var(--line);border-radius:0;color:var(--fg);text-decoration:none;letter-spacing:0}
+.ht-mini img{width:34px;height:34px;object-fit:cover;object-position:50% 20%;border:1px solid var(--accent);background:color-mix(in srgb,var(--hc) 35%,var(--panel2))}
+.ht-mini b{font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.ht-tier{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--tc);color:var(--tc);border-radius:50%;font-family:var(--f-display);font-weight:800;font-size:13px}
+.htabs.stuck a.ht-mini{display:flex;animation:fadeIn .25s ease-out}
+.htabs a.ht-mini:hover{color:var(--accent)}
+@media (max-width:640px){.htabs a.ht-mini{padding-right:10px;margin-right:4px}.ht-mini b{font-size:15px}.ht-mini .ht-tier{display:none}}

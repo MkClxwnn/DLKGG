@@ -137,12 +137,17 @@ function viewHero(id,tab){
   app.append(h("div",{class:"qsearch",style:"justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"},h("a",{class:"back",href:"#heroes",style:"margin:0"},"← Todos los héroes"),
     h("div",{class:"hact"},favBtn(st.fav.h.includes(x.id),()=>toggleFavH(x.id),"Guardar a "+x.n+" en favoritos"),
       h("button",{class:"btn sm hq-tog",type:"button","aria-expanded":"false","aria-label":"Buscar otro héroe",onclick:e=>{const b=e.currentTarget,o=b.closest(".hact").classList.toggle("sopen");b.setAttribute("aria-expanded",String(o));if(o){const i=b.closest(".hact").querySelector(".hsearch input");if(i)i.focus();}}},
-        icoSearch()),
+        ico("search")),
       shareBtn("Comparte a "+x.n+".",()=>x.n+" en DLK.GG · "+pct(wr(x.w,x.l))+" de victorias en el parche actual · tier "+((TIER.all&&TIER.all.rows.find(r=>r.h===x.id)||{}).t||"—")),
       heroSearch({id:"hq2",ph:"Ir a otro héroe…"}))));
   app.append(heroHeader(x),heroStats(x));
-  const tabs=h("nav",{class:"htabs","aria-label":"Secciones de "+x.n},HTABS.map(([k,t])=>h("a",{href:"#"+heroRoute(x.id,k),class:k===tab?"on":null,"aria-current":k===tab?"page":null},t)));
+  const tier=(TIER.all&&TIER.all.rows.find(r=>r.h===x.id)||{}).t;
+  const mini=h("a",{class:"ht-mini",href:"#"+heroRoute(x.id,tab),"aria-label":"Volver arriba: "+x.n,onclick:e=>{e.preventDefault();window.scrollTo({top:0,behavior:RMOTION.matches?"auto":"smooth"});}},
+    h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"",onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}}),h("b",null,x.n),tier?h("span",{class:"ht-tier tc-"+tier},tier):null);
+  const tabs=h("nav",{class:"htabs","aria-label":"Secciones de "+x.n},mini,HTABS.map(([k,t])=>h("a",{href:"#"+heroRoute(x.id,k),class:k===tab?"on":null,"aria-current":k===tab?"page":null},t)));
   app.append(tabs);
+  // cabecera fija: al bajar y dejar de ver la portada del héroe, las pestañas muestran su retrato, nombre y tier
+  {const hd=app.querySelector(".hhero");if(hd&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!tabs.isConnected){io.disconnect();return;}tabs.classList.toggle("stuck",!es[0].isIntersecting);},{rootMargin:"-"+((($("header.top")||{}).offsetHeight||0)+60)+"px 0px 0px 0px"});io.observe(hd);}}
   const body=h("div",{class:"htab"});app.append(body);
   if(tab==="builds")tabBuilds(x,body);else if(tab==="jugadores")tabPlayers(x,body);else if(tab==="historia")tabLore(x,body);else tabSummary(x,body);
   if(sameHero){const y=tabs.getBoundingClientRect().top+scrollY-(($("header.top")||{}).offsetHeight||0)-6;window.scrollTo(0,Math.min(prevY,y));}else window.scrollTo(0,0);
@@ -179,7 +184,7 @@ function heroStats(x){
     cells.replaceChildren(
       h("div",{class:"hs-c"},h("div",{class:"k"},"Winrate"),countUp(h("div",{class:"v",style:`color:var(${w>=.5?"--win":"--loss"})`}),w,pct),
         pos?h("div",{class:"hs-sub"},h("span",null,"#"+pos+" de "+rows.length),h("i",{class:"hs-bar"},h("i",{style:`width:${Math.round((1-(pos-1)/Math.max(1,rows.length-1))*100)}%`}))):null,
-        trend!=null?h("div",{class:"hs-sub "+(trend>=0?"up":"down")},(trend>=0?"▲ +":"▼ ")+trend.toFixed(1)+" pts en 2 semanas"):null),
+        trend!=null?h("div",{class:"hs-sub "+(trend>=0?"up":"down")},ico(trend>=0?"up":"down"),(trend>=0?"+":"")+trend.toFixed(1)+" pts en 2 semanas"):null),
       h("div",{class:"hs-c"},h("div",{class:"k"},"Pick rate"),r&&r.pr!=null?countUp(h("div",{class:"v"}),r.pr,pct):h("div",{class:"v"},"—"),h("div",{class:"hs-sub"},"de todas las partidas")),
       h("div",{class:"hs-c"},h("div",{class:"k"},"KDA"),m?countUp(h("div",{class:"v kda"}),(src.k+src.as)/Math.max(1,src.de),v=>v.toFixed(2)):h("div",{class:"v kda"},"—"),
         m?h("div",{class:"hs-sub num"},h("span",{class:"kda-k"},(src.k/m).toFixed(1))," / ",h("span",{class:"kda-d"},(src.de/m).toFixed(1))," / ",h("span",{class:"kda-a"},(src.as/m).toFixed(1))):null),
@@ -370,7 +375,7 @@ function renderBuilds(x,box){
       h("span",{class:"bnw"},heroAv(x),h("span",{style:"min-width:0"},h("span",{class:"bn"},b.n),h("span",{class:"bm num",style:"display:block"},"Versión "+b.v+" · actualizada "+date(b.u)+" · "+(wr(b.w,b.l)>=herowr?"+":"")+((wr(b.w,b.l)-herowr)*100).toFixed(1)+" pts vs. el héroe"))),
       h("span",{class:"bar"},splitBar(b.w,b.l),wlLine(b.w,b.l)),
       h("span",{class:"cnt"},h("b",null,fmtK(b.m)),"partidas · "+fmtK(b.p)+" jug."),
-      h("span",{class:"chev","aria-hidden":"true"},"▸"));
+      h("span",{class:"chev","aria-hidden":"true"},ico("chevR")));
     card.append(btn,det);box.append(card);
   });
 }
