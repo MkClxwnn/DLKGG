@@ -54,6 +54,7 @@ function homeFeatured(){
     const r=L[(base+k)%L.length];const x=HMAP.get(r.h);
     const pos=rank.indexOf(r)+1;const w=wr(r.w,r.l);
     box.style.setProperty("--hc",x.col||"var(--accent)");
+    if(typeof setAmb==="function")setAmb(x.col);
     const ac=heroAccent(x.col);if(ac)box.style.setProperty("--fac",ac);
     const bg=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>e.currentTarget.remove()});
     const pic=h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},

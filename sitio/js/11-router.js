@@ -77,7 +77,7 @@ function route(){
   if(hh&&isRoute(hh)){const p=pathOf(hs);if(p)history.replaceState(null,"",p);}
   if(!$("#overlay").hidden)closeItem("route");
   CUR=hs;
-  {const ap=$("#app");ap.style.removeProperty("--hc");ap.style.removeProperty("--accent");ap.style.removeProperty("--brass-line");ap.classList.remove("hero-tint");}
+  setAmb(null);{const ap=$("#app");ap.style.removeProperty("--hc");ap.style.removeProperty("--accent");ap.style.removeProperty("--brass-line");ap.classList.remove("hero-tint");}
   closeSheet();itip.hidden=true;
   const tab=hs.startsWith("h-")||hs==="heroes"||hs.startsWith("m-")?"heroes":hs.startsWith("crear")?"crear":hs.startsWith("i-")?"items":hs.startsWith("p-")?"tracker":hs.startsWith("w-")?"wiki":["tier","ranked","mapa","items","tracker","favoritos","privacidad","wiki","builds","draft","overlays"].includes(hs)?hs:"inicio";
   document.querySelectorAll("nav.tabs a,nav.bnav a").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
@@ -105,6 +105,13 @@ document.addEventListener("click",e=>{
   route();
 });
 document.querySelectorAll('a[href^="#"]').forEach(a=>{const p=pathOf(a.getAttribute("href").slice(1));if(p)a.setAttribute("href",p);});
+/* fondo vivo: capa fija detrás de todo; color ambiental según la página y movimiento lento */
+const BGFX=h("div",{id:"bgfx","aria-hidden":"true"},h("i",{class:"bg-glow"}),h("i",{class:"bg-deco"}),h("i",{class:"bg-vig"}));document.body.prepend(BGFX);
+function setAmb(col){if(col)BGFX.style.setProperty("--amb",col);else BGFX.style.removeProperty("--amb");}
+document.addEventListener("visibilitychange",()=>BGFX.classList.toggle("paused",document.hidden));
+// profundidad: en computadora el abanico se mueve al 3 % de la velocidad del scroll
+{const deco=BGFX.querySelector(".bg-deco");const mq=matchMedia("(min-width:900px) and (pointer:fine)");let tk=false;
+  addEventListener("scroll",()=>{if(tk||!mq.matches||RMOTION.matches)return;tk=true;requestAnimationFrame(()=>{deco.style.transform="translate3d(0,"+(-Math.min(scrollY,4000)*.03).toFixed(1)+"px,0)";tk=false;});},{passive:true});}
 $("#logo-h").append(logoSVG(38));{const fl=document.querySelector(".sf-logo img");if(fl)fl.replaceWith(logoSVG(36));}
 $("#skip").addEventListener("click",()=>{const a=$("#app");a.focus();a.scrollIntoView();});
 $("#bmore").addEventListener("click",moreSheet);

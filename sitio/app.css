@@ -325,7 +325,7 @@ tr:last-child td{border-bottom:0}
 
 /* ===== DLK.GG identity layer ===== */
 html{background:var(--bg)}
-body{background:radial-gradient(1200px 600px at 50% -200px,#16201d 0%,transparent 70%),var(--bg);background-attachment:fixed}
+body{background:transparent}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.06;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .82 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px}
 h1,h2,h3{text-wrap:balance}
@@ -1731,3 +1731,28 @@ html.gs-lock{overflow:hidden}
 .mpre .seg{display:flex}.mpre .seg button{flex:1;padding:6px 8px}
 .mapview>.maptip{pointer-events:auto}
 .maptip .tipwk{display:inline-block;margin-top:6px;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--accent)}
+
+/* ===== fondo vivo: luz ambiental, abanico Art Déco, viñeta (el grano ya existe en body::after) ===== */
+@property --amb{syntax:"<color>";inherits:true;initial-value:#c9a25b}
+#bgfx{--amb:#c9a25b;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg);transition:--amb .9s ease}
+#bgfx i{position:absolute;display:block}
+/* luz ambiental: toma el color del héroe y "respira" muy despacio */
+.bg-glow{inset:-25% -15% 15%;opacity:.9;
+  background:radial-gradient(48% 38% at 50% 8%,color-mix(in srgb,var(--amb) 15%,transparent) 0%,transparent 70%),
+    radial-gradient(30% 30% at 88% 30%,color-mix(in srgb,var(--amb) 6%,transparent) 0%,transparent 70%),
+    radial-gradient(34% 34% at 10% 45%,rgba(22,32,29,.55) 0%,transparent 70%);
+  animation:bgBreathe 52s ease-in-out infinite alternate;will-change:transform}
+@keyframes bgBreathe{0%{transform:translate3d(-2.5%,0,0) scale(1);opacity:.8}50%{opacity:1}100%{transform:translate3d(2.5%,3%,0) scale(1.07);opacity:.85}}
+/* abanico Art Déco: solo arriba, se desvanece hacia el contenido */
+.bg-deco{left:50%;top:0;width:max(1600px,120vw);aspect-ratio:16/9;translate:-50% 0;background:color-mix(in srgb,var(--amb) 55%,#c9a25b);opacity:.085;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M945 -21L1911 238'/%3E%3Cpath d='M1016 19L1881 333'/%3E%3Cpath d='M936 3L1842 426'/%3E%3Cpath d='M999 55L1796 515'/%3E%3Cpath d='M923 26L1742 600'/%3E%3Cpath d='M976 88L1681 679'/%3E%3Cpath d='M906 46L1613 753'/%3E%3Cpath d='M948 116L1539 821'/%3E%3Cpath d='M886 63L1460 882'/%3E%3Cpath d='M915 139L1375 936'/%3E%3Cpath d='M863 76L1286 982'/%3E%3Cpath d='M879 156L1193 1021'/%3E%3Cpath d='M839 85L1098 1051'/%3E%3Cpath d='M840 167L1000 1073'/%3E%3Cpath d='M813 89L900 1086'/%3E%3Cpath d='M800 170L800 1090'/%3E%3Cpath d='M787 89L700 1086'/%3E%3Cpath d='M760 167L600 1073'/%3E%3Cpath d='M761 85L502 1051'/%3E%3Cpath d='M721 156L407 1021'/%3E%3Cpath d='M737 76L314 982'/%3E%3Cpath d='M685 139L225 936'/%3E%3Cpath d='M714 63L140 882'/%3E%3Cpath d='M652 116L61 821'/%3E%3Cpath d='M694 46L-13 753'/%3E%3Cpath d='M624 88L-81 679'/%3E%3Cpath d='M677 26L-142 600'/%3E%3Cpath d='M601 55L-196 515'/%3E%3Cpath d='M664 3L-242 426'/%3E%3Cpath d='M584 19L-281 333'/%3E%3Cpath d='M655 -21L-311 238'/%3E%3Cpath d='M996 -18A200 200 0 0 1 604 -18'/%3E%3Cpath d='M1123 9A330 330 0 0 1 477 9'/%3E%3Cpath d='M1270 40A480 480 0 0 1 330 40'/%3E%3Cpath d='M1446 77A660 660 0 0 1 154 77'/%3E%3Cpath d='M1081 105l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1008 189l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M910 244l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M800 263l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M690 244l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M592 189l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M519 105l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1363 278l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1215 446l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1020 555l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M800 593l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M580 555l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M385 446l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M237 278l7 7-7 7-7-7z' fill='%23000'/%3E%3C/svg%3E") top center/100% auto no-repeat,radial-gradient(60% 75% at 50% 0%,#000 0%,rgba(0,0,0,.35) 55%,transparent 80%);
+  -webkit-mask-composite:source-in;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M945 -21L1911 238'/%3E%3Cpath d='M1016 19L1881 333'/%3E%3Cpath d='M936 3L1842 426'/%3E%3Cpath d='M999 55L1796 515'/%3E%3Cpath d='M923 26L1742 600'/%3E%3Cpath d='M976 88L1681 679'/%3E%3Cpath d='M906 46L1613 753'/%3E%3Cpath d='M948 116L1539 821'/%3E%3Cpath d='M886 63L1460 882'/%3E%3Cpath d='M915 139L1375 936'/%3E%3Cpath d='M863 76L1286 982'/%3E%3Cpath d='M879 156L1193 1021'/%3E%3Cpath d='M839 85L1098 1051'/%3E%3Cpath d='M840 167L1000 1073'/%3E%3Cpath d='M813 89L900 1086'/%3E%3Cpath d='M800 170L800 1090'/%3E%3Cpath d='M787 89L700 1086'/%3E%3Cpath d='M760 167L600 1073'/%3E%3Cpath d='M761 85L502 1051'/%3E%3Cpath d='M721 156L407 1021'/%3E%3Cpath d='M737 76L314 982'/%3E%3Cpath d='M685 139L225 936'/%3E%3Cpath d='M714 63L140 882'/%3E%3Cpath d='M652 116L61 821'/%3E%3Cpath d='M694 46L-13 753'/%3E%3Cpath d='M624 88L-81 679'/%3E%3Cpath d='M677 26L-142 600'/%3E%3Cpath d='M601 55L-196 515'/%3E%3Cpath d='M664 3L-242 426'/%3E%3Cpath d='M584 19L-281 333'/%3E%3Cpath d='M655 -21L-311 238'/%3E%3Cpath d='M996 -18A200 200 0 0 1 604 -18'/%3E%3Cpath d='M1123 9A330 330 0 0 1 477 9'/%3E%3Cpath d='M1270 40A480 480 0 0 1 330 40'/%3E%3Cpath d='M1446 77A660 660 0 0 1 154 77'/%3E%3Cpath d='M1081 105l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1008 189l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M910 244l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M800 263l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M690 244l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M592 189l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M519 105l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1363 278l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1215 446l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M1020 555l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M800 593l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M580 555l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M385 446l7 7-7 7-7-7z' fill='%23000'/%3E%3Cpath d='M237 278l7 7-7 7-7-7z' fill='%23000'/%3E%3C/svg%3E") top center/100% auto no-repeat,radial-gradient(60% 75% at 50% 0%,#000 0%,rgba(0,0,0,.35) 55%,transparent 80%);
+  mask-composite:intersect;will-change:transform}
+/* viñeta: oscurece las orillas para centrar la vista */
+.bg-vig{inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.42) 100%)}
+#bgfx.paused .bg-glow{animation-play-state:paused}
+@media (max-width:760px){.bg-deco{width:1100px;opacity:.06}.bg-glow{inset:-15% -30% 30%}}
+@media (prefers-reduced-motion:reduce){.bg-glow{animation:none}#bgfx{transition:none}}
+/* el encabezado ya es casi opaco: sin desenfoque para no recalcularlo mientras el fondo se mueve */
+header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,transparent)}

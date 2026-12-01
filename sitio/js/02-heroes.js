@@ -131,6 +131,7 @@ function viewHero(id,tab){
   const prevY=scrollY;const x=HMAP.get(id);const app=$("#app");app.replaceChildren();
   if(!x){app.append(h("a",{class:"back",href:"#heroes"},"← Todos los héroes"),h("div",{class:"empty"},"No encontré ese héroe. Regresa a la lista."));return;}
   app.style.setProperty("--hc",x.col||"var(--accent)");
+  if(typeof setAmb==="function")setAmb(x.col);
   {const ac=heroAccent(x.col);if(ac){app.style.setProperty("--accent",ac);app.style.setProperty("--brass-line","color-mix(in srgb,"+ac+" 38%,#151a18)");app.classList.add("hero-tint");}}
   if(!x._full){app.append(h("div",{class:"loading"},"Cargando "+x.n+"…"));loadHero(id).then(()=>{if(CUR===heroRoute(id,tab))viewHero(id,tab);}).catch(e=>app.replaceChildren(h("div",{class:"empty"},"No se pudo cargar "+x.n+" ("+e.message+"). Recarga la página.")));return;}
   const sameHero=HV_LAST===id;HV_LAST=id;
