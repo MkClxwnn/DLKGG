@@ -158,7 +158,7 @@ function buildTracker(body){
     card.append(h("div",{class:"pro"},pf.avatarmedium?h("img",{class:"pav",src:pf.avatarmedium,alt:"",width:56,height:56}):null,
       h("div",{style:"min-width:0;flex:1"},h("div",{class:"crown"},"Perfil del jugador"),h("div",{class:"pn"},name),
         pf.profileurl&&/^https:\/\/steamcommunity\.com\//.test(pf.profileurl)?h("a",{class:"when",href:pf.profileurl,target:"_blank",rel:"noopener"},"Ver en Steam ↗"):null,
-        h("a",{class:"when ov-link",href:"/overlay/crear/?id="+P.id},"Overlay para stream ↗")),
+        h("a",{class:"when ov-link",href:"/overlays/?id="+P.id},"Overlay para stream ↗")),
       P.badge?rankBadge(P.badge,true):h("span",{class:"when"},"Sin rango")),
       top?h("div",{class:"tags",style:"margin-bottom:12px"},tagsOf(top).map(t=>h("span",null,t))):null,
       h("div",{class:"bact",style:"margin-bottom:12px"},shareBtn("Comparte el perfil de "+name+".",()=>name+" en DLK.GG · Deadlock",location.origin+"/jugador/"+P.id+"/")));

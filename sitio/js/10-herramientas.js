@@ -206,3 +206,100 @@ function draftPick(k){
     h("button",{class:"dr-ph",disabled:taken.has(x.id),onclick:()=>{st.dr[k].push(x.id);save();closeSheet();viewDraft();}},heroAv(x),h("span",null,x.n))));};
   q.oninput=draw;draw();openSheet("Elegir héroe · "+(k==="a"?"La Mano Ámbar":"La Llama Zafiro"),h("div",null,q,grid));setTimeout(()=>q.focus(),50);
 }
+
+/* ---------- OVERLAYS PARA STREAM (configurador; el overlay de OBS vive aparte en /overlay/) ---------- */
+const OVC_OPTS={
+  tipo:[["todo","Todo junto"],["rango","Rango"],["hoy","Hoy (V-D)"],["partidas","Últimas partidas"],["heroe","Héroe"]],
+  estilo:[["deco","Art Déco"],["minimal","Minimal"],["compacto","Compacto"]],
+  tam:[["s","Chico"],["m","Mediano"],["l","Grande"]]};
+const OVC_BGS=[["15-fondo","Escena 1"],["6-fondo","Escena 2"],["verde","Verde"],["negro","Negro"]];
+let OVC_MSG=false;
+function viewOverlays(){
+  const app=$("#app");app.replaceChildren();
+  if(!st.ovc||typeof st.ovc!=="object")st.ovc={};
+  const C=Object.assign({id:0,name:"",av:"",tipo:"todo",estilo:"deco",tam:"m",n:"5",periodo:"hoy",nombre:true,der:false,bg:0},st.ovc);
+  const qid=new URLSearchParams(location.search).get("id");
+  let demo=false;
+  app.append(h("div",{class:"intro"},h("div",null,h("h1",{"data-eyebrow":"Para streamers"},"Overlays"),
+    h("p",null,"Muestra tu rango, cómo vas hoy y tus últimas partidas en OBS. Se actualiza solo cada minuto y tiene fondo transparente. Elige tu cuenta y el diseño, copia el link y pégalo como fuente de navegador."))));
+  const keep=()=>{const {id,name,av,tipo,estilo,tam,n,periodo,nombre,der,bg}=C;if(!demo)st.ovc={id,name,av,tipo,estilo,tam,n,periodo,nombre,der,bg};else st.ovc=Object.assign({},st.ovc,{tipo,estilo,tam,n,periodo,nombre,der,bg});save();};
+  // ---- columna de opciones ----
+  const q=h("input",{type:"search",placeholder:"Link de Steam, ID de amigo o nombre",autocomplete:"off","aria-label":"Cuenta de Steam"});
+  const pick=h("div",{class:"ovc-pick"});
+  const step=(n,t,...k)=>h("div",{class:"ovc-step"},h("h2",null,h("b",null,h("i",null,n)),t),...k);
+  const chipRow=k=>{const el=h("div",{class:"chips"});const draw=()=>el.replaceChildren(...OVC_OPTS[k].map(([v,t])=>h("button",{type:"button",class:"chip","aria-pressed":String(C[k]===v),onclick:()=>{C[k]=v;draw();update();}},t)));draw();return el;};
+  const sel=(k,opts,label)=>{const s=h("select",{"aria-label":label,onchange:()=>{C[k]=s.value;update();}},opts.map(([v,t])=>h("option",{value:v},t)));s.value=C[k];return s;};
+  const ck=(k,t)=>{const i=h("input",{type:"checkbox",onchange:()=>{C[k]=i.checked;update();}});i.checked=!!C[k];return h("label",{class:"ovc-ck"},i,t);};
+  const nSel=sel("n",[["3","3"],["4","4"],["5","5"],["6","6"],["8","8"]],"Partidas en la lista");
+  const form=h("div",{class:"card ovc-form"},
+    step("1","Tu cuenta",h("form",{onsubmit:e=>{e.preventDefault();search(q.value);}},q),pick,h("p",{class:"ovc-hint"},"Sirve el link de tu perfil de Steam, tu ID de amigo o tu nombre en Steam.")),
+    step("2","Qué mostrar",chipRow("tipo")),
+    step("3","Estilo y tamaño",chipRow("estilo"),h("div",{style:"height:8px"}),chipRow("tam")),
+    step("4","Opciones",h("div",{class:"ovc-2"},
+      h("label",{class:"ovc-lab"},"Contar desde",sel("periodo",[["hoy","Hoy (cambia a las 5 a. m.)"],["sesion","Que abrí el stream"]],"Contar desde")),
+      h("label",{class:"ovc-lab ovc-n"},"Partidas en la lista",nSel)),
+      h("div",{class:"ovc-2",style:"margin-top:10px"},ck("nombre","Mostrar mi nombre"),ck("der","Pegar a la derecha"))));
+  // ---- vista previa y link ----
+  const frame=h("iframe",{title:"Vista previa del overlay"});
+  const stage=h("div",{class:"ovc-stage"},frame,h("span",{class:"ovc-tag"},"Vista previa · datos en vivo"));
+  const bgRow=h("div",{class:"chips ovc-bgs"});
+  const paintBg=()=>{const v=OVC_BGS[C.bg]?OVC_BGS[C.bg][0]:"15-fondo";stage.style.background=v==="negro"?"#000":v==="verde"?"#00b140":`#000 url(/assets/heroes/${v}.webp) center/cover`;
+    bgRow.replaceChildren(h("span",{class:"ovc-hint",style:"margin:0 4px 0 0;align-self:center"},"Fondo de prueba:"),...OVC_BGS.map(([,t],i)=>h("button",{type:"button",class:"chip","aria-pressed":String(i===C.bg),onclick:()=>{C.bg=i;paintBg();keep();}},t)));};
+  const url=h("input",{type:"text",readonly:true,"aria-label":"Link del overlay",class:"ovc-url"});
+  const copy=h("button",{type:"button",class:"btn primary",onclick:async()=>{if(demo||!url.value)return;try{await navigator.clipboard.writeText(url.value);}catch(_){url.select();document.execCommand("copy");}copy.textContent="¡Copiado!";setTimeout(()=>copy.textContent="Copiar",1600);}},"Copiar");
+  const size=h("p",{class:"ovc-size"});
+  const out=h("div",null,stage,bgRow,h("div",{class:"card ovc-link"},
+    h("div",{class:"ovc-eb"},"Tu link"),h("div",{class:"ovc-row"},url,copy),size,
+    h("ol",{class:"ovc-obs"},h("li",null,"En OBS, en ",h("b",null,"Fuentes"),", pulsa ",h("b",null,"+")," y elige ",h("b",null,"Navegador"),"."),
+      h("li",null,"Pega el link en ",h("b",null,"URL")," y pon el ",h("b",null,"ancho")," y ",h("b",null,"alto")," recomendados."),
+      h("li",null,"Acomódalo en tu escena. El fondo ya es transparente.")),
+    h("p",{class:"ovc-note"},"Los datos salen de la API pública de deadlock-api.com. Las partidas pueden tardar unos minutos en aparecer después de terminar. \"Jugando ahora\" solo aparece si tu partida está entre las que el juego muestra en la pestaña de ver partidas (normalmente las de rango alto).")));
+  app.append(h("div",{class:"ovc-grid"},form,out));
+
+  let lastSrc="";
+  function link(){const p=new URLSearchParams();p.set("id",C.id);p.set("tipo",C.tipo);p.set("estilo",C.estilo);p.set("tam",C.tam);
+    if(C.tipo==="partidas")p.set("n",C.n);
+    if(C.periodo!=="hoy"&&["todo","hoy","heroe"].includes(C.tipo))p.set("periodo",C.periodo);
+    if(!C.nombre)p.set("nombre","0");if(C.der)p.set("alinear","der");
+    return location.origin+"/overlay/?"+p.toString();}
+  function update(){
+    nSel.closest("label").style.opacity=C.tipo==="partidas"?1:.45;
+    keep();
+    if(!C.id){url.value="";size.textContent="";return;}
+    const u=link();url.value=demo?"Primero elige tu cuenta (la vista previa es de un jugador en partida ahora)":u;copy.disabled=demo;
+    if(u!==lastSrc){lastSrc=u;size.textContent="Calculando tamaño…";frame.src=u;}
+  }
+  if(!OVC_MSG){OVC_MSG=true;addEventListener("message",e=>{const d=e.data;if(!d||!d.dlkOverlay||e.origin!==location.origin)return;const s=$(".ovc-size");if(!s)return;
+    const w=Math.ceil((d.w+24)/10)*10,hh=Math.ceil((d.h+24)/10)*10;
+    s.replaceChildren("Tamaño recomendado en OBS: ",h("b",null,w+" × "+hh)," px (ancho × alto). Si la lista crece, deja un poco más de alto.");});}
+
+  function choose(id,name,av,isDemo){
+    C.id=id;C.name=name||"";C.av=av||"";demo=!!isDemo;
+    pick.replaceChildren(demo?h("p",{class:"ovc-hint"},"Vista previa con un jugador que está en partida ahora mismo. Busca tu cuenta arriba para crear tu link."):
+      h("div",{class:"ovc-me"},av?h("img",{src:av,alt:""}):null,h("div",null,h("div",{class:"n"},name||"Cuenta "+id),h("div",{class:"i"},"ID "+id)),
+        h("button",{type:"button",class:"btn",onclick:()=>{q.value="";q.focus();}},"Cambiar")));
+    update();}
+  let seq=0,tm;
+  async function search(raw){
+    const s=parseSteam(raw),my=++seq;const term=s&&s.vanity?s.vanity:String(raw||"").trim();if(!s&&!term)return;
+    pick.replaceChildren(h("p",{class:"ovc-hint"},"Buscando…"));
+    try{
+      if(s&&s.id){const r=await api("/players/steam?account_ids="+s.id,600000);if(my!==seq)return;const p=Array.isArray(r)&&r[0];choose(s.id,p&&p.personaname,p&&p.avatarmedium);return;}
+      const rows=await api("/players/steam-search?search_query="+encodeURIComponent(term)+"&limit=8",300000);if(my!==seq)return;
+      if(!rows||!rows.length){pick.replaceChildren(h("p",{class:"ovc-err"},"No encontré a nadie con ese nombre. Prueba con el link de tu perfil de Steam."));return;}
+      pick.replaceChildren(h("div",{class:"ovc-res"},rows.map(p=>h("button",{type:"button",onclick:()=>choose(p.account_id,p.personaname,p.avatarmedium)},p.avatarmedium?h("img",{src:p.avatarmedium,alt:""}):null,h("span",null,p.personaname)))));
+    }catch(e){if(my===seq)pick.replaceChildren(h("p",{class:"ovc-err"},e.message));}
+  }
+  q.addEventListener("input",()=>{clearTimeout(tm);const v=q.value;if(v.trim().length>=3)tm=setTimeout(()=>search(v),450);});
+  paintBg();
+  if(qid&&/^\d{1,10}$/.test(qid))search(qid);
+  else if(C.id)choose(C.id,C.name,C.av);
+  else{ // ejemplo real: alguien que está jugando ahora y ya jugó en las últimas 3 horas
+    api("/matches/active",60000).then(async ms=>{const ids=[];(ms||[]).slice(0,6).forEach(m=>{const p=(m.players||[])[0];if(p)ids.push(p.account_id);});
+      for(const id of ids){if(C.id||!app.contains(form))return;
+        try{const hs=await api("/players/"+id+"/match-history");const t=Math.max(0,...(hs||[]).map(r=>r.start_time+(r.match_duration_s||0)));
+          if(Date.now()/1000-t<10800){if(!C.id)choose(id,"","",true);return;}}catch(_){}}
+      if(!C.id&&ids[0])choose(ids[0],"","",true);}).catch(()=>{});
+    update();
+  }
+}

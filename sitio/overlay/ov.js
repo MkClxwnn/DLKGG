@@ -143,7 +143,7 @@ function compact(){
 let lastHtml="";
 function draw(){
   let html;
-  if(!O.id)html=`<div class="card"><div class="blk">${lbl("Overlay DLK.GG")}<div class="dim">Falta la cuenta. Crea tu link en dlk-gg.pages.dev/overlay/crear</div></div></div>`;
+  if(!O.id)html=`<div class="card"><div class="blk">${lbl("Overlay DLK.GG")}<div class="dim">Falta la cuenta. Crea tu link en dlk-gg.pages.dev/overlays</div></div></div>`;
   else if(S.err)html=`<div class="card"><div class="blk">${lbl("DLK.GG")}<div class="dim">No se pudo cargar (${esc(S.err)}). Reintentando…</div></div></div>`;
   else if(O.estilo==="compacto")html=compact();
   else{

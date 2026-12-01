@@ -37,6 +37,8 @@ SECCIONES = [
      'Biblioteca de builds de Deadlock en español: las más populares de la comunidad, lo que compran los mejores jugadores de cada región y tus builds guardadas.'),
     ('draft', 'draft', 'Draft de Deadlock: arma los equipos y mira la ventaja | DLK.GG',
      'Herramienta de draft para Deadlock: elige los 12 héroes y mira qué equipo tiene ventaja por fuerza, sinergia y counters, con sugerencias de a quién elegir.'),
+    ('overlays', 'overlays', 'Overlays de Deadlock para OBS: rango, winrate y partidas en vivo | DLK.GG',
+     'Crea gratis un overlay para tu stream de Deadlock: rango, victorias y derrotas de hoy, últimas partidas con KDA y héroe actual. Fondo transparente para OBS.'),
     ('favoritos', 'favoritos', 'Tus favoritos | DLK.GG',
      'Tus héroes y builds de Deadlock guardados en DLK.GG.'),
     ('privacidad', 'privacidad', 'Privacidad y aviso legal | DLK.GG',
@@ -435,7 +437,6 @@ def main():
           'r': {str(r['tier']): [r['n'], r.get('col') or '', r.get('img') or ''] for r in ranks}}
     (ROOT / 'overlay').mkdir(exist_ok=True)
     (ROOT / 'overlay' / 'datos.json').write_text(json.dumps(ov, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
-    escritas.append('/overlay/crear/')
 
     # ---------- sitemap y robots ----------
     hoy = datetime.fromtimestamp(meta.get('gen') or 0, timezone.utc).strftime('%Y-%m-%d')
