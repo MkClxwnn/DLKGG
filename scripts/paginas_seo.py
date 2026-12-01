@@ -428,6 +428,15 @@ def main():
                 if f.stem not in validos:
                     f.unlink()
 
+    # ---------- datos ligeros para los overlays de stream (/overlay/) ----------
+    ranks = sorted((r for r in rows if r['rt'] == 'rank'), key=lambda r: r['tier'])
+    ov = {'gen': meta.get('gen'),
+          'h': {str(x['id']): [x['n'], x.get('col') or ''] for x in heroes},
+          'r': {str(r['tier']): [r['n'], r.get('col') or '', r.get('img') or ''] for r in ranks}}
+    (ROOT / 'overlay').mkdir(exist_ok=True)
+    (ROOT / 'overlay' / 'datos.json').write_text(json.dumps(ov, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+    escritas.append('/overlay/crear/')
+
     # ---------- sitemap y robots ----------
     hoy = datetime.fromtimestamp(meta.get('gen') or 0, timezone.utc).strftime('%Y-%m-%d')
     urls = [r for r in escritas if r.strip('/') not in SIN_INDEXAR]

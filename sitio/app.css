@@ -1677,3 +1677,6 @@ html.gs-lock{overflow:hidden}
 .ft-bg{opacity:1;filter:brightness(.46) saturate(.8);transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .4s}
 @media (hover:hover){.feat:has(.ft-pic:hover) .ft-bg{opacity:1;filter:brightness(.56) saturate(.85)}}
 @media (max-width:640px){.ft-bg{opacity:1;filter:brightness(.47) saturate(.8)}}
+
+/* ---------- Overlays para stream: enlace desde el perfil del tracker ---------- */
+.pro .ov-link{margin-left:12px;color:var(--accent)}

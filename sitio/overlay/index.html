@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Overlay · DLK.GG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--accent:#c9a25b;--brass:#4a4130;--fg:#ece5d3;--muted:#a9b0a9;--win:#5fb49a;--loss:#dc6f64;--live:#e5584b;
+  --f-d:"Antonio","Arial Narrow",Impact,sans-serif;--f-l:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+html,body{margin:0;background:transparent!important;overflow:hidden}
+html{font-size:16px}html.t-s{font-size:13px}html.t-l{font-size:21px}
+body{color:var(--fg);font-family:var(--f-l);font-weight:600;line-height:1.15;padding:.5rem;-webkit-font-smoothing:antialiased}
+html.a-der body{display:flex;justify-content:flex-end}
+#ov{display:inline-block;max-width:100%}
+img{display:block}
+.dim{color:var(--muted);font-weight:500}
+.card{position:relative;display:inline-flex;flex-direction:column;gap:.55rem;padding:.8rem 1rem;min-width:13rem;box-sizing:border-box}
+
+/* ---- Art Déco: panel oscuro con doble filete de latón ---- */
+.e-deco .card{background:linear-gradient(180deg,rgba(20,26,24,.94),rgba(9,12,11,.94));border:1px solid var(--brass);
+  box-shadow:inset 0 0 0 3px rgba(9,12,11,.94),inset 0 0 0 4px rgba(201,162,91,.28),0 .4rem 1.2rem rgba(0,0,0,.45)}
+.e-deco .card::before,.e-deco .card::after{content:"";position:absolute;left:50%;width:.5rem;height:.5rem;background:var(--accent);transform:translateX(-50%) rotate(45deg)}
+.e-deco .card::before{top:-.28rem}.e-deco .card::after{bottom:-.28rem}
+/* ---- Minimal: solo texto con sombra ---- */
+.e-minimal .card{padding:.2rem .3rem}
+.e-minimal .card,.e-minimal .line{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.7)}
+.e-minimal img{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.e-minimal .dim{color:#d4d8d2}
+/* ---- Compacto: una línea ---- */
+.e-compacto .card.line{flex-direction:row;align-items:center;gap:.6rem;min-width:0;padding:.4rem .8rem .4rem .7rem;white-space:nowrap;
+  background:rgba(9,12,11,.88);border-left:3px solid var(--accent);border-radius:2px;box-shadow:0 .3rem .9rem rgba(0,0,0,.4)}
+
+.lbl{display:flex;align-items:center;gap:.4rem;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.lbl i{display:block;width:.35rem;height:.35rem;background:var(--accent);transform:rotate(45deg);opacity:.8}
+.lbl i:last-child{display:none}
+.big{font-family:var(--f-d);font-weight:700;font-size:1.7rem;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;color:var(--c,var(--fg))}
+.big .sub{color:var(--fg);opacity:.9}
+.who{font-size:.95rem;color:var(--muted);font-weight:600;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;gap:.7rem;align-items:baseline;font-size:1rem}
+.col{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.blk{display:flex;flex-direction:column;gap:.3rem}
+.blk.rank,.blk.hero{flex-direction:row;align-items:center;gap:.8rem}
+.medal{width:3.6rem;height:auto;flex:none}
+.medal.none{width:3rem;height:3rem;border:2px solid var(--muted);transform:rotate(45deg) scale(.7);opacity:.5}
+.wv{color:var(--win)}.lv{color:var(--loss)}.sep{color:var(--muted);margin:0 .25rem}
+.wr{font-family:var(--f-d);font-size:1.15rem;color:var(--fg)}
+.pips{display:flex;gap:.2rem;margin-top:.15rem}
+.pip{width:.55rem;height:.55rem;transform:rotate(45deg);background:var(--loss)}.pip.w{background:var(--win)}
+.hr{height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent)}
+.e-minimal .hr{display:none}
+.av{width:1.9rem;height:1.9rem;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#111;border:2px solid var(--c,var(--brass));box-sizing:border-box;flex:none}
+.av.w{border-color:var(--win)}.av.l{border-color:var(--loss)}
+.strip{display:flex;gap:.3rem}
+.m{display:grid;grid-template-columns:auto minmax(4.5rem,1fr) 1.2rem 4.2rem auto;gap:.55rem;align-items:center;font-size:1rem}
+.m .hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .res{font-family:var(--f-d);font-weight:700;text-align:center}
+.m.w .res{color:var(--win)}.m.l .res{color:var(--loss)}
+.m .kda{text-align:right;font-variant-numeric:tabular-nums}
+.m .ago{color:var(--muted);font-size:.85rem;font-weight:500}
+.blk.list{gap:.4rem}
+.port{width:4.6rem;height:6.2rem;object-fit:cover;border:2px solid var(--c);flex:none;background:#111}
+.e-minimal .port{border:0}
+.hero .big{color:var(--c)}
+.live{color:var(--live);font-weight:700;letter-spacing:.04em;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+/* compacto */
+.line .c{display:inline-flex;align-items:center;gap:.35rem;font-size:1.05rem}
+.line .c b{font-family:var(--f-d);font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--c,var(--fg))}
+.line .c em{font-style:normal;color:var(--accent);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
+.line .medal{width:1.8rem}
+.line .av{width:1.5rem;height:1.5rem}
+.line .kda{margin-right:.3rem;font-size:.9rem}
+.line .dot{color:var(--accent);font-size:.6rem;opacity:.8}
+.e-minimal .line{display:inline-flex;flex-direction:row;align-items:center;gap:.6rem;white-space:nowrap}
+/* aviso suave cuando cambia algo (nueva partida, sube de rango) */
+.pulse .card{animation:pulse 1.4s ease-out}
+@keyframes pulse{0%{filter:brightness(1.6)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.pulse .card,.live{animation:none}}
+</style>
+</head>
+<body>
+<div id="ov"></div>
+<script src="/overlay/ov.js"></script>
+</body>
+</html>
