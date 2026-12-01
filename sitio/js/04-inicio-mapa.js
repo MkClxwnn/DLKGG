@@ -119,8 +119,13 @@ if(Array.isArray(st.mapOn)&&!st.lanesOn){st.mapOn.push("lanes");st.lanesOn=1;}
 if(!Array.isArray(st.mapOn))st.mapOn=["lanes","weak","medium","strong","vault","midboss","buffs","urn","statues"];
 if(!st.mapBase)st.mapBase="surface";
 let mapZ=1;
+const MAPBASES=["surface","tunnels","rats"];
+// artículo de la wiki que explica cada capa
+const MAPWIKI={lanes:"lineas-y-soldados",weak:"campamentos",medium:"campamentos",strong:"campamentos",vault:"campamentos",midboss:"jefe-central-y-rejuvenecedor",buffs:"cajas-y-estatuas",statues:"cajas-y-estatuas",crates:"cajas-y-estatuas",tough:"cajas-y-estatuas",shops:"tienda-e-items",zip:"movilidad",tele:"movilidad",pads:"movilidad",ropes:"movilidad",snacks:"curacion"};
 function viewMap(){
   const app=$("#app");app.replaceChildren();
+  // enlaces desde la wiki: /mapa/?capas=zip,pads&base=tunnels
+  {const q=new URLSearchParams(location.search),qc=q.get("capas"),qb=q.get("base");if(qc)st.mapOn=qc.split(",").filter(Boolean);if(qb&&MAPBASES.includes(qb))st.mapBase=qb;}
   app.append(h("div",{class:"intro"},
     h("div",null,h("h1",{"data-eyebrow":"La ciudad"},"Mapa"),h("p",null,"El mapa actual del juego. Activa o desactiva capas para ver dónde están los campamentos, el jefe central, las cajas y las mejoras, a qué minuto aparecen y cada cuánto vuelven. Toca cualquier punto para ver su detalle.")),
     h("div",{class:"src"},"Posiciones y tiempos de los archivos del juego vía ",h("a",{href:"https://deadlock-api.com",target:"_blank",rel:"noopener"},"deadlock-api.com"))));
@@ -191,9 +196,9 @@ function buildMap(holder){
     if(x<0||y<0||x>W||y>W){tip.hidden=true;return;}
     tip.style.left=x+"px";tip.style.top=y+"px";tip.style.transform=y<W*.25?"translate(-50%,16px)":"translate(-50%,calc(-100% - 14px))";
     // que no se salga por los lados
-    tip.style.marginLeft="0px";const tr=tip.getBoundingClientRect(),vr=view.getBoundingClientRect();
+    tip.style.marginLeft="0px";const vr=view.getBoundingClientRect();if(tip.getBoundingClientRect().top<vr.top+4)tip.style.transform="translate(-50%,16px)";const tr=tip.getBoundingClientRect();
     if(tr.left<vr.left+4)tip.style.marginLeft=(vr.left+4-tr.left)+"px";else if(tr.right>vr.right-4)tip.style.marginLeft=(vr.right-4-tr.right)+"px";}
-  function showTip(Lr,pt,fromCv){const t=timing(Lr);tip.replaceChildren(h("b",null,Lr.n),h("div",{class:"tm"},t.a+(t.b?" · "+t.b:"")),h("p",null,Lr.d));
+  function showTip(Lr,pt,fromCv){const t=timing(Lr);tip.replaceChildren(h("b",null,Lr.n),h("div",{class:"tm"},t.a+(t.b?" · "+t.b:"")),h("p",null,Lr.d),MAPWIKI[Lr.id]?h("a",{class:"tipwk",href:"/wiki/"+MAPWIKI[Lr.id]+"/"},"Leer en la wiki →"):null);
     tipAt=pt;tipCv=!!fromCv;tip.hidden=false;placeTip();}
   const hideTip=()=>{tip.hidden=true;tipAt=null;};
   // gestos: un dedo arrastra (con zoom), dos dedos pellizcan
@@ -203,7 +208,7 @@ function buildMap(holder){
     const rc=view.getBoundingClientRect(),[a,b]=p;return {n:2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2-rc.left,cy:(a.y+b.y)/2-rc.top,z:mapZ,tx,ty};};
   view.addEventListener("pointerdown",e=>{if(e.button>0)return;if(!ptrs.size)moved=false;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});g=gest();});
   view.addEventListener("pointermove",e=>{
-    if(!ptrs.has(e.pointerId)){if(e.pointerType==="mouse"&&!e.target.closest(".mk")){const b=hit(e);view.style.cursor=b?"pointer":"";if(b)showTip(b[0],b[1],1);else if(tipCv)hideTip();}return;}
+    if(!ptrs.has(e.pointerId)){if(e.pointerType==="mouse"&&!e.target.closest(".mk,.maptip")){const b=hit(e);view.style.cursor=b?"pointer":"";if(b)showTip(b[0],b[1],1);else if(tipCv)hideTip();}return;}
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(g.n===1){const dx=e.clientX-g.x,dy=e.clientY-g.y;
       if(mapZ===1||(!moved&&Math.hypot(dx,dy)<6))return;
@@ -216,7 +221,7 @@ function buildMap(holder){
   const up=e=>{ptrs.delete(e.pointerId);g=gest();if(!ptrs.size)view.classList.remove("moving");};
   view.addEventListener("pointerup",up);view.addEventListener("pointercancel",up);
   view.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
-  view.addEventListener("click",e=>{if(e.target.closest(".mk"))return;const b=hit(e);if(b)showTip(b[0],b[1],1);else hideTip();});
+  view.addEventListener("click",e=>{if(e.target.closest(".mk,.maptip"))return;const b=hit(e);if(b)showTip(b[0],b[1],1);else hideTip();});
   view.addEventListener("dblclick",e=>{const rc=view.getBoundingClientRect();zoomAt(mapZ*2,e.clientX-rc.left,e.clientY-rc.top);});
   view.addEventListener("wheel",e=>{const rc=view.getBoundingClientRect();
     if(e.ctrlKey){e.preventDefault();zoomAt(mapZ*Math.exp(-e.deltaY/200),e.clientX-rc.left,e.clientY-rc.top);return;}

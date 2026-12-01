@@ -14,7 +14,7 @@
   {
    "id": "mapa",
    "n": "El mapa",
-   "d": "Líneas, campamentos, cajas, estatuas y el jefe central."
+   "d": "Líneas, campamentos, cajas, estatuas, el jefe central, movilidad y curación."
   },
   {
    "id": "objetivos",
@@ -921,6 +921,133 @@
     ]
    ],
    "i": "assets/mi_boss.webp"
+  },
+  {
+   "s": "movilidad",
+   "c": "mapa",
+   "t": "Movilidad: tirolesas, teletransportadores, plataformas y cuerdas",
+   "d": "Dónde están las tirolesas, los teletransportadores, las plataformas de salto y las cuerdas del mapa de Deadlock, y para qué sirve cada uno.",
+   "b": [
+    [
+     "p",
+     "Moverte rápido por la ciudad te ayuda a llegar a tiempo a una pelea, volver a tu línea o escapar. El mapa tiene cuatro tipos de atajos y **todos están disponibles desde el inicio de la partida**."
+    ],
+    [
+     "h",
+     "Tirolesas"
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "zip"
+      ],
+      "cap": "Las tres tirolesas, una sobre cada línea."
+     }
+    ],
+    [
+     "p",
+     "Sobre cada una de las **tres líneas** corre una tirolesa que va de tu base hacia el frente. Úsala para volver rápido a tu línea después de comprar o de revivir. Más sobre las líneas en [Líneas y soldados](/wiki/lineas-y-soldados/)."
+    ],
+    [
+     "h",
+     "Teletransportadores"
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "tele"
+      ],
+      "cap": "Los 4 teletransportadores. La línea punteada marca a dónde te mandan."
+     }
+    ],
+    [
+     "p",
+     "Hay **4** teletransportadores que forman **2 pares**. Cada par une el lado izquierdo del mapa con el derecho y funciona en los dos sentidos, así que puedes cambiar de lado sin cruzar todo el centro."
+    ],
+    [
+     "h",
+     "Plataformas de salto"
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "pads"
+      ],
+      "cap": "Las 17 plataformas de salto. La línea punteada te lleva al punto donde caes."
+     }
+    ],
+    [
+     "p",
+     "Hay **17** plataformas que te lanzan por el aire hacia un punto fijo. En el [Mapa](/mapa/?capas=pads), la flecha de cada una muestra a dónde llegas, para que planees tu ruta antes de usarla."
+    ],
+    [
+     "h",
+     "Cuerdas para escalar"
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "ropes"
+      ],
+      "cap": "Las 17 cuerdas para escalar."
+     }
+    ],
+    [
+     "p",
+     "Hay **17** cuerdas que suben a techos y zonas altas."
+    ],
+    [
+     "tip",
+     "En el [Mapa](/mapa/?capas=lanes,zip,tele,pads,ropes) usa la vista rápida **Movilidad** para ver todos los atajos juntos."
+    ]
+   ],
+   "i": "assets/wiki/pw_movement.svg"
+  },
+  {
+   "s": "curacion",
+   "c": "mapa",
+   "t": "Curación en el mapa",
+   "d": "Dónde están los bocadillos curativos (orbes de curación) en el mapa de Deadlock, cuándo aparecen y qué más te cura en la partida.",
+   "b": [
+    [
+     "p",
+     "Además de los items y habilidades que curan, el mapa tiene puntos fijos donde puedes recuperar vida."
+    ],
+    [
+     "h",
+     "Bocadillos curativos"
+    ],
+    [
+     "map",
+     {
+      "layers": [
+       "snacks"
+      ],
+      "cap": "Los 36 puntos donde aparecen bocadillos curativos."
+     }
+    ],
+    [
+     "p",
+     "Hay **36** bocadillos curativos repartidos por el mapa. Recuperan vida al recogerlos. Aparecen al **minuto 3** y vuelven **2 minutos** después de recogerlos."
+    ],
+    [
+     "h",
+     "Soldado médico"
+    ],
+    [
+     "p",
+     "El soldado médico de cada oleada suelta un paquete de curación al morir. Recógelo si estás bajo de vida. Más sobre los soldados en [Líneas y soldados](/wiki/lineas-y-soldados/)."
+    ],
+    [
+     "tip",
+     "En el [Mapa](/mapa/?capas=lanes,snacks) usa la vista rápida **Curación** para ver solo los bocadillos."
+    ]
+   ],
+   "i": "assets/wiki/health.png"
   },
   {
    "s": "objetivos",

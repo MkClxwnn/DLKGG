@@ -33,11 +33,13 @@ function miniMap(o){
         pl.setAttribute("points",ln.p.map(p=>(p[0]*1000).toFixed(1)+","+(p[1]*1000).toFixed(1)).join(" "));pl.setAttribute("fill","none");pl.setAttribute("stroke",ln.c);pl.setAttribute("stroke-width",String(w));
         pl.setAttribute("stroke-linecap","round");pl.setAttribute("stroke-linejoin","round");pl.setAttribute("vector-effect","non-scaling-stroke");pl.setAttribute("opacity",op);svg.appendChild(pl);}});continue;}
       const Lr=MAPD.layers.find(x=>x.id===id);if(!Lr)continue;const c=MAPC[id]||"#fff";const sh=MSHAPE[id];
+      (Lr.lines||[]).forEach(ln=>{const pl=document.createElementNS(NS,"polyline");pl.setAttribute("points",ln.p.map(p=>(p[0]*1000).toFixed(1)+","+(p[1]*1000).toFixed(1)).join(" "));pl.setAttribute("fill","none");pl.setAttribute("stroke",ln.c||c);pl.setAttribute("stroke-width","3");pl.setAttribute("vector-effect","non-scaling-stroke");svg.appendChild(pl);});
+      (Lr.links||[]).forEach(([a,b])=>{const ln=document.createElementNS(NS,"line");ln.setAttribute("x1",a[0]*1000);ln.setAttribute("y1",a[1]*1000);ln.setAttribute("x2",b[0]*1000);ln.setAttribute("y2",b[1]*1000);ln.setAttribute("stroke",c);ln.setAttribute("stroke-width","1.5");ln.setAttribute("stroke-dasharray","5 4");ln.setAttribute("vector-effect","non-scaling-stroke");svg.appendChild(ln);});
       for(const pt of Lr.pts)marks.append(h("span",{class:"mk"+(id==="midboss"?" boss":""),style:`left:${pt[0]*100}%;top:${pt[1]*100}%;--mc:${c}`,title:Lr.n},
         Lr.icon?h("img",{src:"assets/"+Lr.icon+".webp",alt:""}):h("span",{class:"dot"+(sh&&sh[0]==="round"?" round":"")+(sh&&sh[0]==="dia"?" dia":""),style:sh?`--s:${sh[1]}px`:null})));
     }
     const inner=h("div",{class:"mapinner"},h("img",{class:"base",src:MAPBASE[o.base||"surface"],alt:"Mapa de Deadlock: "+(o.cap||""),loading:"lazy"}),svg,marks);
-    fig.replaceChildren(h("a",{class:"wk-maplink",href:"/mapa/","aria-label":"Abrir en el mapa: "+(o.cap||""),onclick:()=>{st.mapOn=o.layers.slice();st.mapBase=o.base||"surface";save();}},inner,h("span",{class:"wk-mapgo"},"Abrir en el mapa →")),
+    fig.replaceChildren(h("a",{class:"wk-maplink",href:"/mapa/?capas="+o.layers.join(",")+(o.base&&o.base!=="surface"?"&base="+o.base:""),"aria-label":"Abrir en el mapa: "+(o.cap||""),onclick:()=>{st.mapOn=o.layers.slice();st.mapBase=o.base||"surface";save();}},inner,h("span",{class:"wk-mapgo"},"Abrir en el mapa →")),
       o.cap?h("figcaption",null,o.cap):null);
   };
   if(MAPD)fill();else fetch("map.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{MAPD=d;fill();}).catch(e=>fig.replaceChildren(h("p",{class:"note"},"No se pudo cargar el mapa ("+e.message+").")));

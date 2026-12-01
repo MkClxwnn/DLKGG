@@ -168,7 +168,8 @@ def bloque_wiki(b, items, mapa):
     if k == 'icons':
         return '<ul>' + ''.join(f'<li><b>{e(t)}</b>' + (f': {e(d)}' if d else '') + '</li>' for _, t, d in v) + '</ul>'
     if k == 'map':
-        return f'<p><a href="/mapa/">Ver en el mapa</a>: {e(v.get("cap", ""))}</p>'
+        q = ','.join(v.get('layers', [])) + (f"&base={v['base']}" if v.get('base') not in (None, 'surface') else '')
+        return f'<p><a href="/mapa/?capas={e(q)}">Ver en el mapa</a>: {e(v.get("cap", ""))}</p>'
     if k == 'img':
         return f'<figure><img src="{e(v["src"])}" alt="{e(v.get("alt") or v.get("cap") or "")}"><figcaption>{e(v.get("cap", ""))}</figcaption></figure>'
     if k == 'items':

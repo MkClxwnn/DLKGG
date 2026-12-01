@@ -1729,3 +1729,5 @@ html.gs-lock{overflow:hidden}
 .mapview>.mapdots{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .mapview>.maptip{max-width:min(260px,calc(100% - 8px))}
 .mpre .seg{display:flex}.mpre .seg button{flex:1;padding:6px 8px}
+.mapview>.maptip{pointer-events:auto}
+.maptip .tipwk{display:inline-block;margin-top:6px;font-family:var(--f-label);font-weight:600;font-size:13px;color:var(--accent)}
