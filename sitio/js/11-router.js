@@ -98,6 +98,7 @@ document.addEventListener("click",e=>{
   if(u.pathname==="/"&&hh&&isRoute(hh)){e.preventDefault();go2(hh);return;}
   if(u.hash&&!isRoute(hh))return;
   if(/\.[a-z0-9]{2,5}$/i.test(u.pathname))return;
+  if(u.pathname.startsWith("/overlay/"))return;
   e.preventDefault();
   if(u.pathname+u.search!==location.pathname+location.search||location.hash)history.pushState(null,"",u.pathname+u.search);
   route();
