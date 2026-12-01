@@ -40,7 +40,9 @@ function shareSheet(title,text,url){
       h("a",{class:"btn",href:"https://wa.me/?text="+encodeURIComponent(text),target:"_blank",rel:"noopener"},"Enviar por WhatsApp")),
     h("p",{class:"note",style:"margin-top:12px"},"El link se ve con imagen y resumen en Discord y WhatsApp.")));
 }
-function shareBtn(title,getText,url){return h("button",{class:"btn sm",onclick:()=>shareSheet(title,getText(),url)},"Compartir");}
+/* estado vacío o de error con una acción sugerida */
+function emptyBox(msg,act,label){return h("div",{class:"empty"},h("p",null,msg),act?h("button",{class:"btn sm",type:"button",onclick:act},label||"Intentar de nuevo"):null);}
+function shareBtn(title,getText,url){return h("button",{class:"btn sm sharebtn",onclick:()=>shareSheet(title,getText(),url)},"Compartir");}
 
 /* ---------- favorites ---------- */
 if(!st.fav||typeof st.fav!=="object"||!Array.isArray(st.fav.h))st.fav={h:[],b:[]};

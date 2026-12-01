@@ -124,6 +124,7 @@ const HTABS=[["","Resumen"],["builds","Builds"],["jugadores","Mejores jugadores"
 let LORE=null,HV_LAST=null;
 function loadLore(){if(!LORE){LORE=fetch("lore.json").then(r=>r.ok?r.json():{}).catch(()=>({}));}return LORE;}
 if(!st.hrk)st.hrk="all";if(!st.hb||typeof st.hb!=="object")st.hb={};if(!st.hreg)st.hreg="NAmerica";
+function icoSearch(){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.innerHTML='<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>';return s;}
 function heroRoute(id,tab){return "h-"+id+(tab?"-"+tab:"");}
 function viewHero(id,tab){
   tab=tab||"";
@@ -135,6 +136,8 @@ function viewHero(id,tab){
   const sameHero=HV_LAST===id;HV_LAST=id;
   app.append(h("div",{class:"qsearch",style:"justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"},h("a",{class:"back",href:"#heroes",style:"margin:0"},"← Todos los héroes"),
     h("div",{class:"hact"},favBtn(st.fav.h.includes(x.id),()=>toggleFavH(x.id),"Guardar a "+x.n+" en favoritos"),
+      h("button",{class:"btn sm hq-tog",type:"button","aria-expanded":"false","aria-label":"Buscar otro héroe",onclick:e=>{const b=e.currentTarget,o=b.closest(".hact").classList.toggle("sopen");b.setAttribute("aria-expanded",String(o));if(o){const i=b.closest(".hact").querySelector(".hsearch input");if(i)i.focus();}}},
+        icoSearch()),
       shareBtn("Comparte a "+x.n+".",()=>x.n+" en DLK.GG · "+pct(wr(x.w,x.l))+" de victorias en el parche actual · tier "+((TIER.all&&TIER.all.rows.find(r=>r.h===x.id)||{}).t||"—")),
       heroSearch({id:"hq2",ph:"Ir a otro héroe…"}))));
   app.append(heroHeader(x),heroStats(x));

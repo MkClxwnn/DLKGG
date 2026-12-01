@@ -74,11 +74,11 @@ function libCommunity(body){
     more.replaceChildren();
     const p=new URLSearchParams({only_latest:"true",sort_by:st.bsc,sort_direction:"desc",limit:"20",start:String(start)});
     if(st.bh)p.set("hero_id",st.bh);if(q)p.set("search_name",q);if(st.blang)p.set("build_language",st.blang);
-    let rows;try{rows=await api("/builds?"+p,600000);}catch(e){if(my!==tok)return;list.replaceChildren(h("div",{class:"empty"},"No se pudieron cargar las builds. Intenta de nuevo en un momento."));return;}
+    let rows;try{rows=await api("/builds?"+p,600000);}catch(e){if(my!==tok)return;list.replaceChildren(emptyBox("No se pudieron cargar las builds. Puede ser un problema momentáneo de la API.",()=>load(true)));return;}
     if(my!==tok)return;if(reset)list.replaceChildren();
     const B=(Array.isArray(rows)?rows:[]).map(apiBuild).filter(b=>HMAP.has(b.h));
     B.forEach((b,i)=>{const c=libCard(b,start+i);if(c)list.append(c);});
-    if(!list.childElementCount)list.append(h("div",{class:"empty"},"No hay builds con esos filtros."));
+    if(!list.childElementCount)list.append(emptyBox("No hay builds con esos filtros.",st.bh?()=>{st.bh=0;save();viewBuilds();}:null,"Ver builds de todos los héroes"));
     start+=(rows||[]).length;
     if((rows||[]).length===20)more.append(h("button",{class:"btn",onclick:()=>load(false)},"Cargar más builds"));}
   load(true);
@@ -106,7 +106,7 @@ function libPros(body){
     box.replaceChildren(h("div",{class:"loading",style:"padding:30px 0"},"Buscando las partidas de los mejores "+x.n+" de "+REGN[st.bpreg]+"…"));
     let R;try{R=await proBuilds(x.id,st.bpreg);}catch(e){R=null;}
     if(my!==tok)return;
-    if(!R){box.replaceChildren(h("div",{class:"empty"},"No se pudo consultar ahora. Intenta de nuevo en un momento."));return;}
+    if(!R){box.replaceChildren(emptyBox("No se pudo consultar ahora. Puede ser un problema momentáneo de la API.",()=>route()));return;}
     if(!R.length){box.replaceChildren(h("div",{class:"empty"},"Los mejores "+x.n+" de "+REGN[st.bpreg]+" no lo han jugado en las últimas 3 semanas. Prueba con otra región."));return;}
     box.replaceChildren(h("div",{class:"prbl"},R.map(r=>proCard(x,r))));}
   load();

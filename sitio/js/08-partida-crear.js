@@ -6,7 +6,7 @@ function viewMatch(id,hid){
   const app=$("#app");app.replaceChildren(h("div",{class:"loading"},"Cargando la partida…"));
   const back=hid&&HMAP.get(hid)?h("a",{class:"back",href:"#h-"+hid},"← Volver a "+HMAP.get(hid).n):h("a",{class:"back",href:"#inicio"},"← Inicio");
   Promise.all([loadMatch(id),loadHidden()]).then(([m,hd])=>{if(!CUR.startsWith("m-"+id))return;m.p.forEach(p=>{if(p.a&&hd.has(p.a)){p.a=null;p.n=null;}});renderMatch(m,hid,back);window.scrollTo(0,0);})
-    .catch(e=>app.replaceChildren(back,h("div",{class:"empty"},"No se pudo cargar esta partida ("+e.message+"). Puede que sea muy reciente y todavía no esté disponible; intenta en unos minutos.")));
+    .catch(e=>app.replaceChildren(back,emptyBox("No se pudo cargar esta partida ("+e.message+"). Puede que sea muy reciente y todavía no esté disponible.",()=>route())));
 }
 function renderMatch(m,hid,back){
   const app=$("#app");app.replaceChildren(back);
@@ -206,7 +206,7 @@ function viewFavs(){
   const fh=st.fav.h.map(id=>HMAP.get(id)).filter(Boolean);
   app.append(h("h3",{class:"sec-h"},"Héroes"));
   app.append(fh.length?h("div",{class:"favgrid"},fh.map(x=>h("a",{class:"hl-card",href:"#h-"+x.id,style:x.col?`--hc:${x.col}`:null},h("span",{class:"tpic"},x.img?h("img",{src:x.img,alt:""}):null),h("span",null,h("span",{class:"nm",style:"display:block"},x.n),h("span",{class:"sm num"},"Winrate ",wrSpan(x.w,x.l)))))):
-    h("div",{class:"empty"},"Todavía no tienes héroes favoritos. Entra a un héroe y toca ★ Favorito."));
+    h("div",{class:"empty"},h("p",null,"Todavía no tienes héroes favoritos. Entra a un héroe y toca ★ Favorito."),h("a",{class:"btn sm",href:"#heroes"},"Ver héroes")));
   app.append(h("h3",{class:"sec-h"},"Builds de la comunidad"));
   app.append(st.fav.b.length?h("div",{class:"mybl"},st.fav.b.map(b=>{const y=HMAP.get(b.h);if(!y)return null;return h("div",{class:"myb card"},heroAv(y,true),h("div",{style:"min-width:0;flex:1"},h("b",null,b.n),h("div",{class:"when num"},y.n+" · ID "+b.id)),h("a",{class:"btn sm",href:"#h-"+b.h},"Ver héroe"));})):
     h("div",{class:"empty"},"Abre una build en la página de un héroe y toca ★ Favorito."));

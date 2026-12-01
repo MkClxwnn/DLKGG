@@ -81,7 +81,7 @@ function viewTracker(){
   const body=h("div",null,h("div",{class:"loading"},"Cargando jugadores…"));app.append(body);
   const go=()=>{body.replaceChildren();buildTracker(body);};
   Promise.all([TIDX?TIDX:fetch("tracker-index.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{TIDX=d;d.forEach(p=>p._n=norm(p.n));return d;}),loadHidden()])
-    .then(go).catch(e=>body.replaceChildren(h("div",{class:"empty"},"No se pudo cargar el tracker ("+e.message+"). Recarga la página.")));
+    .then(go).catch(e=>body.replaceChildren(emptyBox("No se pudo cargar el tracker ("+e.message+").",()=>route())));
 }
 function openPlayer(id){go2("p-"+id);}
 function buildTracker(body){
@@ -143,12 +143,12 @@ function buildTracker(body){
       if(P.ms.length)enrichBuilds(id,P.ms).then(ok=>{if(ok&&my===tok){holder.replaceChildren(profileCard(P,top));}}).catch(()=>{P.ms.forEach(m=>{if(m.it===undefined)m._nb=true;});if(my===tok)holder.replaceChildren(profileCard(P,top));});})
       .catch(e=>{if(my!==tok)return;
         if(top)return staticProfile(top,holder);
-        holder.replaceChildren(h("div",{class:"empty"},"No se pudo cargar este jugador ("+e.message+"). Intenta de nuevo en un momento."));});
+        holder.replaceChildren(emptyBox("No se pudo cargar este jugador ("+e.message+").",()=>route()));});
   }
   function staticProfile(p,holder){
     const sh=p.s;
     if(!TSH[sh]){fetch("tracker-"+sh+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{const m=new Map();d.forEach(z=>m.set(z.i,z));TSH[sh]=m;staticProfile(p,holder);})
-      .catch(e=>holder.replaceChildren(h("div",{class:"empty"},"No se pudieron cargar sus partidas ("+e.message+").")));return;}
+      .catch(e=>holder.replaceChildren(emptyBox("No se pudieron cargar sus partidas ("+e.message+").",()=>route())));return;}
     const rec=TSH[sh].get(p.i)||{ms:[]};
     holder.replaceChildren(profileCard({id:p.i,prof:{personaname:p.n},badge:p.b,ms:rec.ms||[],total:(rec.ms||[]).length,heroes:[],offline:true},p));
   }
