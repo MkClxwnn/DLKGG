@@ -1842,3 +1842,17 @@ header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mi
   .hhero.has-art .hh-in{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){.hh-art img{transition:none}}
+
+/* ===== héroe del día: arte encuadrado a la derecha (sin recorte visible del PNG) ===== */
+.ft-pic.is-render{top:0;right:0;bottom:0;height:100%;width:60%;filter:none;overflow:hidden}
+.ft-pic.is-render img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;transform-origin:65% 30%;
+  -webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 12%,#000 30%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 12%,#000 30%)}
+@media (hover:hover){
+  .ft-pic.is-render:hover{transform:none;filter:none}
+  .ft-pic.is-render:hover img{transform:scale(1.03)}
+}
+.feat:has(.ft-pic.is-render) .ft-bg{opacity:.6}
+@media (max-width:640px){
+  .ft-pic.is-render{position:relative;top:auto;right:auto;bottom:auto;width:100%;height:270px}
+  .ft-pic.is-render img{object-position:50% 14%;-webkit-mask:linear-gradient(180deg,#000 70%,transparent 100%);mask:linear-gradient(180deg,#000 70%,transparent 100%)}
+}
