@@ -69,7 +69,7 @@ function homeFeatured(){
         h("div",{class:"ft-top"},h("span",{class:"ft-chip"},k===0?"Héroe del día":"Top 10 · "+(k+1)+" de "+L.length),
           x.type?h("span",{class:"ft-meta"},x.type):null,
           x.cx?h("span",{class:"ft-meta ft-cx","aria-label":"Complejidad "+x.cx+" de 3"},"Complejidad ",h("span",{"aria-hidden":"true"},[1,2,3].map(i=>h("i",{class:i<=x.cx?"on":null})))):null),
-        h("div",{class:"ft-name"},h("h2",{class:"ft-nm"},x.n),h("span",{class:"ft-tier tc-"+r.t,title:"Tier "+r.t},r.t)),
+        h("div",{class:"ft-name"},h("h2",{class:"ft-nm"+(x.n.length>9?" long":"")},x.n),h("span",{class:"ft-tier tc-"+r.t,title:"Tier "+r.t},r.t)),
         h("p",{class:"ft-sub"},"Tier "+r.t+" · ",h("b",null,"#"+pos+" de "+rank.length)," por winrate"),
         x.tags&&x.tags.length?h("div",{class:"ft-tags"},x.tags.slice(0,3).map(t=>h("span",null,t))):null,
         x.ab&&x.ab.length?h("div",{class:"ft-ab"},h("div",{class:"ft-cap"},"Habilidades"),h("div",{class:"ft-abrow"},x.ab.slice(0,4).map((a,i)=>
