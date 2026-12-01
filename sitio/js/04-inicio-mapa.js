@@ -7,15 +7,9 @@ function viewHome(){
   const visItems=SLOT_ORDER.map(s=>[...ITEMS.values()].filter(i=>i.slot===s&&i.tier===3).sort((a,b)=>(b.m||0)-(a.m||0))[0]).filter(Boolean);
   const visHeroes=HEROES.slice().sort((a,b)=>b.m-a.m).slice(0,3);
   const eter=RANKS.get(11);
+  app.append(h("h1",{class:"sr-only"},"DLK.GG · Estadísticas de Deadlock en español"),
+    h("div",{class:"home-top"},heroSearch({id:"homeq",ph:"Busca un héroe…"})));
   {const f=homeFeatured();if(f)app.append(f);}
-  app.append(h("section",{class:"home-hero frame"},h("div",{class:"sky","aria-hidden":"true"}),
-    h("div",{class:"home-in"},
-      h("div",{class:"eyebrow"},"Estadísticas de Deadlock en español"),
-      h("div",{class:"home-logo"},logoSVG(84),h("h1",{class:"t"},"DLK",h("span",null,".GG"))),
-      h("p",{class:"tagline"},"Builds, héroes, tier list y ranked de Deadlock, ordenados para que elijas mejor en cada partida."),
-      P.n?h("div",{class:"patchchip"},"Parche actual",h("b",null,P.n),"· "+date(P.d),P.u?h("a",{href:P.u,target:"_blank",rel:"noopener"},"Notas del parche"):null):null,
-      h("div",{class:"home-search"},heroSearch({id:"homeq",ph:"Busca un héroe…"})),
-      h("div",{class:"cta"},h("a",{class:"btn primary",href:"#tier"},"Ver la tier list"),h("a",{class:"btn",href:"#heroes"},"Explorar héroes")))));
   {const f=homeFavs();if(f)app.append(f);}
   const cards=[
     ["#items","Items","Los "+ITEMS.size+" items de la tienda, separados por categoría y nivel.",visItems.map(i=>icon(i))],
@@ -48,26 +42,34 @@ function homeFeatured(){
   // mismo héroe todo el día para todos: día calendario en hora de Sonora (UTC−7)
   const day=Math.floor((Date.now()-7*3600e3)/864e5);
   const base=((day*2654435761)>>>0)%L.length;
-  const box=h("section",{class:"feat plate",style:"--hc:var(--accent)","aria-label":"Héroe destacado"});
-  const draw=(dir)=>{
-    const r=L[(((base+FEAT_OFF)%L.length)+L.length)%L.length];const x=HMAP.get(r.h);
-    const pos=rank.indexOf(r)+1;const today=FEAT_OFF%L.length===0;
+  const box=h("section",{class:"feat plate","aria-label":"Héroe destacado"});
+  const draw=dir=>{
+    const k=((FEAT_OFF%L.length)+L.length)%L.length;
+    const r=L[(base+k)%L.length];const x=HMAP.get(r.h);
+    const pos=rank.indexOf(r)+1;const w=wr(r.w,r.l);
     box.style.setProperty("--hc",x.col||"var(--accent)");
-    const img=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>{const i=e.currentTarget;if(!i.dataset.fb){i.dataset.fb=1;i.src="assets/heroes/"+x.id+"-carta.webp";i.classList.add("fb");}else i.remove();}});
+    const ac=heroAccent(x.col);if(ac)box.style.setProperty("--fac",ac);
+    const bg=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>e.currentTarget.remove()});
+    const pic=h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},
+      h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}}));
     const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>{FEAT_OFF+=d;draw(d);}},d<0?"‹":"›");
-    box.replaceChildren(img,
+    box.replaceChildren(bg,h("div",{class:"ft-shade","aria-hidden":"true"}),pic,
       h("div",{class:"ft-in"+(dir?" sw":"")},
-        h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}})),
-        h("div",{class:"ft-txt"},
-        h("div",{class:"eyebrow"},today?"Héroe del día":"Top 10 del parche · "+(((FEAT_OFF%L.length)+L.length)%L.length+1)+" de "+L.length),
-        h("h2",{class:"ft-nm"},x.n),
-        h("div",{class:"kick"},["Tier "+r.t,"#"+pos+" de "+rank.length,x.type].filter(Boolean).join(" · ")),
+        h("div",{class:"ft-top"},h("span",{class:"ft-chip"},k===0?"Héroe del día":"Top 10 · "+(k+1)+" de "+L.length),
+          x.type?h("span",{class:"ft-meta"},x.type):null,
+          x.cx?h("span",{class:"ft-meta ft-cx","aria-label":"Complejidad "+x.cx+" de 3"},"Complejidad ",h("span",{"aria-hidden":"true"},[1,2,3].map(i=>h("i",{class:i<=x.cx?"on":null})))):null),
+        h("div",{class:"ft-name"},h("h2",{class:"ft-nm"},x.n),h("span",{class:"ft-tier tc-"+r.t,title:"Tier "+r.t},r.t)),
+        h("p",{class:"ft-sub"},"Tier "+r.t+" · ",h("b",null,"#"+pos+" de "+rank.length)," por winrate"),
+        x.tags&&x.tags.length?h("div",{class:"ft-tags"},x.tags.slice(0,3).map(t=>h("span",null,t))):null,
+        x.ab&&x.ab.length?h("div",{class:"ft-ab"},h("div",{class:"ft-cap"},"Habilidades"),h("div",{class:"ft-abrow"},x.ab.slice(0,4).map((a,i)=>
+          h("a",{class:"ft-abi",href:"#h-"+x.id,title:a.n,onclick:()=>{HV_SCROLL="hab";}},h("span",{class:"ft-abimg"},a.img?h("img",{src:a.img,alt:""}):null,h("b",null,String(i+1))),h("span",null,a.n))))):null,
         h("div",{class:"ft-stats"},
-          h("div",null,h("span",{class:"k"},"Winrate"),countUp(h("b",{class:"num "+(wr(r.w,r.l)>=.5?"up":"dn")}),wr(r.w,r.l),pct)),
+          h("div",null,h("span",{class:"k"},"Winrate"),countUp(h("b",{class:"num "+(w>=.5?"up":"dn")}),w,pct)),
           h("div",null,h("span",{class:"k"},"Partidas"),countUp(h("b",{class:"num"}),r.m,fmtK)),
           r.pr!=null?h("div",null,h("span",{class:"k"},"Pick rate"),countUp(h("b",{class:"num"}),r.pr,pct)):null),
-        h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n)))),
+        h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n))),
       h("div",{class:"ft-arrows"},nav(-1,"Héroe anterior"),nav(1,"Siguiente héroe")));
+    if(dir)pic.classList.add("sw");
   };
   draw(0);
   return box;
