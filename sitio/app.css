@@ -1794,14 +1794,9 @@ header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mi
     linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),
     linear-gradient(180deg,transparent calc(var(--pop) - .5%),#000 var(--pop));
   mask-composite:add,intersect}
-/* podio */
-.hpod{margin-top:56px}
-.hp-card{overflow:visible}
-.hp-art.is-render{top:auto;bottom:0;height:124%;object-position:50% 0;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
-.hp-card:hover .hp-art.is-render{transform:translateY(-4px)}
-.hp-info{z-index:1}
-@media (max-width:640px){.hpod{margin-top:36px}.hp-art.is-render{height:118%;--pop:15.3%;--popr:17%}}
-
+/* podio: arte completo dentro del marco, bien encuadrado */
+.hp-art.is-render{object-fit:cover;object-position:50% 14%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.hp-card:hover .hp-art.is-render{transform:scale(1.04)}
 /* página del héroe: sin tarjeta; arte grande a la derecha dentro de la portada, la cabeza asoma por arriba */
 .hhero.has-art{overflow:visible;margin-top:60px;border-color:transparent;border-bottom-color:var(--brass-line);
   background:linear-gradient(120deg,color-mix(in srgb,var(--hc) 16%,var(--panel)) 0%,color-mix(in srgb,var(--panel) 60%,transparent) 70%)}
@@ -1857,27 +1852,3 @@ header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mi
   .ft-pic.is-render img{object-position:50% 14%;-webkit-mask:linear-gradient(180deg,#000 70%,transparent 100%);mask:linear-gradient(180deg,#000 70%,transparent 100%)}
 }
 
-/* ===== podio 3D: el personaje recortado se sale por arriba y por los lados; la tarjeta gira hacia el mouse ===== */
-/* capas (abajo→arriba): recorte del personaje (puede salirse) · arte completo recortado al marco · brillo · textos */
-.hpod{margin-top:60px}
-.hp-card{transform-origin:50% 60%}
-.hp-card{--rx:0deg;--ry:0deg;--sc:1;--mx:50%;--my:30%;overflow:visible;
-  transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc));transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s}
-.hp-card.tilting{transition:transform .12s linear,box-shadow .3s,border-color .3s}
-.hp-card.p1{--sc:1.08;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc))}
-.hp-card:hover,.hp-card.p1:hover{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc)) translateY(-3px)}
-/* las dos imágenes comparten exactamente la misma caja (más ancha y más alta que la tarjeta) para que encajen */
-.hp-card.has-cut .hp-cut,.hp-card.has-cut .hp-art.hp-in{position:absolute;left:-14%;width:128%;bottom:0;top:auto;height:126%;object-fit:cover;object-position:50% 0;
-  -webkit-mask:none;mask:none;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-.hp-card.has-cut .hp-art.hp-in{clip-path:inset(20.6% 10.94% 0 10.94%)}
-.hp-cut{z-index:0;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
-.hp-card.has-cut .hp-art.hp-in{z-index:1}
-.hp-card.has-cut:hover .hp-cut{transform:translateY(-4px)}
-.hp-card.has-cut:hover .hp-art.hp-in{transform:translateY(-4px)}
-.hp-glow{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;mix-blend-mode:soft-light;
-  background:radial-gradient(60% 45% at var(--mx) var(--my),rgba(255,240,205,.55),transparent 70%)}
-.hp-card.tilting .hp-glow{opacity:1}
-.hp-pos,.hp-info{z-index:3}
-.hp-card.plate::before{z-index:3}
-@media (max-width:640px){.hpod{margin-top:40px}.hp-card.has-cut .hp-cut,.hp-card.has-cut .hp-art.hp-in{height:120%}.hp-card.has-cut .hp-art.hp-in{clip-path:inset(16.7% 10.94% 0 10.94%)}}
-@media (prefers-reduced-motion:reduce){.hp-card,.hp-cut,.hp-art{transition:none!important}}

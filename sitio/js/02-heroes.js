@@ -73,13 +73,10 @@ function heroRanking(){
     const R=(T&&T.rows||[]).filter(r=>HMAP.has(r.h)).map(r=>({r,x:HMAP.get(r.h),v:f(r)})).filter(z=>isFinite(z.v)&&z.v>0).sort((a,b)=>b.v-a.v);
     if(!R.length){body.replaceChildren(h("div",{class:"empty"},"Sin datos para este rango."));return;}
     const max=R[0].v,min=st.hrm==="wr"?Math.min(...R.map(z=>z.v))-.01:0;
-    const card=(z,i)=>tilt3d(h("a",{class:"hp-card plate p"+(i+1)+(HCUT.has(z.x.id)?" has-cut":""),href:"#h-"+z.x.id,style:z.x.col?`--hc:${z.x.col}`:null},
-      HCUT.has(z.x.id)?[h("img",{class:"hp-cut",src:"assets/heroes/"+z.x.id+"-cut-sm.webp",srcset:"assets/heroes/"+z.x.id+"-cut-sm.webp 540w, assets/heroes/"+z.x.id+"-cut.webp 1024w",sizes:"(max-width:640px) 50vw, 340px",alt:"",loading:"lazy",decoding:"async",onerror:e=>e.currentTarget.remove()}),
-        heroImg(z.x,{cls:"hp-art hp-in",lazy:true,sizes:"(max-width:640px) 50vw, 340px"})]
-      :heroImg(z.x,{cls:"hp-art pop3d",lazy:true,sizes:"(max-width:640px) 34vw, 260px"}),
-      h("span",{class:"hp-glow","aria-hidden":"true"}),
+    const card=(z,i)=>h("a",{class:"hp-card plate p"+(i+1),href:"#h-"+z.x.id,style:z.x.col?`--hc:${z.x.col}`:null},
+      heroImg(z.x,{cls:"hp-art",lazy:true,sizes:"(max-width:640px) 34vw, 260px"}),
       h("span",{class:"hp-pos"},"#"+(i+1)),h("span",{class:"hp-info"},h("b",{class:"hp-nm"},z.x.n),countUp(h("span",{class:"hp-v num"}),z.v,BIG[st.hrm]),
-        h("span",{class:"hp-sub num"},pct(wr(z.r.w,z.r.l))+" WR · "+fmtK(z.r.m)+" partidas"))));
+        h("span",{class:"hp-sub num"},pct(wr(z.r.w,z.r.l))+" WR · "+fmtK(z.r.m)+" partidas")));
     const top=R.slice(0,3);const pod=[top[1],top[0],top[2]].filter(Boolean).map(z=>card(z,R.indexOf(z)));
     const rest=R.slice(3,all?R.length:10);
     body.replaceChildren(h("div",{class:"hpod"},pod),

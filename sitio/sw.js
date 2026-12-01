@@ -1,7 +1,7 @@
 // DLK.GG: hace que la página se pueda instalar como app y abra sin internet.
 // Con internet siempre pide lo más nuevo (los datos cambian cada 3 horas);
 // sin internet usa la última copia guardada.
-const VERSION = "dlkgg-v25";
+const VERSION = "dlkgg-v26";
 const SHELL = ["/", "/js/01-base-items.js", "/js/02-heroes.js", "/js/03-comun.js", "/js/04-inicio-mapa.js", "/js/05-tracker.js", "/js/06-tier-ranked.js", "/js/07-extras.js", "/js/08-partida-crear.js", "/js/09-wiki.js", "/js/10-herramientas.js", "/js/11-router.js", "/app.css", "/core.json", "/map.json", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", e => {
