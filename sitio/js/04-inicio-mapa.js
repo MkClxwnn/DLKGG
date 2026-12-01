@@ -34,7 +34,13 @@ function viewHome(){
 }
 
 /* ---------- héroe destacado (héroe del día entre los 10 mejores) ---------- */
-let FEAT_OFF=0,FEAT_PAUSE=false;
+let FEAT_OFF=0,FEAT_PAUSE=false;const FEAT_PRE=new Map();
+/* carga y decodifica el fondo y el retrato antes de mostrarlos (máx. 1.5 s de espera) */
+function featPreload(id){
+  if(!FEAT_PRE.has(id)){const one=src=>new Promise(res=>{const i=new Image();i.decoding="async";i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(res,res);i.onerror=res;i.src=src;});
+    FEAT_PRE.set(id,Promise.all([one("assets/heroes/"+id+"-fondo.webp"),one("assets/heroes/"+id+"-carta.webp")]));}
+  return Promise.race([FEAT_PRE.get(id),new Promise(r=>setTimeout(r,1500))]);
+}
 function homeFeatured(){
   const T=TIER.all;if(!T)return null;
   const rank=T.rows.filter(r=>HMAP.has(r.h));
@@ -56,6 +62,7 @@ function homeFeatured(){
     const pz=h("button",{class:"ft-nav ft-pause",type:"button","aria-pressed":String(FEAT_PAUSE),"aria-label":FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático",
       onclick:()=>{FEAT_PAUSE=!FEAT_PAUSE;box.classList.toggle("paused",FEAT_PAUSE);pz.setAttribute("aria-pressed",String(FEAT_PAUSE));pz.setAttribute("aria-label",FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático");pz.replaceChildren(ico(FEAT_PAUSE?"play":"pause"));}},ico(FEAT_PAUSE?"play":"pause"));
     const prog=h("i");prog.addEventListener("animationend",()=>{if(box.isConnected)go(1);});
+    const oldBg=dir?box.querySelector(".ft-bg"):null;
     box.replaceChildren(bg,h("div",{class:"ft-shade","aria-hidden":"true"}),pic,
       h("div",{class:"ft-in"+(dir?" sw":"")},
         h("div",{class:"ft-top"},h("span",{class:"ft-chip"},k===0?"Héroe del día":"Top 10 · "+(k+1)+" de "+L.length),
@@ -73,13 +80,18 @@ function homeFeatured(){
         h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n))),
       h("div",{class:"ft-arrows"},pz,nav(-1,"Héroe anterior"),nav(1,"Siguiente héroe")),
       h("div",{class:"ft-prog","aria-hidden":"true"},prog));
-    if(dir){pic.classList.add("sw");bg.classList.add("sw");}
+    // el fondo nuevo aparece encima del anterior (sin hueco ni parpadeo) y luego se quita el viejo
+    if(dir){pic.classList.add("sw");bg.classList.add("sw");if(oldBg){oldBg.classList.remove("sw");oldBg.classList.add("old");box.prepend(oldBg);setTimeout(()=>oldBg.remove(),500);}}
     box.classList.remove("leaving");
+    // deja lista la imagen del siguiente héroe para que el cambio no espere a la red
+    const nx=L[(base+k+1)%L.length];if(nx)featPreload(nx.h);
   };
   // cambio suave: sale el actual (~0.22 s) y entra el siguiente
   let busy=false;
-  const go=d=>{if(busy)return;busy=true;box.classList.add("leaving");
-    setTimeout(()=>{FEAT_OFF+=d;draw(d);busy=false;},RMOTION.matches?0:220);};
+  const go=d=>{if(busy)return;busy=true;
+    const t=L[(base+((((FEAT_OFF+d)%L.length)+L.length)%L.length))%L.length];
+    featPreload(t.h).then(()=>{if(!box.isConnected){busy=false;return;}box.classList.add("leaving");
+      setTimeout(()=>{FEAT_OFF+=d;draw(d);busy=false;},RMOTION.matches?0:220);});};
   // pausa sola si la pestaña no se ve o la tarjeta está fuera de pantalla
   const vis=()=>box.classList.toggle("hid",document.hidden);
   document.addEventListener("visibilitychange",vis);
