@@ -38,7 +38,7 @@ let FEAT_OFF=0,FEAT_PAUSE=false;const FEAT_PRE=new Map();
 /* carga y decodifica el fondo y el retrato antes de mostrarlos (máx. 1.5 s de espera) */
 function featPreload(id){
   if(!FEAT_PRE.has(id)){const one=src=>new Promise(res=>{const i=new Image();i.decoding="async";i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(res,res);i.onerror=res;i.src=src;});
-    FEAT_PRE.set(id,Promise.all([one("assets/heroes/"+id+"-fondo.webp"),one("assets/heroes/"+id+"-carta.webp")]));}
+    FEAT_PRE.set(id,Promise.all([one("assets/heroes/"+id+"-fondo.webp"),one(HREND.has(id)?heroRenderSrc(id,innerWidth>640||devicePixelRatio>1.5):"assets/heroes/"+id+"-carta.webp")]));}
   return Promise.race([FEAT_PRE.get(id),new Promise(r=>setTimeout(r,1500))]);
 }
 function homeFeatured(){
@@ -57,8 +57,8 @@ function homeFeatured(){
     if(typeof setAmb==="function")setAmb(x.col);
     const ac=heroAccent(x.col);if(ac)box.style.setProperty("--fac",ac);
     const bg=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>e.currentTarget.remove()});
-    const pic=h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},
-      h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}}));
+    const pic=h("a",{class:"ft-pic"+(HREND.has(x.id)?" is-render":""),href:"#h-"+x.id,"aria-label":"Ver a "+x.n},
+      heroImg(x,{alt:"Retrato de "+x.n,big:true,sizes:"(max-width:640px) 92vw, 600px"}));
     const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>go(d)},ico(d<0?"chevL":"chevR"));
     const pz=h("button",{class:"ft-nav ft-pause",type:"button","aria-pressed":String(FEAT_PAUSE),"aria-label":FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático",
       onclick:()=>{FEAT_PAUSE=!FEAT_PAUSE;box.classList.toggle("paused",FEAT_PAUSE);pz.setAttribute("aria-pressed",String(FEAT_PAUSE));pz.setAttribute("aria-label",FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático");pz.replaceChildren(ico(FEAT_PAUSE?"play":"pause"));}},ico(FEAT_PAUSE?"play":"pause"));

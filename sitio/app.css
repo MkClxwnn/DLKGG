@@ -1756,3 +1756,15 @@ html.gs-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.bg-glow{animation:none}#bgfx{transition:none}}
 /* el encabezado ya es casi opaco: sin desenfoque para no recalcularlo mientras el fondo se mueve */
 header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,transparent)}
+
+/* ===== arte de cuerpo completo (render) ===== */
+/* inicio: el personaje ocupa la mitad derecha, sin desvanecer los lados (la silueta de papel rasgado es parte del arte) */
+.ft-pic.is-render{aspect-ratio:auto;width:min(54%,620px);right:clamp(8px,3vw,40px)}
+.ft-pic.is-render img{object-fit:contain;object-position:right bottom;-webkit-mask-image:none;mask-image:none;transform-origin:70% 100%}
+/* podio y portada del héroe: tarjeta vertical recortada en la parte de arriba del arte */
+.hp-art.is-render{object-position:50% 12%}
+.hh-card.is-render img{object-position:50% 12%}
+@media (max-width:640px){
+  .ft-pic.is-render{width:100%;height:270px;right:auto}
+  .ft-pic.is-render img{object-position:center bottom}
+}

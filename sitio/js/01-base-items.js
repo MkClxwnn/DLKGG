@@ -48,6 +48,15 @@ const ICO={chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',c
   up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>'};
 function ico(n,cls){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
   s.setAttribute("class","svi svi-"+n+(cls?" "+cls:""));s.innerHTML=ICO[n]||"";return s;}
+/* arte de cuerpo completo (render) de cada héroe: si no existe, usa la carta del juego y luego el ícono */
+const HREND=new Set([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 27, 31, 35, 52, 58, 60, 63, 64, 65, 66, 67, 69, 72, 76, 77, 78, 79, 80, 81, 84, 85, 86, 88]);
+function heroRenderSrc(id,big){return "assets/heroes/"+id+"-render"+(big?"":"-sm")+".webp";}
+function heroImg(x,o){o=o||{};const r=HREND.has(x.id);
+  const im=h("img",{class:(o.cls||"")+(r?" is-render":""),alt:o.alt||"",loading:o.lazy?"lazy":null,decoding:"async",
+    src:r?heroRenderSrc(x.id,o.big):"assets/heroes/"+x.id+"-carta.webp",
+    srcset:r?heroRenderSrc(x.id,false)+" 540w, "+heroRenderSrc(x.id,true)+" 1024w":null,sizes:r?(o.sizes||"300px"):null,
+    onerror:e=>{const i=e.currentTarget;if(i.dataset.fb==="1"){i.onerror=null;if(x.img)i.src=x.img;return;}i.dataset.fb="1";i.removeAttribute("srcset");i.classList.remove("is-render");i.src="assets/heroes/"+x.id+"-carta.webp";}});
+  return im;}
 const date=u=>u?new Date(u*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):"—";
 
 function splitBar(w,l,sm){const r=wr(w,l);return h("div",{class:"split"+(sm?" sm":""),role:"img","aria-label":`Victorias ${pct(r)}, derrotas ${pct(1-r)}`},
