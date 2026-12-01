@@ -1856,3 +1856,9 @@ header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mi
   .ft-pic.is-render{position:relative;top:auto;right:auto;bottom:auto;width:100%;height:270px}
   .ft-pic.is-render img{object-position:50% 14%;-webkit-mask:linear-gradient(180deg,#000 70%,transparent 100%);mask:linear-gradient(180deg,#000 70%,transparent 100%)}
 }
+
+/* ===== podio: el personaje recortado asoma por arriba del marco; el fondo pintado se queda dentro ===== */
+.hp-card{--pop:19.4%}
+.hp-art.hp-in{clip-path:inset(var(--pop) 0 0 0)}
+.hp-art.hp-cut{clip-path:inset(-20% -20% calc(100% - var(--pop) - 1px) -20%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));pointer-events:none}
+@media (max-width:640px){.hp-card{--pop:15.3%}}
