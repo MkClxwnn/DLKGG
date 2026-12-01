@@ -49,7 +49,7 @@ const ICO={chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',c
 function ico(n,cls){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
   s.setAttribute("class","svi svi-"+n+(cls?" "+cls:""));s.innerHTML=ICO[n]||"";return s;}
 /* arte de cuerpo completo (render) de cada héroe: si no existe, usa la carta del juego y luego el ícono */
-const HREND=new Set([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 27, 31, 35, 52, 58, 60, 63, 64, 65, 66, 67, 69, 72, 76, 77, 78, 79, 80, 81, 84, 85, 86, 88]);
+const HREND=new Set([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 27, 31, 35, 50, 52, 58, 60, 63, 64, 65, 66, 67, 69, 72, 76, 77, 78, 79, 80, 81, 84, 85, 86, 87, 88]);
 function heroRenderSrc(id,big){return "assets/heroes/"+id+"-render"+(big?"":"-sm")+".webp";}
 function heroImg(x,o){o=o||{};const r=HREND.has(x.id);
   const im=h("img",{class:(o.cls||"")+(r?" is-render":""),alt:o.alt||"",loading:o.lazy?"lazy":null,decoding:"async",
