@@ -1716,3 +1716,16 @@ html.gs-lock{overflow:hidden}
 .ovc-size{margin:8px 0 0;color:var(--muted);font-size:14px}.ovc-size b{color:var(--fg)}
 .ovc-obs{margin:10px 0 0;padding-left:20px;color:var(--muted)}.ovc-obs b{color:var(--fg);font-weight:600}
 .ovc-note{margin:16px 0 0;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+
+/* ===== Mapa optimizado: zoom/arrastre con transform + canvas para capas densas ===== */
+.mapview{position:relative;width:min(100%,82vh);margin:0 auto;aspect-ratio:1/1;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mapview.zoomed{touch-action:none;cursor:grab}
+.mapview.moving{cursor:grabbing}
+.mapview.moving>.mapinner,.mapview.moving>.marks{will-change:transform}
+.mapview>.mapinner{position:absolute;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform-origin:0 0}
+.mapview>.marks{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none}
+.mapview>.marks .mlayer{position:absolute;inset:0}
+.mapview>.marks .mk{pointer-events:auto;transform:translate(-50%,-50%) scale(var(--iz,1))}
+.mapview>.mapdots{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.mapview>.maptip{max-width:min(260px,calc(100% - 8px))}
+.mpre .seg{display:flex}.mpre .seg button{flex:1;padding:6px 8px}
