@@ -1363,7 +1363,6 @@ a.pname:hover{color:var(--accent)}
 .ft-pic{position:absolute;right:clamp(24px,7vw,110px);bottom:0;height:100%;aspect-ratio:280/380;z-index:1;display:block;
   filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .4s}
 .ft-pic img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.ft-pic.sw,.ft-in.sw{animation:fadeIn .3s ease-out}
 @media (hover:hover){
   .ft-pic:hover{transform:translateY(-6px);filter:drop-shadow(0 0 22px color-mix(in srgb,var(--hc) 60%,transparent)) drop-shadow(0 18px 30px rgba(0,0,0,.6)) brightness(1.06)}
   .ft-pic:hover img{transform:scale(1.04)}
@@ -1407,3 +1406,21 @@ a.pname:hover{color:var(--accent)}
   .ft-arrows{top:10px;right:10px}
 }
 @media (prefers-reduced-motion:reduce){.ft-pic,.ft-pic img,.ft-bg,.ft-abimg{transition:none!important}}
+
+/* ===== héroe destacado: cambio automático suave ===== */
+@keyframes ftInL{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes ftInR{from{opacity:0;transform:translateX(44px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ftProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.feat .ft-in.sw{animation:ftInL .38s cubic-bezier(.2,.7,.2,1) backwards}
+.feat .ft-pic.sw{animation:ftInR .4s cubic-bezier(.2,.7,.2,1) backwards}
+.feat .ft-bg.sw{animation:fadeIn .4s ease-out backwards}
+.feat .ft-in,.feat .ft-pic,.feat .ft-bg{transition-property:transform,filter,opacity}
+.feat.leaving .ft-in{opacity:0;transform:translateX(-14px);transition:opacity .22s ease-in,transform .22s ease-in}
+.feat.leaving .ft-pic{opacity:0;transform:translateX(30px);transition:opacity .22s ease-in,transform .22s ease-in}
+.feat.leaving .ft-bg{opacity:0;transition:opacity .22s ease-in}
+.ft-prog{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(236,229,211,.08);pointer-events:none}
+.ft-prog i{display:block;height:100%;background:var(--accent);transform-origin:left;animation:ftProg 7s linear forwards}
+.feat:hover .ft-prog i,.feat:has(:focus-visible) .ft-prog i,.feat.paused .ft-prog i,.feat.hid .ft-prog i,.feat.off .ft-prog i{animation-play-state:paused}
+.feat.paused .ft-prog i{opacity:.35}
+.ft-pause{font-size:13px;letter-spacing:-.1em;padding:0}
+@media (prefers-reduced-motion:reduce){.ft-prog,.ft-pause{display:none}}

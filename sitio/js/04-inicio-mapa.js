@@ -34,7 +34,7 @@ function viewHome(){
 }
 
 /* ---------- héroe destacado (héroe del día entre los 10 mejores) ---------- */
-let FEAT_OFF=0;
+let FEAT_OFF=0,FEAT_PAUSE=false;
 function homeFeatured(){
   const T=TIER.all;if(!T)return null;
   const rank=T.rows.filter(r=>HMAP.has(r.h));
@@ -52,7 +52,10 @@ function homeFeatured(){
     const bg=h("img",{class:"ft-bg",src:"assets/heroes/"+x.id+"-fondo.webp",alt:"",onerror:e=>e.currentTarget.remove()});
     const pic=h("a",{class:"ft-pic",href:"#h-"+x.id,"aria-label":"Ver a "+x.n},
       h("img",{src:"assets/heroes/"+x.id+"-carta.webp",alt:"Retrato de "+x.n,onerror:e=>{e.currentTarget.onerror=null;if(x.img)e.currentTarget.src=x.img;}}));
-    const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>{FEAT_OFF+=d;draw(d);}},d<0?"‹":"›");
+    const nav=(d,t)=>h("button",{class:"ft-nav",type:"button","aria-label":t,onclick:()=>go(d)},d<0?"‹":"›");
+    const pz=h("button",{class:"ft-nav ft-pause",type:"button","aria-pressed":String(FEAT_PAUSE),"aria-label":FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático",
+      onclick:()=>{FEAT_PAUSE=!FEAT_PAUSE;box.classList.toggle("paused",FEAT_PAUSE);pz.setAttribute("aria-pressed",String(FEAT_PAUSE));pz.setAttribute("aria-label",FEAT_PAUSE?"Reanudar el cambio automático":"Pausar el cambio automático");pz.textContent=FEAT_PAUSE?"▶":"❚❚";}},FEAT_PAUSE?"▶":"❚❚");
+    const prog=h("i");prog.addEventListener("animationend",()=>{if(box.isConnected)go(1);});
     box.replaceChildren(bg,h("div",{class:"ft-shade","aria-hidden":"true"}),pic,
       h("div",{class:"ft-in"+(dir?" sw":"")},
         h("div",{class:"ft-top"},h("span",{class:"ft-chip"},k===0?"Héroe del día":"Top 10 · "+(k+1)+" de "+L.length),
@@ -68,9 +71,20 @@ function homeFeatured(){
           h("div",null,h("span",{class:"k"},"Partidas"),countUp(h("b",{class:"num"}),r.m,fmtK)),
           r.pr!=null?h("div",null,h("span",{class:"k"},"Pick rate"),countUp(h("b",{class:"num"}),r.pr,pct)):null),
         h("div",{class:"cta"},h("a",{class:"btn primary shine",href:"#h-"+x.id+"-builds"},"Ver su build"),h("a",{class:"btn shine",href:"#h-"+x.id},"Página de "+x.n))),
-      h("div",{class:"ft-arrows"},nav(-1,"Héroe anterior"),nav(1,"Siguiente héroe")));
-    if(dir)pic.classList.add("sw");
+      h("div",{class:"ft-arrows"},pz,nav(-1,"Héroe anterior"),nav(1,"Siguiente héroe")),
+      h("div",{class:"ft-prog","aria-hidden":"true"},prog));
+    if(dir){pic.classList.add("sw");bg.classList.add("sw");}
+    box.classList.remove("leaving");
   };
+  // cambio suave: sale el actual (~0.22 s) y entra el siguiente
+  let busy=false;
+  const go=d=>{if(busy)return;busy=true;box.classList.add("leaving");
+    setTimeout(()=>{FEAT_OFF+=d;draw(d);busy=false;},RMOTION.matches?0:220);};
+  // pausa sola si la pestaña no se ve o la tarjeta está fuera de pantalla
+  const vis=()=>box.classList.toggle("hid",document.hidden);
+  document.addEventListener("visibilitychange",vis);
+  if("IntersectionObserver" in window)new IntersectionObserver(es=>es.forEach(e=>box.classList.toggle("off",!e.isIntersecting)),{threshold:.25}).observe(box);
+  if(FEAT_PAUSE)box.classList.add("paused");
   draw(0);
   return box;
 }
