@@ -160,7 +160,7 @@ function heroHeader(x){
   return h("section",{class:"hhero"+(big?" has-art":"")},
     h("img",{class:"hh-bg",src:art,alt:"",onerror:e=>e.currentTarget.remove()}),
     // con arte de cuerpo completo: el personaje va grande a la derecha y sale por arriba de la portada
-    big?h("div",{class:"hh-art"},heroImg(x,{cls:"pop3d",alt:"Arte de "+x.n,big:true,sizes:"(max-width:760px) 92vw, 620px"})):null,
+    big?h("div",{class:"hh-art"},heroImg(x,{alt:"Arte de "+x.n,big:true,sizes:"(max-width:760px) 92vw, 620px"})):null,
     h("div",{class:"hh-in"},
       big?null:h("div",{class:"hh-card"},heroImg(x,{alt:"Retrato de "+x.n,sizes:"(max-width:640px) 40vw, 260px"})),
       h("div",{class:"hh-info"},
