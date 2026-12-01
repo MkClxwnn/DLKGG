@@ -249,7 +249,7 @@ function viewOverlays(){
   const copy=h("button",{type:"button",class:"btn primary",onclick:async()=>{if(demo||!url.value)return;try{await navigator.clipboard.writeText(url.value);}catch(_){url.select();document.execCommand("copy");}copy.textContent="¡Copiado!";setTimeout(()=>copy.textContent="Copiar",1600);}},"Copiar");
   const size=h("p",{class:"ovc-size"});
   const out=h("div",null,stage,bgRow,h("div",{class:"card ovc-link"},
-    h("div",{class:"ovc-eb"},"Tu link"),h("div",{class:"ovc-row"},url,copy),size,
+    h("div",{class:"ovc-eb"},"Tu link"),h("p",{class:"ovc-hint"},"Se arma solo con lo que elijas arriba; no hay que escribir nada. Solo cópialo y pégalo en OBS."),h("div",{class:"ovc-row"},url,copy),size,
     h("ol",{class:"ovc-obs"},h("li",null,"En OBS, en ",h("b",null,"Fuentes"),", pulsa ",h("b",null,"+")," y elige ",h("b",null,"Navegador"),"."),
       h("li",null,"Pega el link en ",h("b",null,"URL")," y pon el ",h("b",null,"ancho")," y ",h("b",null,"alto")," recomendados."),
       h("li",null,"Acomódalo en tu escena. El fondo ya es transparente.")),
