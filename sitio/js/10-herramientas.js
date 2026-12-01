@@ -28,17 +28,26 @@ function libCard(b,idx){const x=HMAP.get(b.h);if(!x)return null;
   card.append(btn,det);return card;}
 
 // selector de héroe con retratos y buscador
-function heroPicker(val,withAll,on){
+function heroPicker(val,withAll,on,compact){
   const L=HEROES.slice().sort((a,b)=>a.n.localeCompare(b.n,"es"));let cur=val;
-  const set=id=>{cur=id;box.querySelectorAll("[data-h]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===cur)));lab.textContent=cur?HMAP.get(cur).n:"Todos los héroes";on(id);};
+  const set=id=>{cur=id;box.querySelectorAll("[data-h]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===cur)));lab.textContent=cur?HMAP.get(cur).n:"Todos los héroes";
+    if(compact){drawQuick();open(false);}on(id);};
   const q=h("input",{type:"search",class:"hp-q",placeholder:"Buscar héroe…","aria-label":"Buscar héroe"});
   const all=withAll?h("button",{class:"hp-all","data-h":"0","aria-pressed":String(!cur),onclick:()=>set(0)},"Todos"):null;
-  const grid=h("div",{class:"hp-grid",role:"group","aria-label":"Héroes"},L.map(x=>h("button",{class:"hp-h","data-h":x.id,"aria-pressed":String(x.id===cur),title:x.n,"aria-label":x.n,
-    style:x.col?"--hc:"+x.col:null,onclick:()=>set(x.id)},x.img?h("img",{src:x.img,alt:"",loading:"lazy"}):x.n.slice(0,2))));
-  q.oninput=()=>{const t=norm(q.value);grid.querySelectorAll(".hp-h").forEach(b=>{b.hidden=!!t&&!HMAP.get(+b.dataset.h)._n.includes(t);});};
-  q.onkeydown=e=>{if(e.key==="Enter"){const b=grid.querySelector(".hp-h:not([hidden])");if(b)b.click();}};
+  const btn=(x,cls)=>h("button",{class:cls||"hp-h","data-h":x.id,"aria-pressed":String(x.id===cur),title:x.n,"aria-label":x.n,
+    style:x.col?"--hc:"+x.col:null,onclick:()=>set(x.id)},x.img?h("img",{src:x.img,alt:"",loading:"lazy"}):x.n.slice(0,2));
+  const grid=h("div",{class:"hp-grid",role:"group","aria-label":"Héroes"},L.map(x=>btn(x)));
   const lab=h("span",{class:"hp-lab"},cur?HMAP.get(cur).n:"Todos los héroes");
-  const box=h("div",{class:"hpick"},h("div",{class:"hp-top"},q,all,h("span",{class:"hp-sel"},"Mostrando: ",lab)),grid);
+  let quick=null,tog=null;
+  const open=v=>{if(!compact)return;grid.hidden=!v;tog.setAttribute("aria-expanded",String(v));tog.firstChild.textContent=v?"Ocultar héroes":"Ver los "+L.length+" héroes";};
+  function drawQuick(){if(!quick)return;
+    const top=HEROES.slice().sort((a,b)=>b.m-a.m).slice(0,7);if(cur&&!top.some(x=>x.id===cur))top.unshift(HMAP.get(cur));
+    quick.replaceChildren(...top.slice(0,8).map(x=>btn(x)));}
+  if(compact){quick=h("div",{class:"hp-quick",role:"group","aria-label":"Héroes más jugados"});
+    tog=h("button",{class:"hp-more",type:"button","aria-expanded":"false",onclick:()=>open(grid.hidden)},"Ver los "+L.length+" héroes",h("span",{"aria-hidden":"true"},"▾"));drawQuick();grid.hidden=true;}
+  q.oninput=()=>{const t=norm(q.value);if(compact&&t)open(true);grid.querySelectorAll(".hp-h").forEach(b=>{b.hidden=!!t&&!HMAP.get(+b.dataset.h)._n.includes(t);});};
+  q.onkeydown=e=>{if(e.key==="Enter"){const b=grid.querySelector(".hp-h:not([hidden])");if(b)b.click();}};
+  const box=h("div",{class:"hpick"+(compact?" compact":"")},h("div",{class:"hp-top"},q,all,quick,tog,h("span",{class:"hp-sel"},"Mostrando: ",lab)),grid);
   return box;}
 
 function viewBuilds(){
@@ -59,7 +68,7 @@ function libCommunity(body){
   const srch=h("input",{type:"search",placeholder:"Buscar por nombre de la build…","aria-label":"Buscar build"});
   sort.onchange=()=>{st.bsc=sort.value;save();load(true);};lang.onchange=()=>{st.blang=lang.value;save();load(true);};
   let tm;srch.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{q=srch.value.trim();load(true);},450);};
-  body.append(heroPicker(st.bh,true,v=>{st.bh=v;save();load(true);}),h("div",{class:"filters"},h("label",{class:"sel"},"Ordenar",sort),h("label",{class:"sel"},"Idioma",lang),srch),list,more,
+  body.append(heroPicker(st.bh,true,v=>{st.bh=v;save();load(true);},true),h("div",{class:"filters"},h("label",{class:"sel"},"Ordenar",sort),h("label",{class:"sel"},"Idioma",lang),srch),list,more,
     h("p",{class:"note"},"En vivo desde las builds publicadas en el juego (vía deadlock-api.com). Copia el ID de la build y búscalo en la pestaña de builds del juego."));
   async function load(reset){const my=++tok;if(reset){start=0;list.replaceChildren(h("div",{class:"loading",style:"padding:30px 0"},"Cargando builds…"));}
     more.replaceChildren();
@@ -91,7 +100,7 @@ function libPros(body){
   if(!HMAP.has(st.bh))st.bh=(TIER.all&&TIER.all.rows&&TIER.all.rows[0]&&TIER.all.rows[0].h)||HEROES[0].id;
   const box=h("div");let tok=0;
   const regs=h("div",{class:"seg",role:"group","aria-label":"Región"},Object.keys(REGN).map(r=>h("button",{"aria-pressed":String(st.bpreg===r),onclick:e=>{st.bpreg=r;save();regs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));load();}},REGN[r])));
-  body.append(heroPicker(st.bh,false,v=>{st.bh=v;save();load();}),h("div",{class:"filters"},regs),box,
+  body.append(heroPicker(st.bh,false,v=>{st.bh=v;save();load();},true),h("div",{class:"filters"},regs),box,
     h("p",{class:"note"},"Los jugadores del top 20 de cada héroe en la tabla oficial de la región y sus partidas de las últimas 3 semanas con ese héroe. Items finales en el orden en que los compraron (sin los que vendieron)."));
   async function load(){const my=++tok;const x=HMAP.get(st.bh);
     box.replaceChildren(h("div",{class:"loading",style:"padding:30px 0"},"Buscando las partidas de los mejores "+x.n+" de "+REGN[st.bpreg]+"…"));

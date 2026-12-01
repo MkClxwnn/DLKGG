@@ -106,6 +106,11 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{const p=pathOf(a.getAttrib
 $("#logo-h").append(logoSVG(38));
 $("#skip").addEventListener("click",()=>{const a=$("#app");a.focus();a.scrollIntoView();});
 $("#bmore").addEventListener("click",moreSheet);
+{const b=$("#nm-btn"),m=$("#nm-menu");if(b&&m){const set=v=>{b.setAttribute("aria-expanded",String(v));m.hidden=!v;};
+  b.addEventListener("click",e=>{e.stopPropagation();set(m.hidden);if(!m.hidden){const a=m.querySelector("a");if(a&&e.detail===0)a.focus();}});
+  m.addEventListener("click",e=>{if(e.target.closest("a"))set(false);});
+  document.addEventListener("click",e=>{if(!m.hidden&&!e.target.closest(".nav-more"))set(false);});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!m.hidden){set(false);b.focus();}});}}
 route();
 
 fetch("core.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(rows=>{

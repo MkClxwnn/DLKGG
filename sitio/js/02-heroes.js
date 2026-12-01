@@ -187,19 +187,23 @@ function heroStats(x){
   box.append(h("label",{class:"hs-rank"},h("span",{class:"k"},"Estadísticas de"),sel),cells);fill();
   return box;
 }
+/* sección plegable: usa el título de la sección como encabezado */
+function fold(node,hint){
+  const hh=node.querySelector(".sec-h");const t=hh?hh.textContent:"Ver más";if(hh)hh.remove();
+  return h("details",{class:"fold"},h("summary",null,h("span",{class:"fold-t"},t),hint?h("span",{class:"fold-h"},hint):null),h("div",{class:"fold-b"},node));
+}
 function tabSummary(x,app){
   {const g=guideBox(x);if(g)app.append(g);}
   app.append(perfSection(x));
-  {const ps=phaseSection(x);if(ps)app.append(ps);}
-  {const es=eternalSection(x);if(es)app.append(es);}
-  for(const f of [matchupSection,laneSection]){const n=f(x);if(n)app.append(n);}
+  {const n=matchupSection(x);if(n)app.append(n);}
   if(x.ab.length){
     app.append(h("h3",{class:"sec-h",id:"hab"},"Habilidades"));
     app.append(h("div",{class:"legend"},h("span",null,"Tipo de daño y escalado según los datos del juego. La fórmula se lee como base + coeficiente × tu estadística:"),
       h("span",{class:"dmg"},["spirit","weapon","melee","boons"].map(s=>h("span",{class:"s-"+s},SCALE[s])))));
     app.append(h("div",{class:"abil"},x.ab.map((a,i)=>abilCard(a,i))));
   }
-  {const n=patchSection(x);if(n)app.append(n);}
+  {const F=[[phaseSection(x),"En qué fase de la partida gana más"],[eternalSection(x),"Qué hacen distinto los mejores jugadores"],[laneSection(x),"Contra quién le va mejor y peor en la línea"],[patchSection(x),"Lo que cambió Valve en los últimos parches"]].filter(z=>z[0]);
+   if(F.length)app.append(h("section",{class:"more-an"},h("h3",{class:"sec-h"},"Más análisis"),h("p",{class:"sec-p"},"Toca un tema para abrirlo."),F.map(([n,d])=>fold(n,d))));}
   app.append(h("div",{class:"hnext"},h("a",{class:"btn primary",href:"#"+heroRoute(x.id,"builds")},"Ver builds y ruta de compra →"),h("a",{class:"btn",href:"#"+heroRoute(x.id,"jugadores")},"Mejores jugadores con "+x.n)));
   if(HV_SCROLL){const id=HV_SCROLL;HV_SCROLL=null;setTimeout(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);}
 }
