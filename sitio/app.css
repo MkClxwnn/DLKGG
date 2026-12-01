@@ -1481,9 +1481,9 @@ nav.tabs{align-items:center;overflow:visible}
 nav.tabs .nm-menu a{padding:10px 12px;font-size:14px;letter-spacing:.12em}
 nav.tabs .nm-menu a:hover{background:rgba(236,229,211,.05)}
 nav.tabs .nm-menu a[aria-current="page"]::after{left:auto;right:12px;top:50%;bottom:auto;margin:-2.5px 0 0}
-nav.tabs a.nav-cta{margin-left:10px;padding:9px 16px;border:1px solid var(--accent);color:var(--accent-ink);background:var(--accent);font-weight:600;letter-spacing:.12em}
-nav.tabs a.nav-cta:hover{filter:brightness(1.1);color:var(--accent-ink)}
-nav.tabs a.nav-cta[aria-current="page"]{color:var(--accent-ink)}
+nav.tabs a.nav-cta{margin-left:10px;padding:9px 16px;border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);background:transparent;font-weight:600;letter-spacing:.12em;transition:background-color .2s,color .2s,border-color .2s}
+nav.tabs a.nav-cta:hover,nav.tabs a.nav-cta:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+nav.tabs a.nav-cta[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 nav.tabs a.nav-cta[aria-current="page"]::after{display:none}
 @media (min-width:761px) and (max-width:1180px){.nm-btn{letter-spacing:.07em;padding:12px 8px;font-size:14px}nav.tabs a.nav-cta{margin-left:4px;padding:8px 12px}}
 
