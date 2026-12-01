@@ -243,3 +243,57 @@ function buildActions(x,b){
     h("button",{class:"btn sm",onclick:()=>{planFromBuild(x,b);go2("crear");}},"Editar en el creador"),
     shareBtn("Comparte esta build con tus amigos.",()=>"Build “"+b.n+"” de "+x.n+" en DLK.GG"+(b.m?" · "+pct(wr(b.w,b.l))+" de victorias en "+fmtK(b.m)+" partidas":"")+" · ID en el juego: "+b.id));
 }
+
+/* ---------- buscador global (Ctrl+K, "/" o la lupa del encabezado) ---------- */
+const GS_SEC=[["inicio","Inicio","Héroe del día y lo más fuerte del parche"],["heroes","Héroes","Todos los héroes"],["builds","Builds","Comunidad, pros y las tuyas"],["tier","Tier List","Del mejor al peor héroe"],
+  ["tracker","Tracker","Perfil y partidas de cualquier jugador"],["crear","Crear build","Arma tu build paso a paso"],["items","Items","Toda la tienda, por categoría"],["ranked","Ranked","Tablas de las 5 regiones"],
+  ["mapa","Mapa","Campamentos, jefes y tiempos"],["wiki","Wiki","Mecánicas y guías del juego"],["draft","Draft","Arma tu equipo y mide la ventaja"],["favoritos","Favoritos","Tus héroes y builds guardados"]];
+let GS_WIKI=null;
+// prioridad: nombre que empieza igual > palabra que empieza igual > lo contiene > solo coincide en etiquetas
+function gsIdx(n,t){n=norm(n);if(n.startsWith(t))return 0;if(n.split(/\s+/).some(w=>w.startsWith(t)))return 1;return n.includes(t)?2:3;}
+const GS_ICO={inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',heroes:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',tier:'<path d="M4 6h16M4 12h11M4 18h6"/>',
+  tracker:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',crear:'<path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8v8M8 12h8"/>'};
+function gsOpen(){
+  if($("#gsbox"))return;const prev=document.activeElement;
+  if(!GS_WIKI&&typeof loadWiki==="function")loadWiki().then(W=>{GS_WIKI=W.arts;if(box.isConnected)draw();}).catch(()=>{});
+  const q=h("input",{type:"search",class:"gs-q",placeholder:"Busca héroes, items, secciones o un ID de Steam…","aria-label":"Buscar en todo el sitio",autocomplete:"off",role:"combobox","aria-expanded":"true","aria-controls":"gs-list"});
+  const list=h("div",{class:"gs-list",id:"gs-list",role:"listbox"});let items=[],sel=0;
+  const close=()=>{box.remove();document.documentElement.classList.remove("gs-lock");if(prev&&prev.focus)prev.focus();};
+  const go=r=>{close();go2(r);};
+  const row=(r,ic,t,sub,tag)=>({r,el:h("a",{class:"gs-it",href:"#"+r,role:"option",onclick:e=>{e.preventDefault();go(r);}},ic,h("span",{class:"gs-tx"},h("b",null,t),sub?h("small",null,sub):null),tag?h("span",{class:"gs-tag"},tag):null)});
+  const heroRow=x=>{const t=(TIER.all&&TIER.all.rows.find(z=>z.h===x.id)||{}).t;return row("h-"+x.id,heroAv(x,true),x.n,[x.type,t?"Tier "+t:null,pct(wr(x.w,x.l))+" WR"].filter(Boolean).join(" · "),"Héroe");};
+  const secIco=k=>{if(NAVI[k])return navIco(k);const v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.setAttribute("viewBox","0 0 24 24");v.setAttribute("aria-hidden","true");v.innerHTML=GS_ICO[k]||ICO.chevR;return v;};
+  function draw(){
+    const t=norm(q.value.trim());const G=[];
+    if(/^\d{5,12}$/.test(q.value.trim()))G.push(["Jugador",[row("p-"+q.value.trim(),ico("search"),"Ver el perfil "+q.value.trim(),"Abrir en el Tracker","Tracker")]]);
+    if(!t){G.push(["Héroes populares",HEROES.slice().sort((a,b)=>b.m-a.m).slice(0,5).map(heroRow)]);
+      G.push(["Secciones",GS_SEC.map(([k,n,d])=>row(k,secIco(k),n,k==="heroes"?"Los "+HEROES.length+" héroes":d))]);}
+    else{
+      const H=HEROES.filter(x=>x._n.includes(t)).sort((a,b)=>gsIdx(a.n,t)-gsIdx(b.n,t)||b.m-a.m).slice(0,6).map(heroRow);
+      const I=[...ITEMS.values()].filter(i=>norm(i.n).includes(t)).sort((a,b)=>gsIdx(a.n,t)-gsIdx(b.n,t)||(b.m||0)-(a.m||0)).slice(0,6)
+        .map(i=>row("i-"+i.id,icon(i),i.n,SLOT[i.slot]+" · nivel "+i.tier+" · "+fmtN(i.cost)+" almas","Item"));
+      const S=GS_SEC.filter(([k,n,d])=>norm(n+" "+d).includes(t)).map(([k,n,d])=>row(k,secIco(k),n,d,"Sección"));
+      const W=(GS_WIKI||[]).filter(a=>norm(a.t+" "+a.d).includes(t)).slice(0,4).map(a=>row("w-"+a.s,secIco("wiki"),a.t,a.d,"Wiki"));
+      if(H.length)G.push(["Héroes",H]);if(I.length)G.push(["Items",I]);if(S.length)G.push(["Secciones",S]);if(W.length)G.push(["Wiki",W]);}
+    items=G.flatMap(g=>g[1]);sel=0;
+    list.replaceChildren(...(items.length?G.map(([n,L])=>h("div",{class:"gs-g"},h("div",{class:"gs-gh"},n),L.map(z=>z.el))):[emptyBox("No encontré nada con “"+q.value.trim()+"”. Prueba con otra palabra.")]));
+    mark();}
+  function mark(){items.forEach((z,i)=>{z.el.classList.toggle("on",i===sel);z.el.setAttribute("aria-selected",String(i===sel));});const c=items[sel];if(c)c.el.scrollIntoView({block:"nearest"});}
+  q.addEventListener("input",draw);
+  q.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"){e.preventDefault();if(items.length){sel=(sel+1)%items.length;mark();}}
+    else if(e.key==="ArrowUp"){e.preventDefault();if(items.length){sel=(sel-1+items.length)%items.length;mark();}}
+    else if(e.key==="Enter"){e.preventDefault();const c=items[sel];if(c)go(c.r);}
+    else if(e.key==="Escape"){e.preventDefault();close();}});
+  const box=h("div",{id:"gsbox",class:"gs-ov",onclick:e=>{if(e.target===box)close();}},
+    h("div",{class:"gs-panel",role:"dialog","aria-modal":"true","aria-label":"Buscar en DLK.GG"},
+      h("div",{class:"gs-top"},ico("search"),q,h("button",{class:"gs-x",type:"button","aria-label":"Cerrar",onclick:close},h("kbd",null,"Esc"))),list,
+      h("div",{class:"gs-foot"},h("span",null,h("kbd",null,"↑"),h("kbd",null,"↓")," moverte"),h("span",null,h("kbd",null,"Enter")," abrir"),h("span",null,h("kbd",null,"Esc")," cerrar"))));
+  document.body.append(box);document.documentElement.classList.add("gs-lock");draw();q.focus();
+}
+document.addEventListener("keydown",e=>{
+  const tg=e.target,typing=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if($("#gsbox"))return;gsOpen();}
+  else if(e.key==="/"&&!typing&&!$("#gsbox")&&!$("#sheet")){e.preventDefault();gsOpen();}
+});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".gs-open")){e.preventDefault();if(DATA)gsOpen();}});

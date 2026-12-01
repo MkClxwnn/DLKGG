@@ -52,9 +52,11 @@
             <a href="#draft" data-tab="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4"/><path d="M7 14l3 3M14 17l3-3M6 18l2 2M18 18l-2 2"/></svg><span class="nm-tx"><b>Draft</b><small>Arma tu equipo y mide la ventaja</small></span></a>
           </div>
         </div>
+        <button type="button" class="gs-open gs-nav" aria-label="Buscar en todo el sitio (Ctrl+K)" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true" class="svi svi-search"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></button>
         <a href="#favoritos" data-tab="favoritos" class="favlink" aria-label="Favoritos" title="Favoritos"><svg viewBox="0 0 24 24" aria-hidden="true" class="svi svi-star"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg></a>
         <a href="#crear" data-tab="crear" class="nav-cta">Crear build</a>
       </nav>
+      <button type="button" class="gs-open gs-mob" aria-label="Buscar en todo el sitio"><svg viewBox="0 0 24 24" aria-hidden="true" class="svi svi-search"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></button>
     </div>
   </header>
   <nav class="bnav" aria-label="Secciones">
@@ -66,7 +68,17 @@
     <button type="button" id="bmore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
   </nav>
   <main id="app" tabindex="-1"><div class="loading">Cargando DLK.GG…</div><!--pre--><div class="pre"><p><a href="/heroes/salomon/">← Salomón</a></p><p><a href="/heroes/salomon/">Resumen</a> · <a href="/heroes/salomon/builds/">Builds</a> · <a href="/heroes/salomon/jugadores/">Mejores jugadores</a> · <a href="/heroes/salomon/historia/">Historia</a></p><h1>Mejores jugadores de Salomón (Solomon)</h1><p>La tabla oficial de los mejores con Salomón en cada región, con su rango actual y sus partidas con el héroe en los últimos 30 días.</p></div><!--/pre--></main>
-  <footer class="site-foot"><span>DLK.GG es un sitio de fans en español. No está afiliado con Valve ni con Deadlock.</span><span class="foot-links"><a href="#privacidad">Privacidad y aviso legal</a><span>Datos: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a></span></span></footer>
+  <footer class="site-foot">
+    <div class="sf-brand">
+      <a class="sf-logo" href="#inicio"><img src="/assets/logo.webp" alt="" width="36" height="36" loading="lazy"><span>DLK<b>.GG</b></span></a>
+      <p>Estadísticas, builds y tier list de Deadlock en español, con datos de partidas reales.</p>
+      <p class="sf-upd"><span class="sf-dot" aria-hidden="true"></span><span id="fstamp">Los datos se actualizan solos cada 3 horas.</span></p>
+    </div>
+    <nav class="sf-col" aria-label="Juego"><h2>Juego</h2><a href="#heroes">Héroes</a><a href="#tier">Tier List</a><a href="#items">Items</a><a href="#mapa">Mapa</a><a href="#wiki">Wiki</a></nav>
+    <nav class="sf-col" aria-label="Herramientas"><h2>Herramientas</h2><a href="#builds">Builds</a><a href="#crear">Crear build</a><a href="#draft">Draft</a><a href="#tracker">Tracker</a><a href="#ranked">Ranked</a></nav>
+    <nav class="sf-col" aria-label="Sitio"><h2>Sitio</h2><a href="#favoritos">Favoritos</a><a href="#privacidad">Privacidad y aviso legal</a><a href="https://deadlock-api.com" target="_blank" rel="noopener">Datos: deadlock-api.com ↗</a></nav>
+    <p class="sf-legal">DLK.GG es un sitio de fans en español. No está afiliado con Valve ni con Deadlock. Deadlock y sus personajes son marcas de Valve Corporation.</p>
+  </footer>
 </div>
 <div class="overlay" id="overlay" hidden><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle"></aside></div>
 

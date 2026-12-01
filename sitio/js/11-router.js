@@ -103,7 +103,7 @@ document.addEventListener("click",e=>{
   route();
 });
 document.querySelectorAll('a[href^="#"]').forEach(a=>{const p=pathOf(a.getAttribute("href").slice(1));if(p)a.setAttribute("href",p);});
-$("#logo-h").append(logoSVG(38));
+$("#logo-h").append(logoSVG(38));{const fl=document.querySelector(".sf-logo img");if(fl)fl.replaceWith(logoSVG(36));}
 $("#skip").addEventListener("click",()=>{const a=$("#app");a.focus();a.scrollIntoView();});
 $("#bmore").addEventListener("click",moreSheet);
 {const b=$("#nm-btn"),m=$("#nm-menu");if(b&&m){const set=v=>{b.setAttribute("aria-expanded",String(v));m.hidden=!v;};
@@ -118,6 +118,6 @@ fetch("core.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}
   for(const r of rows){if(r.rt==="meta")META=r;else if(r.rt==="hero"){const t0=r.type;r.type=fixType(t0);r._n=norm(r.n+" "+r.tags.join(" ")+" "+(r.type||"")+" "+(t0||""));HEROES.push(r);HMAP.set(r.id,r);}else if(r.rt==="item"){r._t=itemText(r);ITEMS.set(r.id,r);}
     else if(r.rt==="tier")TIER[r.mode]=r;else if(r.rt==="lb")LB[r.reg]=r.top;else if(r.rt==="hlb")HLB.set(r.reg+"-"+r.h,r);else if(r.rt==="rank")RANKS.set(r.tier,r);}
   setTimeout(loadIDet,1200);
-  $("#stamp").textContent="Al día · "+dtm(META.gen);$("#stamp").title="Datos del "+dtm(META.gen)+". Se actualizan solos cada 3 horas.";
+  $("#stamp").textContent="Al día · "+dtm(META.gen);$("#stamp").title="Datos del "+dtm(META.gen)+". Se actualizan solos cada 3 horas.";{const f=$("#fstamp");if(f)f.textContent="Datos del "+dtm(META.gen)+" · se actualizan solos cada 3 horas.";}
   route();
 }).catch(e=>{$("#app").replaceChildren(h("div",{class:"empty",style:"margin-top:40px"},"No se pudieron cargar los datos ("+e.message+"). Recarga la página para intentar de nuevo."));});
