@@ -51,7 +51,14 @@ function ico(n,cls){const s=document.createElementNS("http://www.w3.org/2000/svg
 /* arte de cuerpo completo (render) de cada héroe: si no existe, usa la carta del juego y luego el ícono */
 const HREND=new Set([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 27, 31, 35, 50, 52, 58, 60, 63, 64, 65, 66, 67, 69, 72, 76, 77, 78, 79, 80, 81, 84, 85, 86, 87, 88]);
 /* personaje recortado sin fondo (para que asome fuera del marco) */
-const HCUT=new Set([2,67,76]);
+const HCUT=new Set([1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 27, 31, 35, 50, 52, 58, 60, 63, 64, 65, 66, 67, 69, 72, 76, 77, 78, 79, 80, 81, 84, 85, 86, 87, 88]);
+/* giro 3D hacia el mouse con brillo que sigue al cursor (solo mouse; se apaga con "reducir movimiento") */
+function tilt3d(el,max){max=max||9;if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return el;let raf=0;
+  el.addEventListener("pointermove",e=>{if(RMOTION.matches)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{el.style.setProperty("--ry",((x-.5)*2*max).toFixed(2)+"deg");el.style.setProperty("--rx",((.5-y)*2*max).toFixed(2)+"deg");
+      el.style.setProperty("--mx",(x*100).toFixed(1)+"%");el.style.setProperty("--my",(y*100).toFixed(1)+"%");el.classList.add("tilting");});});
+  el.addEventListener("pointerleave",()=>{cancelAnimationFrame(raf);el.classList.remove("tilting");el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg");});
+  return el;}
 function heroRenderSrc(id,big){return "assets/heroes/"+id+"-render"+(big?"":"-sm")+".webp";}
 function heroImg(x,o){o=o||{};const r=HREND.has(x.id);
   const im=h("img",{class:(o.cls||"")+(r?" is-render":""),alt:o.alt||"",loading:o.lazy?"lazy":null,decoding:"async",
